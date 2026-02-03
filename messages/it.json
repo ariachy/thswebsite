@@ -1,0 +1,195 @@
+{
+  "common": {
+    "orderNow": "Ordina Ora",
+    "seeMore": "Vedi Altro",
+    "loading": "Caricamento...",
+    "error": "Qualcosa è andato storto",
+    "submit": "Invia",
+    "readMore": "Leggi di Più",
+    "backToHome": "Torna alla Home",
+    "comingSoon": "Prossimamente"
+  },
+  "nav": {
+    "home": "Home",
+    "menu": "Menu",
+    "concept": "Concept",
+    "catering": "Catering",
+    "blog": "Blog",
+    "contact": "Contatti"
+  },
+  "home": {
+    "hero": {
+      "tagline": "Felicità, positività e sapore nelle nostre opzioni esotiche!"
+    },
+    "concept": {
+      "title": "Soddisfa le Tue Voglie, Non il Tuo Senso di Colpa",
+      "description": "Crediamo che mangiare bene non dovrebbe mai sembrare un compromesso. I nostri pasti sono creati per soddisfare la vera fame con vero sapore — senza restrizioni, senza sensi di colpa, solo cibo che ti fa sentire fantastico.",
+      "learnMore": "Scopri la Nostra Storia"
+    },
+    "featured": {
+      "title": "Un Assaggio di Felicità",
+      "viewMenu": "Vedi Menu Completo"
+    },
+    "whyUs": {
+      "title": "Perché The Happy Salad?",
+      "subtitle": "Ingredienti freschi, sapori audaci e pasti che ti fanno sentire bene — questa è la nostra promessa."
+    },
+    "delivery": {
+      "badge": "Consegna Disponibile",
+      "title": "Esclusivamente su Uber Eats",
+      "description": "Ricevi i tuoi pasti sani preferiti consegnati freschi a casa tua. Veloce, affidabile e sempre delizioso.",
+      "orderButton": "Ordina su Uber Eats",
+      "freshBadge": "Fresco Ogni Giorno",
+      "yourWay": "A Modo Tuo",
+      "ratingLabel": "Valutazione",
+      "openNow": "Aperto Ora"
+    },
+    "findUs": {
+      "dineIn": "Mangiare sul Posto",
+      "title": "Trovaci",
+      "description": "Vieni a trovarci nel cuore di Lisbona per un pasto fresco e sano. Siamo sempre felici di accoglierti!",
+      "address": "Indirizzo",
+      "hours": "Orari",
+      "email": "Email",
+      "monSun": "Lun - Dom",
+      "getDirections": "Ottieni Indicazioni"
+    }
+  },
+  "menu": {
+    "title": "Il Nostro Menu",
+    "tagline": "Desideralo, Amalo, Senza Sensi di Colpa",
+    "subtitle": "Fresco, sano, delizioso",
+    "noItems": "Nessun articolo trovato corrispondente ai tuoi criteri",
+    "filters": "Filtri",
+    "dietary": "Dieta",
+    "freeFrom": "Senza...",
+    "clearFilters": "Cancella filtri",
+    "applyFilters": "Applica",
+    "orderNow": "Ordina Ora",
+    "addToOrder": "Aggiungi all'Ordine",
+    "add": "Aggiungi",
+    "nutritionFacts": "Informazioni Nutrizionali",
+    "kcal": "kcal",
+    "protein": "proteine",
+    "carbs": "carboidrati",
+    "fat": "grassi",
+    "ingredients": "Ingredienti",
+    "allergens": "Allergeni",
+    "allergensLegend": "Legenda Allergeni",
+    "allergensLegendHint": "Gli elementi evidenziati sono presenti nella categoria corrente",
+    "viewDetails": "Vedi Dettagli",
+    "close": "Chiudi"
+  },
+  "concept": {
+    "title": "Il Nostro Concept",
+    "subtitle": "La Storia The Happy Salad",
+    "heroTitle": "Più di Semplici Insalate",
+    "heroSubtitle": "Siamo in missione per rendere l'alimentazione sana deliziosa e accessibile"
+  },
+  "catering": {
+    "title": "Catering",
+    "subtitle": "Prossimamente",
+    "heroTitle": "Servizi di Catering",
+    "heroSubtitle": "Portando pasti felici e sani ai tuoi eventi",
+    "description": "Siamo entusiasti di annunciare che i servizi di catering saranno presto disponibili! Che tu stia pianificando un evento aziendale, una festa privata o un pranzo in ufficio, porteremo gli stessi sapori freschi e deliziosi che ami.",
+    "features": {
+      "fresh": {
+        "title": "Fresco e Sano",
+        "description": "Gli stessi ingredienti di qualità che ti aspetti, su scala per i gruppi"
+      },
+      "custom": {
+        "title": "Personalizzabile",
+        "description": "Adatta i menu alle esigenze e preferenze alimentari"
+      },
+      "delivery": {
+        "title": "Consegnato",
+        "description": "Portiamo tutto nella tua location"
+      }
+    },
+    "form": {
+      "title": "Ricevi Notifica",
+      "name": "Nome",
+      "namePlaceholder": "Il tuo nome completo",
+      "email": "Email",
+      "emailPlaceholder": "tua@email.com",
+      "company": "Azienda",
+      "companyPlaceholder": "La tua azienda (opzionale)",
+      "eventType": "Tipo di Evento",
+      "eventTypePlaceholder": "Seleziona il tipo di evento",
+      "guestCount": "Ospiti Stimati",
+      "guestCountPlaceholder": "Seleziona il numero di ospiti",
+      "guests": "ospiti",
+      "message": "Messaggio",
+      "messagePlaceholder": "Raccontaci del tuo evento (opzionale)",
+      "submit": "Avvisami",
+      "submitting": "Invio in corso...",
+      "successTitle": "Grazie!",
+      "successMessage": "Ti avviseremo non appena i nostri servizi di catering saranno lanciati. Non vediamo l'ora di servirti!",
+      "errorMessage": "Qualcosa è andato storto. Per favore riprova."
+    }
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Storie, consigli e ricette",
+    "heroTitle": "Il Blog The Happy Salad",
+    "heroSubtitle": "Scopri ricette, consigli per una vita sana e storie dal dietro le quinte",
+    "noPosts": "Ancora nessun post. Torna presto!",
+    "readMore": "Leggi di Più",
+    "relatedPosts": "Articoli Correlati",
+    "share": "Condividi questo post",
+    "writtenBy": "Scritto da",
+    "publishedOn": "Pubblicato il",
+    "minRead": "min di lettura",
+    "allPosts": "Tutti gli Articoli",
+    "filterByTag": "Filtra per tag"
+  },
+  "contact": {
+    "title": "Contattaci",
+    "subtitle": "Ci piacerebbe sentirti",
+    "intro": "Hai una domanda, un suggerimento o vuoi solo salutare? Siamo qui per aiutarti!",
+    "address": "Indirizzo",
+    "phone": "Telefono",
+    "email": "Email",
+    "directions": "Ottieni Indicazioni",
+    "form": {
+      "title": "Invia un Messaggio",
+      "description": "Compila il modulo qui sotto e ti risponderemo entro 24-48 ore.",
+      "name": "Nome",
+      "namePlaceholder": "Il tuo nome",
+      "email": "Email",
+      "emailPlaceholder": "tua@email.com",
+      "subject": "Oggetto",
+      "subjectPlaceholder": "Come possiamo aiutarti?",
+      "message": "Messaggio",
+      "messagePlaceholder": "Il tuo messaggio...",
+      "submit": "Invia Messaggio",
+      "submitting": "Invio in corso...",
+      "success": "Grazie! Il tuo messaggio è stato inviato con successo.",
+      "error": "Ops! Qualcosa è andato storto. Per favore riprova."
+    },
+    "faq": {
+      "title": "Domande Frequenti",
+      "subtitle": "Trova risposte rapide alle domande comuni"
+    }
+  },
+  "footer": {
+    "tagline": "Desideralo, Amalo, Senza Sensi di Colpa",
+    "navigate": "Naviga",
+    "discover": "Scopri",
+    "hours": "Orari",
+    "contact": "Contatti",
+    "monSun": "Lunedì - Domenica",
+    "ourSalads": "Le Nostre Insalate",
+    "ourWraps": "I Nostri Wrap",
+    "orderOnline": "Ordina Online",
+    "getDirections": "Ottieni Indicazioni",
+    "allRightsReserved": "Tutti i diritti riservati."
+  },
+  "errors": {
+    "notFound": {
+      "title": "Pagina Non Trovata",
+      "description": "La pagina che stai cercando non esiste o è stata spostata.",
+      "backHome": "Torna alla Home"
+    }
+  }
+}

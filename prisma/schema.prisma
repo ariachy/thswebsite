@@ -1,0 +1,479 @@
+// ============================================
+// The Happy Salad - Complete Database Schema
+// ============================================
+// Run: npx prisma db push --accept-data-loss
+// ============================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// MENU MODELS
+// ============================================
+
+model Category {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  order       Int        @default(0)
+  icon        String?
+  active      Boolean    @default(true)
+  name_en     String
+  name_pt     String     @default("")
+  name_fr     String     @default("")
+  name_it     String     @default("")
+  items       MenuItem[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model MenuItem {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  price           Float
+  discountedPrice Float?
+  upgradePrice    Float?
+  image         String?
+  available     Boolean  @default(true)
+  featured      Boolean  @default(false)
+  isNew         Boolean  @default(false)
+  order         Int      @default(0)
+  volume        Int?
+  showNutritionInFeatured Boolean @default(false)
+  showCarbonInFeatured    Boolean @default(false)
+  name_en       String
+  name_pt       String   @default("")
+  name_fr       String   @default("")
+  name_it       String   @default("")
+  description_en String  @default("")
+  description_pt String  @default("")
+  description_fr String  @default("")
+  description_it String  @default("")
+  extraInfo_en  String   @default("")
+  extraInfo_pt  String   @default("")
+  extraInfo_fr  String   @default("")
+  extraInfo_it  String   @default("")
+  showNutrition Boolean  @default(false)
+  calories      Int?
+  protein       Float?
+  carbs         Float?
+  fat           Float?
+  showCarbon    Boolean  @default(false)
+  carbonKg      Float?
+  ingredients   String?
+  dietaryTags   DietaryTag[] @relation("ItemDietaryTags")
+  allergens     Allergen[]   @relation("ItemAllergens")
+  availableAddons MenuItemAddon[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([categoryId])
+  @@index([available])
+  @@index([featured])
+  @@index([isNew])
+}
+
+model DietaryTag {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  icon        String?
+  color       String?
+  active      Boolean    @default(true)
+  order       Int        @default(0)
+  name_en     String
+  name_pt     String     @default("")
+  name_fr     String     @default("")
+  name_it     String     @default("")
+  items       MenuItem[] @relation("ItemDietaryTags")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Allergen {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  icon        String?
+  active      Boolean    @default(true)
+  order       Int        @default(0)
+  name_en     String
+  name_pt     String     @default("")
+  name_fr     String     @default("")
+  name_it     String     @default("")
+  items       MenuItem[] @relation("ItemAllergens")
+  addons      Addon[]    @relation("AddonAllergens")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+// ============================================
+// ADDON SYSTEM
+// ============================================
+
+model AddonCategory {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  type        String   @default("topping")
+  name_en     String
+  name_pt     String   @default("")
+  name_fr     String   @default("")
+  name_it     String   @default("")
+  addons      Addon[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([active, order])
+}
+
+model Addon {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  categoryId    String
+  category      AddonCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  price         Float?
+  active        Boolean       @default(true)
+  order         Int           @default(0)
+  name_en       String
+  name_pt       String        @default("")
+  name_fr       String        @default("")
+  name_it       String        @default("")
+  allergens     Allergen[]    @relation("AddonAllergens")
+  menuItems     MenuItemAddon[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  @@index([categoryId])
+  @@index([active])
+}
+
+model MenuItemAddon {
+  id          String   @id @default(cuid())
+  menuItemId  String
+  addonId     String
+  menuItem    MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  addon       Addon    @relation(fields: [addonId], references: [id], onDelete: Cascade)
+  priceOverride Float?
+  @@unique([menuItemId, addonId])
+  @@index([menuItemId])
+  @@index([addonId])
+}
+
+// ============================================
+// PAGE SECTIONS (single-instance per page)
+// One row per page+section combo.
+// ============================================
+
+model PageSection {
+  id              String  @id @default(cuid())
+  page            String
+  section         String
+  active          Boolean @default(true)
+  title_en        String @default("")
+  title_pt        String @default("")
+  title_fr        String @default("")
+  title_it        String @default("")
+  subtitle_en     String @default("")
+  subtitle_pt     String @default("")
+  subtitle_fr     String @default("")
+  subtitle_it     String @default("")
+  content_en      String @default("")
+  content_pt      String @default("")
+  content_fr      String @default("")
+  content_it      String @default("")
+  badge_en        String @default("")
+  badge_pt        String @default("")
+  badge_fr        String @default("")
+  badge_it        String @default("")
+  extra1_en       String @default("")
+  extra1_pt       String @default("")
+  extra1_fr       String @default("")
+  extra1_it       String @default("")
+  extra2_en       String @default("")
+  extra2_pt       String @default("")
+  extra2_fr       String @default("")
+  extra2_it       String @default("")
+  image1          String?
+  image2          String?
+  image3          String?
+  image4          String?
+  backgroundImage String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@unique([page, section])
+  @@index([page])
+}
+
+// ============================================
+// HERO SLIDES (homepage carousel)
+// ============================================
+
+model HeroSlide {
+  id              String   @id @default(cuid())
+  order           Int      @default(0)
+  active          Boolean  @default(true)
+  backgroundImage String
+  headline_en     String
+  headline_pt     String   @default("")
+  headline_fr     String   @default("")
+  headline_it     String   @default("")
+  description1_en String   @default("")
+  description1_pt String   @default("")
+  description1_fr String   @default("")
+  description1_it String   @default("")
+  description2_en String   @default("")
+  description2_pt String   @default("")
+  description2_fr String   @default("")
+  description2_it String   @default("")
+  button1Label_en String   @default("")
+  button1Label_pt String   @default("")
+  button1Label_fr String   @default("")
+  button1Label_it String   @default("")
+  button1Link     String   @default("")
+  button1Active   Boolean  @default(false)
+  button2Label_en String   @default("")
+  button2Label_pt String   @default("")
+  button2Label_fr String   @default("")
+  button2Label_it String   @default("")
+  button2Link     String   @default("")
+  button2Active   Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@index([active, order])
+}
+
+// ============================================
+// FEATURE CARDS (multi-instance, section-based)
+// Sections: why_us, concept_values, catering_features
+// ============================================
+
+model FeatureCard {
+  id              String  @id @default(cuid())
+  section         String
+  icon            String?
+  active          Boolean @default(true)
+  order           Int     @default(0)
+  title_en        String @default("")
+  title_pt        String @default("")
+  title_fr        String @default("")
+  title_it        String @default("")
+  description_en  String @default("")
+  description_pt  String @default("")
+  description_fr  String @default("")
+  description_it  String @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@index([section, order])
+}
+
+// ============================================
+// FAQ
+// ============================================
+
+model FAQ {
+  id          String   @id @default(cuid())
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  question_en String
+  question_pt String   @default("")
+  question_fr String   @default("")
+  question_it String   @default("")
+  answer_en   String
+  answer_pt   String   @default("")
+  answer_fr   String   @default("")
+  answer_it   String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([active, order])
+}
+
+// ============================================
+// PARTNERS (delivery platforms)
+// ============================================
+
+model Partner {
+  id        String   @id @default(cuid())
+  name      String
+  logo      String?
+  url       String?
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================
+// BLOG
+// ============================================
+
+model BlogTag {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  active      Boolean    @default(true)
+  name_en     String
+  name_pt     String     @default("")
+  name_fr     String     @default("")
+  name_it     String     @default("")
+  posts       BlogPost[] @relation("PostTags")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model BlogPost {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  published     Boolean   @default(false)
+  publishedAt   DateTime?
+  featuredImage String?
+  author_en     String    @default("The Happy Salad")
+  author_pt     String    @default("The Happy Salad")
+  author_fr     String    @default("The Happy Salad")
+  author_it     String    @default("The Happy Salad")
+  title_en      String
+  title_pt      String    @default("")
+  title_fr      String    @default("")
+  title_it      String    @default("")
+  excerpt_en    String    @default("")
+  excerpt_pt    String    @default("")
+  excerpt_fr    String    @default("")
+  excerpt_it    String    @default("")
+  content_en    String
+  content_pt    String    @default("")
+  content_fr    String    @default("")
+  content_it    String    @default("")
+  metaTitle_en       String @default("")
+  metaTitle_pt       String @default("")
+  metaTitle_fr       String @default("")
+  metaTitle_it       String @default("")
+  metaDescription_en String @default("")
+  metaDescription_pt String @default("")
+  metaDescription_fr String @default("")
+  metaDescription_it String @default("")
+  tags          BlogTag[] @relation("PostTags")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  @@index([published, publishedAt])
+  @@index([slug])
+}
+
+// ============================================
+// PAGE SEO
+// ============================================
+
+model PageSEO {
+  id          String   @id @default(cuid())
+  pageSlug    String   @unique
+  title_en           String @default("")
+  title_pt           String @default("")
+  title_fr           String @default("")
+  title_it           String @default("")
+  description_en     String @default("")
+  description_pt     String @default("")
+  description_fr     String @default("")
+  description_it     String @default("")
+  ogTitle_en         String @default("")
+  ogTitle_pt         String @default("")
+  ogTitle_fr         String @default("")
+  ogTitle_it         String @default("")
+  ogDescription_en   String @default("")
+  ogDescription_pt   String @default("")
+  ogDescription_fr   String @default("")
+  ogDescription_it   String @default("")
+  ogImage            String @default("")
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================
+// CATERING
+// ============================================
+
+model EventType {
+  id          String   @id @default(cuid())
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  name_en     String
+  name_pt     String   @default("")
+  name_fr     String   @default("")
+  name_it     String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([active, order])
+}
+
+model CateringLead {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  phone         String?
+  company       String?
+  eventType     String?
+  eventDate     String?
+  guestCount    String?
+  message       String?
+  read          Boolean  @default(false)
+  archived      Boolean  @default(false)
+  status        String   @default("new")
+  contacted     Boolean  @default(false)
+  notes         String?
+  createdAt     DateTime @default(now())
+  @@index([status])
+  @@index([read])
+  @@index([archived])
+  @@index([createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  read      Boolean  @default(false)
+  archived  Boolean  @default(false)
+  notes     String?
+  createdAt DateTime @default(now())
+  @@index([read])
+  @@index([archived])
+  @@index([createdAt])
+}
+
+// ============================================
+// SETTINGS & TRACKING
+// ============================================
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model TrackingScript {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  label     String
+  code      String   @default("")
+  enabled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================
+// ADMIN USERS
+// ============================================
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("editor")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

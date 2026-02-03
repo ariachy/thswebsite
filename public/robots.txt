@@ -1,0 +1,20 @@
+# The Happy Salad - robots.txt
+# https://thehappysalad.com/robots.txt
+
+User-agent: *
+Allow: /
+
+# Block admin panel from search engines
+Disallow: /admin
+Disallow: /admin/
+
+# Block API routes from search engines
+Disallow: /api
+Disallow: /api/
+
+# Block internal Next.js routes
+Disallow: /_next/
+Disallow: /_vercel/
+
+# Sitemap location
+Sitemap: https://thehappysalad.com/sitemap.xml

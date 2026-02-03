@@ -1,0 +1,195 @@
+{
+  "common": {
+    "orderNow": "Order Now",
+    "seeMore": "See More",
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "submit": "Submit",
+    "readMore": "Read More",
+    "backToHome": "Back to Home",
+    "comingSoon": "Coming Soon"
+  },
+  "nav": {
+    "home": "Home",
+    "menu": "Menu",
+    "concept": "Concept",
+    "catering": "Catering",
+    "blog": "Blog",
+    "contact": "Contact"
+  },
+  "home": {
+    "hero": {
+      "tagline": "Happiness, positivity & awesomeness in our exotic options!"
+    },
+    "concept": {
+      "title": "Satisfy Your Cravings, Not Your Guilt",
+      "description": "We believe eating well should never feel like a compromise. Our meals are crafted to satisfy real hunger with real flavor — no restrictions, no guilt, just food that makes you feel amazing.",
+      "learnMore": "Discover Our Story"
+    },
+    "featured": {
+      "title": "A Taste of Happy",
+      "viewMenu": "View Full Menu"
+    },
+    "whyUs": {
+      "title": "Why The Happy Salad?",
+      "subtitle": "Fresh ingredients, bold flavors, and meals that make you feel good — that's our promise."
+    },
+    "delivery": {
+      "badge": "Delivery Available",
+      "title": "Exclusively on Uber Eats",
+      "description": "Get your favorite healthy meals delivered fresh to your doorstep. Fast, reliable, and always delicious.",
+      "orderButton": "Order on Uber Eats",
+      "freshBadge": "Fresh Daily",
+      "yourWay": "Your Way",
+      "ratingLabel": "Rating",
+      "openNow": "Open Now"
+    },
+    "findUs": {
+      "dineIn": "Dine-in",
+      "title": "Find Us",
+      "description": "Visit us in the heart of Lisbon for a fresh, healthy meal. We're always happy to welcome you!",
+      "address": "Address",
+      "hours": "Hours",
+      "email": "Email",
+      "monSun": "Mon - Sun",
+      "getDirections": "Get Directions"
+    }
+  },
+  "menu": {
+    "title": "Our Menu",
+    "tagline": "Crave it, Love it, Guilt-free",
+    "subtitle": "Fresh, healthy, delicious",
+    "noItems": "No items found matching your criteria",
+    "filters": "Filters",
+    "dietary": "Dietary",
+    "freeFrom": "Free from...",
+    "clearFilters": "Clear filters",
+    "applyFilters": "Apply",
+    "orderNow": "Order Now",
+    "addToOrder": "Add to Order",
+    "add": "Add",
+    "nutritionFacts": "Nutrition Facts",
+    "kcal": "kcal",
+    "protein": "protein",
+    "carbs": "carbs",
+    "fat": "fat",
+    "ingredients": "Ingredients",
+    "allergens": "Allergens",
+    "allergensLegend": "Allergens Legend",
+    "allergensLegendHint": "Highlighted items are present in the current category",
+    "viewDetails": "View Details",
+    "close": "Close"
+  },
+  "concept": {
+    "title": "Our Concept",
+    "subtitle": "The Happy Salad Story",
+    "heroTitle": "More Than Just Salads",
+    "heroSubtitle": "We're on a mission to make healthy eating delicious and accessible"
+  },
+  "catering": {
+    "title": "Catering",
+    "subtitle": "Coming Soon",
+    "heroTitle": "Catering Services",
+    "heroSubtitle": "Bringing happy, healthy meals to your events",
+    "description": "We're excited to announce that catering services are coming soon! Whether you're planning a corporate event, private party, or office lunch, we'll bring the same fresh, delicious flavors you love.",
+    "features": {
+      "fresh": {
+        "title": "Fresh & Healthy",
+        "description": "The same quality ingredients you expect, scaled for groups"
+      },
+      "custom": {
+        "title": "Customizable",
+        "description": "Tailor menus to dietary needs and preferences"
+      },
+      "delivery": {
+        "title": "Delivered",
+        "description": "We bring everything to your location"
+      }
+    },
+    "form": {
+      "title": "Get Notified",
+      "name": "Name",
+      "namePlaceholder": "Your full name",
+      "email": "Email",
+      "emailPlaceholder": "your@email.com",
+      "company": "Company",
+      "companyPlaceholder": "Your company (optional)",
+      "eventType": "Event Type",
+      "eventTypePlaceholder": "Select event type",
+      "guestCount": "Estimated Guests",
+      "guestCountPlaceholder": "Select guest count",
+      "guests": "guests",
+      "message": "Message",
+      "messagePlaceholder": "Tell us about your event (optional)",
+      "submit": "Notify Me",
+      "submitting": "Submitting...",
+      "successTitle": "Thank You!",
+      "successMessage": "We'll notify you as soon as our catering services launch. We can't wait to serve you!",
+      "errorMessage": "Something went wrong. Please try again."
+    }
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Stories, tips & recipes",
+    "heroTitle": "The Happy Salad Blog",
+    "heroSubtitle": "Discover recipes, healthy living tips, and behind-the-scenes stories",
+    "noPosts": "No posts yet. Check back soon!",
+    "readMore": "Read More",
+    "relatedPosts": "Related Posts",
+    "share": "Share this post",
+    "writtenBy": "Written by",
+    "publishedOn": "Published on",
+    "minRead": "min read",
+    "allPosts": "All Posts",
+    "filterByTag": "Filter by tag"
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "We'd love to hear from you",
+    "intro": "Have a question, suggestion, or just want to say hi? We're here to help!",
+    "address": "Address",
+    "phone": "Phone",
+    "email": "Email",
+    "directions": "Get Directions",
+    "form": {
+      "title": "Send a Message",
+      "description": "Fill out the form below and we'll get back to you within 24-48 hours.",
+      "name": "Name",
+      "namePlaceholder": "Your name",
+      "email": "Email",
+      "emailPlaceholder": "your@email.com",
+      "subject": "Subject",
+      "subjectPlaceholder": "How can we help?",
+      "message": "Message",
+      "messagePlaceholder": "Your message...",
+      "submit": "Send Message",
+      "submitting": "Sending...",
+      "success": "Thank you! Your message has been sent successfully.",
+      "error": "Oops! Something went wrong. Please try again."
+    },
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "subtitle": "Find quick answers to common questions"
+    }
+  },
+  "footer": {
+    "tagline": "Crave it, Love it, Guilt-free",
+    "navigate": "Navigate",
+    "discover": "Discover",
+    "hours": "Hours",
+    "contact": "Contact",
+    "monSun": "Monday - Sunday",
+    "ourSalads": "Our Salads",
+    "ourWraps": "Our Wraps",
+    "orderOnline": "Order Online",
+    "getDirections": "Get Directions",
+    "allRightsReserved": "All rights reserved."
+  },
+  "errors": {
+    "notFound": {
+      "title": "Page Not Found",
+      "description": "The page you're looking for doesn't exist or has been moved.",
+      "backHome": "Go Back Home"
+    }
+  }
+}

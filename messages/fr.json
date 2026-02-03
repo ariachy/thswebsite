@@ -1,0 +1,195 @@
+{
+  "common": {
+    "orderNow": "Commander",
+    "seeMore": "Voir Plus",
+    "loading": "Chargement...",
+    "error": "Une erreur s'est produite",
+    "submit": "Envoyer",
+    "readMore": "Lire Plus",
+    "backToHome": "Retour à l'Accueil",
+    "comingSoon": "Bientôt Disponible"
+  },
+  "nav": {
+    "home": "Accueil",
+    "menu": "Menu",
+    "concept": "Concept",
+    "catering": "Traiteur",
+    "blog": "Blog",
+    "contact": "Contact"
+  },
+  "home": {
+    "hero": {
+      "tagline": "Bonheur, positivité et saveur dans nos options exotiques!"
+    },
+    "concept": {
+      "title": "Satisfaites Vos Envies, Pas Votre Culpabilité",
+      "description": "Nous croyons que bien manger ne devrait jamais ressembler à un compromis. Nos repas sont conçus pour satisfaire une vraie faim avec de vraies saveurs — sans restrictions, sans culpabilité, juste de la nourriture qui vous fait sentir incroyable.",
+      "learnMore": "Découvrez Notre Histoire"
+    },
+    "featured": {
+      "title": "Un Goût de Bonheur",
+      "viewMenu": "Voir le Menu Complet"
+    },
+    "whyUs": {
+      "title": "Pourquoi The Happy Salad?",
+      "subtitle": "Des ingrédients frais, des saveurs audacieuses et des repas qui vous font du bien — c'est notre promesse."
+    },
+    "delivery": {
+      "badge": "Livraison Disponible",
+      "title": "Exclusivement sur Uber Eats",
+      "description": "Recevez vos repas sains préférés livrés frais à votre porte. Rapide, fiable et toujours délicieux.",
+      "orderButton": "Commander sur Uber Eats",
+      "freshBadge": "Frais Chaque Jour",
+      "yourWay": "À Votre Façon",
+      "ratingLabel": "Note",
+      "openNow": "Ouvert Maintenant"
+    },
+    "findUs": {
+      "dineIn": "Sur Place",
+      "title": "Nous Trouver",
+      "description": "Venez nous rendre visite au cœur de Lisbonne pour un repas frais et sain. Nous sommes toujours heureux de vous accueillir!",
+      "address": "Adresse",
+      "hours": "Horaires",
+      "email": "Email",
+      "monSun": "Lun - Dim",
+      "getDirections": "Obtenir l'Itinéraire"
+    }
+  },
+  "menu": {
+    "title": "Notre Menu",
+    "tagline": "Désirez-le, Aimez-le, Sans Culpabilité",
+    "subtitle": "Frais, sain, délicieux",
+    "noItems": "Aucun article trouvé correspondant à vos critères",
+    "filters": "Filtres",
+    "dietary": "Régime",
+    "freeFrom": "Sans...",
+    "clearFilters": "Effacer les filtres",
+    "applyFilters": "Appliquer",
+    "orderNow": "Commander",
+    "addToOrder": "Ajouter à la Commande",
+    "add": "Ajouter",
+    "nutritionFacts": "Informations Nutritionnelles",
+    "kcal": "kcal",
+    "protein": "protéines",
+    "carbs": "glucides",
+    "fat": "lipides",
+    "ingredients": "Ingrédients",
+    "allergens": "Allergènes",
+    "allergensLegend": "Légende des Allergènes",
+    "allergensLegendHint": "Les éléments mis en évidence sont présents dans la catégorie actuelle",
+    "viewDetails": "Voir les Détails",
+    "close": "Fermer"
+  },
+  "concept": {
+    "title": "Notre Concept",
+    "subtitle": "L'Histoire The Happy Salad",
+    "heroTitle": "Plus que des Salades",
+    "heroSubtitle": "Nous avons pour mission de rendre l'alimentation saine délicieuse et accessible"
+  },
+  "catering": {
+    "title": "Traiteur",
+    "subtitle": "Bientôt Disponible",
+    "heroTitle": "Services de Traiteur",
+    "heroSubtitle": "Apporter des repas heureux et sains à vos événements",
+    "description": "Nous sommes ravis d'annoncer que les services de traiteur seront bientôt disponibles! Que vous planifiez un événement d'entreprise, une fête privée ou un déjeuner de bureau, nous apporterons les mêmes saveurs fraîches et délicieuses que vous aimez.",
+    "features": {
+      "fresh": {
+        "title": "Frais et Sain",
+        "description": "Les mêmes ingrédients de qualité que vous attendez, adaptés aux groupes"
+      },
+      "custom": {
+        "title": "Personnalisable",
+        "description": "Adaptez les menus aux besoins et préférences alimentaires"
+      },
+      "delivery": {
+        "title": "Livré",
+        "description": "Nous apportons tout à votre emplacement"
+      }
+    },
+    "form": {
+      "title": "Être Notifié",
+      "name": "Nom",
+      "namePlaceholder": "Votre nom complet",
+      "email": "Email",
+      "emailPlaceholder": "votre@email.com",
+      "company": "Entreprise",
+      "companyPlaceholder": "Votre entreprise (optionnel)",
+      "eventType": "Type d'Événement",
+      "eventTypePlaceholder": "Sélectionnez le type d'événement",
+      "guestCount": "Nombre d'Invités Estimé",
+      "guestCountPlaceholder": "Sélectionnez le nombre d'invités",
+      "guests": "invités",
+      "message": "Message",
+      "messagePlaceholder": "Parlez-nous de votre événement (optionnel)",
+      "submit": "Me Notifier",
+      "submitting": "Envoi en cours...",
+      "successTitle": "Merci!",
+      "successMessage": "Nous vous informerons dès que nos services de traiteur seront lancés. Nous avons hâte de vous servir!",
+      "errorMessage": "Une erreur s'est produite. Veuillez réessayer."
+    }
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Histoires, conseils et recettes",
+    "heroTitle": "Le Blog The Happy Salad",
+    "heroSubtitle": "Découvrez des recettes, des conseils de vie saine et des histoires en coulisses",
+    "noPosts": "Pas encore de publications. Revenez bientôt!",
+    "readMore": "Lire Plus",
+    "relatedPosts": "Articles Connexes",
+    "share": "Partager cet article",
+    "writtenBy": "Écrit par",
+    "publishedOn": "Publié le",
+    "minRead": "min de lecture",
+    "allPosts": "Tous les Articles",
+    "filterByTag": "Filtrer par tag"
+  },
+  "contact": {
+    "title": "Contactez-nous",
+    "subtitle": "Nous serions ravis d'avoir de vos nouvelles",
+    "intro": "Vous avez une question, une suggestion ou vous voulez simplement dire bonjour? Nous sommes là pour vous aider!",
+    "address": "Adresse",
+    "phone": "Téléphone",
+    "email": "Email",
+    "directions": "Obtenir l'Itinéraire",
+    "form": {
+      "title": "Envoyer un Message",
+      "description": "Remplissez le formulaire ci-dessous et nous vous répondrons dans les 24-48 heures.",
+      "name": "Nom",
+      "namePlaceholder": "Votre nom",
+      "email": "Email",
+      "emailPlaceholder": "votre@email.com",
+      "subject": "Sujet",
+      "subjectPlaceholder": "Comment pouvons-nous vous aider?",
+      "message": "Message",
+      "messagePlaceholder": "Votre message...",
+      "submit": "Envoyer le Message",
+      "submitting": "Envoi en cours...",
+      "success": "Merci! Votre message a été envoyé avec succès.",
+      "error": "Oups! Une erreur s'est produite. Veuillez réessayer."
+    },
+    "faq": {
+      "title": "Questions Fréquentes",
+      "subtitle": "Trouvez des réponses rapides aux questions courantes"
+    }
+  },
+  "footer": {
+    "tagline": "Désirez-le, Aimez-le, Sans Culpabilité",
+    "navigate": "Naviguer",
+    "discover": "Découvrir",
+    "hours": "Horaires",
+    "contact": "Contact",
+    "monSun": "Lundi - Dimanche",
+    "ourSalads": "Nos Salades",
+    "ourWraps": "Nos Wraps",
+    "orderOnline": "Commander en Ligne",
+    "getDirections": "Obtenir l'Itinéraire",
+    "allRightsReserved": "Tous droits réservés."
+  },
+  "errors": {
+    "notFound": {
+      "title": "Page Non Trouvée",
+      "description": "La page que vous recherchez n'existe pas ou a été déplacée.",
+      "backHome": "Retour à l'Accueil"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 70 90" xmlns="http://www.w3.org/2000/svg">
+  <!-- Y Trademark - Light Green (#cce3c2) with Yellow dot (#ffe162) -->
+  <!-- Yellow dot -->
+  <circle cx="35" cy="12" r="10" fill="#ffe162"/>
+  <!-- Y letter -->
+  <path d="M35 30 L18 55 C16.5 57.5 18 60.5 21 60.5 L28 60.5 C29 60.5 30 60 30.5 59.2 L35 52 C36 50.5 38 50.5 39 52 L43.5 59.2 C44 60 45 60.5 46 60.5 L53 60.5 C56 60.5 57.5 57.5 56 55 L39 30 C38.7 29.5 38.5 29 38.5 28.4 L38.5 80 C38.5 82 37 83.5 35 83.5 L35 83.5 C33 83.5 31.5 82 31.5 80 L31.5 28.4 C31.5 29 31.3 29.5 31 30 Z" fill="#cce3c2"/>
+</svg>

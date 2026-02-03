@@ -1,0 +1,304 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useTranslations, useLocale } from 'next-intl';
+import { motion } from 'framer-motion';
+import { ChevronRight, Leaf } from 'lucide-react';
+import { useRef, useState, useEffect } from 'react';
+
+interface MenuItem {
+  id: string;
+  slug: string;
+  name_en: string;
+  name_pt: string;
+  name_fr: string;
+  name_it: string;
+  description_en: string | null;
+  description_pt: string | null;
+  description_fr: string | null;
+  description_it: string | null;
+  image: string | null;
+  featured: boolean;
+  calories: number | null;
+  protein: number | null;
+  carbonKg: number | null;
+  carbonLabel: 'low' | 'medium' | 'high' | null;
+  category: {
+    slug: string;
+  };
+}
+
+interface FeaturedItem {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  category: string;
+  href: string;
+  showNutrition?: boolean;
+  calories?: number;
+  protein?: number;
+  showCarbon?: boolean;
+  carbonKg?: number;
+  carbonLabel?: 'low' | 'medium' | 'high';
+}
+
+// CORRECT PATHS from /images/Menu/Salads/
+const fallbackItems: FeaturedItem[] = [
+  {
+    id: '1',
+    name: 'Kalius Caesar',
+    description: 'Our signature caesar salad with crispy romaine, parmesan, and homemade dressing',
+    image: '/images/Menu/Salads/KALIUS-CAESAR.webp',
+    category: 'salads',
+    href: '/menu#salads',
+  },
+  {
+    id: '2',
+    name: 'Portobowlo',
+    description: 'Hearty portobello mushrooms with fresh greens and savory toppings',
+    image: '/images/Menu/Salads/Portobowlo.webp',
+    category: 'salads',
+    href: '/menu#salads',
+  },
+  {
+    id: '3',
+    name: 'Poke-Mon',
+    description: 'Hawaiian-inspired poke bowl with fresh ingredients and bold flavors',
+    image: '/images/Menu/Salads/POKE-MON.webp',
+    category: 'salads',
+    href: '/menu#salads',
+  },
+  {
+    id: '4',
+    name: 'A La Mexicana',
+    description: 'Vibrant Mexican-style salad with spicy kick and fresh cilantro',
+    image: '/images/Menu/Salads/A-LA-MEXICANA.webp',
+    category: 'salads',
+    href: '/menu#salads',
+  },
+];
+
+function CarbonBadge({ kg, label }: { kg: number; label: 'low' | 'medium' | 'high' }) {
+  const labels = {
+    low: { text: 'Low Carbon', class: 'carbon-low' },
+    medium: { text: 'Medium', class: 'carbon-medium' },
+    high: { text: 'Higher', class: 'carbon-high' },
+  };
+
+  return (
+    <span className={`badge text-xs ${labels[label].class}`}>
+      <Leaf className="w-3 h-3 mr-1" />
+      {labels[label].text} ({kg}kg)
+    </span>
+  );
+}
+
+export default function FeaturedItems() {
+  const t = useTranslations('home.featured');
+  const locale = useLocale();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [items, setItems] = useState<FeaturedItem[]>(fallbackItems);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch featured items from database
+  useEffect(() => {
+    const fetchFeaturedItems = async () => {
+      try {
+        const response = await fetch('/api/menu/featured');
+        if (response.ok) {
+          const data: MenuItem[] = await response.json();
+          
+          if (data && data.length > 0) {
+            const mappedItems: FeaturedItem[] = data.map((item) => ({
+              id: item.id,
+              name: (item[`name_${locale}` as keyof MenuItem] as string) || item.name_en,
+              description: (item[`description_${locale}` as keyof MenuItem] as string) || item.description_en || '',
+              image: item.image || '/images/Menu/Salads/KALIUS-CAESAR.webp',
+              category: item.category?.slug || 'menu',
+              href: `/menu#${item.category?.slug || 'menu'}`,
+              showNutrition: !!(item.calories || item.protein),
+              calories: item.calories || undefined,
+              protein: item.protein || undefined,
+              showCarbon: !!item.carbonKg,
+              carbonKg: item.carbonKg || undefined,
+              carbonLabel: item.carbonLabel || undefined,
+            }));
+            
+            setItems(mappedItems);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch featured items:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchFeaturedItems();
+  }, [locale]);
+
+  const checkScroll = () => {
+    if (scrollRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+      setCanScrollLeft(scrollLeft > 10);
+      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
+    }
+  };
+
+  useEffect(() => {
+    checkScroll();
+    window.addEventListener('resize', checkScroll);
+    return () => window.removeEventListener('resize', checkScroll);
+  }, []);
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 320;
+      scrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth',
+      });
+    }
+  };
+
+  return (
+    <section className="page-section bg-brand-secondary-light">
+      <div className="section-container">
+        {/* Header - NO SUBTITLE */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mb-8 md:mb-10"
+        >
+          <h2 className="heading-lg text-brand-primary">
+            {t('title')}
+          </h2>
+        </motion.div>
+
+        {/* Carousel Container */}
+        <div className="relative">
+          {/* Scroll Buttons */}
+          {canScrollLeft && (
+            <button
+              onClick={() => scroll('left')}
+              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-12 h-12 
+                       bg-white shadow-brand rounded-full flex items-center justify-center 
+                       hover:bg-brand-accent hover:text-white transition-all duration-300 
+                       hidden lg:flex"
+              aria-label="Scroll left"
+            >
+              <ChevronRight className="w-6 h-6 rotate-180" />
+            </button>
+          )}
+          
+          {canScrollRight && (
+            <button
+              onClick={() => scroll('right')}
+              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-12 h-12 
+                       bg-white shadow-brand rounded-full flex items-center justify-center 
+                       hover:bg-brand-accent hover:text-white transition-all duration-300 
+                       hidden lg:flex"
+              aria-label="Scroll right"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {/* Loading state */}
+          {isLoading && (
+            <div className="flex gap-5 md:gap-6 overflow-hidden pb-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="flex-shrink-0 w-[280px] md:w-[300px] lg:w-[320px] animate-pulse">
+                  <div className="aspect-[4/3] rounded-2xl bg-gray-200 mb-4" />
+                  <div className="h-6 bg-gray-200 rounded mb-2 w-3/4" />
+                  <div className="h-4 bg-gray-200 rounded w-full" />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Items Carousel */}
+          {!isLoading && (
+            <div
+              ref={scrollRef}
+              onScroll={checkScroll}
+              className="flex gap-5 md:gap-6 overflow-x-auto scrollbar-hide pb-4 -mx-4 px-4 lg:mx-0 lg:px-0"
+              style={{ scrollSnapType: 'x mandatory' }}
+            >
+              {items.map((item, index) => (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  style={{ scrollSnapAlign: 'start' }}
+                  className="flex-shrink-0 w-[280px] md:w-[300px] lg:w-[320px]"
+                >
+                  <Link href={item.href} className="group block">
+                    {/* Image */}
+                    <div className="relative aspect-[4/3] rounded-2xl overflow-hidden mb-4 shadow-brand">
+                      <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        sizes="(max-width: 768px) 280px, 320px"
+                      />
+                      {item.showCarbon && item.carbonKg && item.carbonLabel && (
+                        <div className="absolute top-3 left-3">
+                          <CarbonBadge kg={item.carbonKg} label={item.carbonLabel} />
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Text */}
+                    <h3 className="text-lg md:text-xl font-bold text-brand-primary mb-2 group-hover:text-brand-accent transition-colors">
+                      {item.name}
+                    </h3>
+                    <p className="text-gray-600 text-sm md:text-base line-clamp-2 mb-3">
+                      {item.description}
+                    </p>
+
+                    {item.showNutrition && item.calories && (
+                      <div className="flex items-center gap-3 text-xs text-gray-500">
+                        <span className="font-medium">{item.calories} kcal</span>
+                        {item.protein && (
+                          <>
+                            <span>•</span>
+                            <span>{item.protein}g protein</span>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* View Full Menu */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mt-8 md:mt-10 text-center"
+        >
+          <Link
+            href="/menu"
+            className="btn-secondary"
+          >
+            {t('viewMenu')}
+            <ChevronRight className="w-4 h-4 ml-2" />
+          </Link>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
