@@ -5,13 +5,13 @@ import prisma from '@/lib/db';
  * GET /api/content/pages - Get page sections (public, no auth required)
  * 
  * Query params:
- *   ?page=homepage&section=concept_teaser  → Single section (even if inactive)
- *   ?page=homepage                         → All ACTIVE sections for a page
- *   (no params)                            → All ACTIVE sections
+ *   ?page=concept&section=hero  → Single section (returns even if inactive)
+ *   ?page=concept               → All ACTIVE sections for a page
+ *   (no params)                 → All ACTIVE sections
  * 
- * IMPORTANT: When requesting a specific section, we return it even if inactive.
- * This allows the frontend to know the section exists but should be hidden.
- * The frontend component checks `active` and hides itself if false.
+ * IMPORTANT: When requesting a specific section (page + section), we return it 
+ * even if inactive. This allows the frontend to know the section exists but 
+ * should be hidden. The frontend component checks `active` and hides itself.
  */
 export async function GET(request: NextRequest) {
   try {
@@ -32,8 +32,8 @@ export async function GET(request: NextRequest) {
       ],
     });
 
-    // If requesting a SPECIFIC section (page + section params)
-    // Return it even if inactive - frontend will hide it
+    // If requesting a SPECIFIC section (both page AND section params provided)
+    // Return it even if inactive - frontend will check active and hide
     if (page && section) {
       const found = sections[0] || null;
       return NextResponse.json(found);

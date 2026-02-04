@@ -18,6 +18,7 @@ import {
   X,
   Users,
   ExternalLink,
+  Clock,
 } from 'lucide-react';
 
 interface NavItem {
@@ -66,6 +67,7 @@ const navItems: NavItem[] = [
     ],
   },
   { label: 'Users', href: '/admin/users', icon: Users },
+  { label: 'Hours', href: '/admin/hours', icon: Clock },
   { label: 'Settings', href: '/admin/settings', icon: Settings },
 ];
 
@@ -124,7 +126,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="p-4 border-b border-white/10 flex items-center justify-between flex-shrink-0">
           <Link href="/admin" className="flex items-center gap-2.5">
             <img
-              src="/images/brand/trademark-light.png"
+              src="/images/brand/logos/trademark-light.png"
               alt="The Happy Salad"
               className="w-7 h-8 object-contain"
             />

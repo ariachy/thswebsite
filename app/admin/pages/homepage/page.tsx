@@ -232,51 +232,51 @@ function ConceptTeaserTab() {
   return (
     <SectionCard title="Concept Teaser" description="The philosophy section with 4-image grid">
       <Toggle label="Show this section" checked={data.active ?? true} onChange={(v) => set('active', v)} />
-      
+
       {/* Badge */}
       <LangFields label="Badge Text" field="badge" data={data} onChange={set} placeholder="e.g. Our Philosophy" />
-      
+
       {/* Title - THE MAIN HEADING */}
       <LangFields label="Title" field="title" data={data} onChange={set} placeholder="e.g. Satisfy Your Cravings, Not Your Guilt" />
-      
+
       {/* Description/Content */}
-      <LangFields 
-        label="Description" 
-        field="content" 
-        data={data} 
-        onChange={set} 
-        textarea 
-        rows={4} 
+      <LangFields
+        label="Description"
+        field="content"
+        data={data}
+        onChange={set}
+        textarea
+        rows={4}
         placeholder="e.g. We believe eating well should never feel like a compromise..."
       />
-      
+
       {/* Button Text */}
       <LangFields label="Button Text" field="subtitle" data={data} onChange={set} placeholder="e.g. Discover Our Story" />
-      
+
       {/* Button URL - Single field, not multilingual */}
-      <UrlField 
-        label="Button URL" 
-        value={data.extra1_en || ''} 
-        onChange={(v) => set('extra1_en', v)} 
+      <UrlField
+        label="Button URL"
+        value={data.extra1_en || ''}
+        onChange={(v) => set('extra1_en', v)}
         placeholder="/concept"
       />
-      
+
       {/* Images */}
       <div className="pt-4 border-t">
         <p className="text-sm font-medium text-gray-700 mb-3">Images (4-image grid)</p>
         <div className="grid grid-cols-2 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <ImageUpload 
-              key={i} 
-              label={`Image ${i}`} 
-              value={data[`image${i}`]} 
-              onChange={(v) => set(`image${i}`, v)} 
-              onClear={() => set(`image${i}`, null)} 
+            <ImageUpload
+              key={i}
+              label={`Image ${i}`}
+              value={data[`image${i}`]}
+              onChange={(v) => set(`image${i}`, v)}
+              onClear={() => set(`image${i}`, null)}
             />
           ))}
         </div>
       </div>
-      
+
       <div className="flex items-center gap-3 pt-4">
         <SaveButton saving={saving} onClick={handleSave} />
         {saved && <span className="text-sm text-green-600">✓ Saved</span>}
@@ -411,16 +411,28 @@ function DeliveryTab() {
   return (
     <SectionCard title="Delivery Section" description="The delivery/ordering section. Uber Eats URL and other settings are managed in Settings → General.">
       <Toggle label="Show this section" checked={data.active ?? true} onChange={(v) => set('active', v)} />
-      
+
+      {/* Rotating Text - MULTILINGUAL */}
+      <LangFields 
+        label="Rotating Text" 
+        field="rotatingText" 
+        data={data} 
+        onChange={set} 
+        placeholder="e.g. • FRESH DAILY • ORDER NOW • HAPPY SALAD • DELIVERED FAST •"
+      />
+      <p className="text-xs text-gray-500 -mt-2 ml-1">
+        Text that spins around the bowl image. Use • as separators between phrases.
+      </p>
+
       {/* Optional: Badge text */}
       <LangFields label="Badge Text (optional)" field="badge" data={data} onChange={set} placeholder="e.g. Delivery Available" />
-      
+
       {/* Optional: Title override */}
       <LangFields label="Title (optional)" field="title" data={data} onChange={set} placeholder="Leave empty to use default" />
-      
+
       {/* Center image */}
       <ImageUpload label="Center Image (bowl/dish)" value={data.image1} onChange={(v) => set('image1', v)} onClear={() => set('image1', null)} />
-      
+
       <div className="flex items-center gap-3 pt-4">
         <SaveButton saving={saving} onClick={handleSave} />
         {saved && <span className="text-sm text-green-600">✓ Saved</span>}

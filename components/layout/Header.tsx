@@ -66,7 +66,7 @@ export default function Header() {
           {/* Logo - SMALLER */}
           <Link href="/" className="relative z-10 flex-shrink-0">
             <Image
-              src="/images/brand/logo-dark.png"
+              src="/images/brand/logos/logo-dark.png"
               alt="The Happy Salad"
               width={120}
               height={32}

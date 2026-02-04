@@ -44,13 +44,13 @@ interface FeaturedItem {
   carbonLabel?: 'low' | 'medium' | 'high';
 }
 
-// CORRECT PATHS from /images/Menu/Salads/
+// CORRECT PATHS from /images/menu/items/salads/
 const fallbackItems: FeaturedItem[] = [
   {
     id: '1',
     name: 'Kalius Caesar',
     description: 'Our signature caesar salad with crispy romaine, parmesan, and homemade dressing',
-    image: '/images/Menu/Salads/KALIUS-CAESAR.webp',
+    image: '/images/menu/items/salads/KALIUS-CAESAR.webp',
     category: 'salads',
     href: '/menu#salads',
   },
@@ -58,7 +58,7 @@ const fallbackItems: FeaturedItem[] = [
     id: '2',
     name: 'Portobowlo',
     description: 'Hearty portobello mushrooms with fresh greens and savory toppings',
-    image: '/images/Menu/Salads/Portobowlo.webp',
+    image: '/images/menu/items/salads/Portobowlo.webp',
     category: 'salads',
     href: '/menu#salads',
   },
@@ -66,7 +66,7 @@ const fallbackItems: FeaturedItem[] = [
     id: '3',
     name: 'Poke-Mon',
     description: 'Hawaiian-inspired poke bowl with fresh ingredients and bold flavors',
-    image: '/images/Menu/Salads/POKE-MON.webp',
+    image: '/images/menu/items/salads/POKE-MON.webp',
     category: 'salads',
     href: '/menu#salads',
   },
@@ -74,7 +74,7 @@ const fallbackItems: FeaturedItem[] = [
     id: '4',
     name: 'A La Mexicana',
     description: 'Vibrant Mexican-style salad with spicy kick and fresh cilantro',
-    image: '/images/Menu/Salads/A-LA-MEXICANA.webp',
+    image: '/images/menu/items/salads/A-LA-MEXICANA.webp',
     category: 'salads',
     href: '/menu#salads',
   },
@@ -117,7 +117,7 @@ export default function FeaturedItems() {
               id: item.id,
               name: (item[`name_${locale}` as keyof MenuItem] as string) || item.name_en,
               description: (item[`description_${locale}` as keyof MenuItem] as string) || item.description_en || '',
-              image: item.image || '/images/Menu/Salads/KALIUS-CAESAR.webp',
+              image: item.image || '/images/menu/items/salads/KALIUS-CAESAR.webp',
               category: item.category?.slug || 'menu',
               href: `/menu#${item.category?.slug || 'menu'}`,
               showNutrition: !!(item.calories || item.protein),

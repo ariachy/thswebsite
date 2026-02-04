@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import { cn, getLocalizedValue } from '@/lib/utils';
+import IconDisplay from '@/components/ui/IconDisplay';
 
 interface Allergen {
   id: string;
@@ -26,20 +26,11 @@ export default function AllergenLegend({
 }: AllergenLegendProps) {
   if (allergens.length === 0) return null;
 
-  // Get icon path
-  const getIconPath = (icon: string | null) => {
-    if (!icon) return null;
-    if (icon.startsWith('/images/menu/Allergens/')) return icon;
-    const filename = icon.includes('/') ? icon.split('/').pop() : icon;
-    return `/images/menu/Allergens/${filename}`;
-  };
-
   return (
     <div className="mt-6 py-4 border-t border-gray-100">
       <div className="flex flex-wrap items-center justify-center gap-4">
         {allergens.map((allergen) => {
           const isInCategory = allergensInCurrentCategory.has(allergen.slug);
-          const iconPath = getIconPath(allergen.icon);
 
           return (
             <div
@@ -52,18 +43,16 @@ export default function AllergenLegend({
               )}
               title={getLocalizedValue(allergen, 'name', locale)}
             >
-              {iconPath && (
-                <Image
-                  src={iconPath}
-                  alt=""
-                  width={20}
-                  height={20}
-                  className={cn(
-                    'w-5 h-5 transition-opacity',
-                    isInCategory ? 'opacity-100' : 'opacity-30'
-                  )}
+              <div className={cn(
+                'transition-opacity',
+                isInCategory ? 'opacity-100' : 'opacity-30'
+              )}>
+                <IconDisplay
+                  icon={allergen.icon}
+                  alt={getLocalizedValue(allergen, 'name', locale)}
+                  size={20}
                 />
-              )}
+              </div>
               <span className={cn(
                 'font-medium',
                 isInCategory && 'text-brand-accent'

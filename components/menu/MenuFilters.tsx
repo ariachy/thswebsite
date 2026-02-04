@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, X, Filter } from 'lucide-react';
 import { cn, getLocalizedValue } from '@/lib/utils';
+import IconDisplay from '@/components/ui/IconDisplay';
 
 interface DietaryTag {
   id: string;
@@ -57,8 +57,15 @@ export default function MenuFilters({
 
   // Translation helpers with fallbacks
   const getText = (key: string, fallback: string) => {
-    const value = t(key);
-    return value.startsWith('menu.') ? fallback : value;
+    try {
+      const value = t(key);
+      if (!value || value === key || value.startsWith('menu.')) {
+        return fallback;
+      }
+      return value;
+    } catch {
+      return fallback;
+    }
   };
 
   const labels = {
@@ -69,19 +76,6 @@ export default function MenuFilters({
     applyFilters: getText('applyFilters', 'Apply'),
   };
 
-  // Get icon path for dietary/allergen icons
-  const getIconPath = (icon: string | null, type: 'dietary' | 'allergen') => {
-    if (!icon) return null;
-    
-    // If already correct path, use it
-    if (icon.startsWith('/images/menu/Allergens/')) return icon;
-    
-    // Extract filename from any path format
-    const filename = icon.includes('/') ? icon.split('/').pop() : icon;
-    
-    return `/images/menu/Allergens/${filename}`;
-  };
-
   return (
     <>
       {/* Desktop Filters */}
@@ -90,7 +84,6 @@ export default function MenuFilters({
         <div className="flex items-center gap-2 flex-wrap">
           {dietaryTags.map((tag) => {
             const isSelected = selectedDietaryTags.includes(tag.slug);
-            const iconPath = getIconPath(tag.icon, 'dietary');
 
             return (
               <button
@@ -103,15 +96,13 @@ export default function MenuFilters({
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 )}
               >
-                {iconPath && (
-                  <Image
-                    src={iconPath}
-                    alt=""
-                    width={20}
-                    height={20}
-                    className={cn('w-5 h-5', isSelected && 'brightness-0 invert')}
+                <div className={cn(isSelected && 'brightness-0 invert')}>
+                  <IconDisplay
+                    icon={tag.icon}
+                    alt={getLocalizedValue(tag, 'name', locale)}
+                    size={20}
                   />
-                )}
+                </div>
                 {getLocalizedValue(tag, 'name', locale)}
               </button>
             );
@@ -157,7 +148,6 @@ export default function MenuFilters({
                   >
                     {allergens.map((allergen) => {
                       const isExcluded = excludedAllergens.includes(allergen.slug);
-                      const iconPath = getIconPath(allergen.icon, 'allergen');
 
                       return (
                         <label
@@ -170,15 +160,11 @@ export default function MenuFilters({
                             onChange={() => onAllergenToggle(allergen.slug)}
                             className="w-4 h-4 rounded border-gray-300 text-red-500 focus:ring-red-500"
                           />
-                          {iconPath && (
-                            <Image
-                              src={iconPath}
-                              alt=""
-                              width={20}
-                              height={20}
-                              className="w-5 h-5"
-                            />
-                          )}
+                          <IconDisplay
+                            icon={allergen.icon}
+                            alt={getLocalizedValue(allergen, 'name', locale)}
+                            size={20}
+                          />
                           <span className="text-sm">{getLocalizedValue(allergen, 'name', locale)}</span>
                         </label>
                       );
@@ -251,7 +237,6 @@ export default function MenuFilters({
                   <div className="flex flex-wrap gap-2">
                     {dietaryTags.map((tag) => {
                       const isSelected = selectedDietaryTags.includes(tag.slug);
-                      const iconPath = getIconPath(tag.icon, 'dietary');
 
                       return (
                         <button
@@ -264,15 +249,13 @@ export default function MenuFilters({
                               : 'bg-gray-100 text-gray-700'
                           )}
                         >
-                          {iconPath && (
-                            <Image
-                              src={iconPath}
-                              alt=""
-                              width={20}
-                              height={20}
-                              className={cn('w-5 h-5', isSelected && 'brightness-0 invert')}
+                          <div className={cn(isSelected && 'brightness-0 invert')}>
+                            <IconDisplay
+                              icon={tag.icon}
+                              alt={getLocalizedValue(tag, 'name', locale)}
+                              size={20}
                             />
-                          )}
+                          </div>
                           {getLocalizedValue(tag, 'name', locale)}
                         </button>
                       );
@@ -288,7 +271,6 @@ export default function MenuFilters({
                   <div className="grid grid-cols-2 gap-2">
                     {allergens.map((allergen) => {
                       const isExcluded = excludedAllergens.includes(allergen.slug);
-                      const iconPath = getIconPath(allergen.icon, 'allergen');
 
                       return (
                         <button
@@ -299,15 +281,11 @@ export default function MenuFilters({
                             isExcluded ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-700'
                           )}
                         >
-                          {iconPath && (
-                            <Image
-                              src={iconPath}
-                              alt=""
-                              width={20}
-                              height={20}
-                              className="w-5 h-5"
-                            />
-                          )}
+                          <IconDisplay
+                            icon={allergen.icon}
+                            alt={getLocalizedValue(allergen, 'name', locale)}
+                            size={20}
+                          />
                           {getLocalizedValue(allergen, 'name', locale)}
                         </button>
                       );

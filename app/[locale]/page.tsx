@@ -7,6 +7,8 @@ import {
   DeliverySection,
   FindUsSection,
 } from '@/components/home';
+// Uncomment to add CTA section to homepage
+// import CTASection from '@/components/shared/CTASection';
 
 export default function HomePage() {
   return (
@@ -31,6 +33,9 @@ export default function HomePage() {
       
       {/* Find Us - Google Maps + contact info */}
       <FindUsSection />
+      
+      {/* Optional: CTA Section - Uncomment if you want a CTA on homepage */}
+      {/* <CTASection page="home" /> */}
     </>
   );
 }

@@ -4,7 +4,7 @@
 
 This document details all security measures implemented in The Happy Salad website.
 
-**Last Updated:** February 2, 2026
+**Last Updated:** February 4, 2026
 
 ---
 
@@ -65,6 +65,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | `/api/admin/seo` | ✅ Admin only | ✅ 30/min | ✅ Validation |
 | `/api/admin/tracking` | ✅ Admin only | ✅ 30/min | ✅ Validation |
 | `/api/admin/content/*` | ✅ Admin only | ✅ 30/min | ✅ Validation |
+| `/api/admin/hours` | ✅ Admin only | ✅ 30/min | ✅ Validation |
+| `/api/hours` | ❌ Public | ✅ 60/min | ✅ Read-only |
+| `/api/settings/public` | ❌ Public | ✅ 60/min | ✅ Read-only |
 
 ---
 
@@ -202,5 +205,5 @@ prisma/dev.db
 
 ## 📄 Last Updated
 
-- **Date:** February 2, 2026
+- **Date:** February 4, 2026
 - **Status:** Ready for deployment

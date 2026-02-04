@@ -4,7 +4,7 @@
 
 A multilingual website for The Happy Salad, a healthy food delivery restaurant in Lisbon, Portugal. The project includes a customer-facing website and a comprehensive admin panel for restaurant management.
 
-**Last Updated:** February 2, 2026
+**Last Updated:** February 4, 2026
 
 ---
 
@@ -71,6 +71,9 @@ A multilingual website for The Happy Salad, a healthy food delivery restaurant i
 | Catering inquiry form | ✅ Complete |
 | Responsive design | ✅ Complete |
 | Dynamic open/closed status | ✅ Complete |
+| **Dine-In status badge (Find Us section)** | ✅ Complete (NEW) |
+| **Delivery status badge** | ✅ Complete (NEW) |
+| **Uber Eats rating/reviews display** | ✅ Complete (NEW) |
 
 ### Admin Panel
 
@@ -86,6 +89,8 @@ A multilingual website for The Happy Salad, a healthy food delivery restaurant i
 | Contact leads management | ✅ Complete |
 | Catering leads management | ✅ Complete |
 | Settings management | ✅ Complete |
+| **Hours management (Dine-In/Delivery)** | ✅ Complete (NEW) |
+| **Holiday hours management** | ✅ Complete (NEW) |
 | Page Content editor | ✅ Complete |
 | Features management | ✅ Complete |
 | FAQ management | ✅ Complete |
@@ -93,6 +98,7 @@ A multilingual website for The Happy Salad, a healthy food delivery restaurant i
 | Partners management | ✅ Complete |
 | SEO settings | ✅ Complete |
 | Tracking settings | ✅ Complete |
+| **Delivery Partners (Uber Eats/Glovo)** | ✅ Complete (NEW) |
 | Blog posts management | 📲 Pending |
 
 ---
@@ -129,6 +135,8 @@ happy-salad/
 │   │   │       └── page.tsx   # Catering inquiries
 │   │   ├── settings/
 │   │   │   └── page.tsx       # Settings (General, SEO, Tracking)
+│   │   ├── hours/
+│   │   │   └── page.tsx       # Hours management (NEW)
 │   │   └── content/
 │   │       ├── pages/
 │   │       │   └── page.tsx   # Page content editor
@@ -169,6 +177,8 @@ happy-salad/
 │   │   │   ├── tracking/
 │   │   │   │   └── route.ts
 │   │   │   ├── upload/route.ts
+│   │   │   ├── hours/
+│   │   │   │   └── route.ts       # Hours CRUD (NEW)
 │   │   │   └── content/
 │   │   │       ├── blocks/route.ts
 │   │   │       ├── features/
@@ -184,7 +194,12 @@ happy-salad/
 │   │   │           ├── route.ts
 │   │   │           └── [id]/route.ts
 │   │   ├── contact/           # Public contact form
-│   │   └── catering/          # Public catering form
+│   │   ├── catering/          # Public catering form
+│   │   ├── hours/             # Public hours status (NEW)
+│   │   │   └── route.ts
+│   │   └── settings/
+│   │       └── public/        # Public settings (NEW)
+│   │           └── route.ts
 │   ├── layout.tsx             # Root layout with Providers
 │   └── providers.tsx          # SessionProvider wrapper
 ├── components/
@@ -448,9 +463,16 @@ rmdir /s /q .next
 - Event details display (type, date, guest count)
 
 ### Settings Page
-- **General tab:** Business info, hours, social media, ordering, menu display, languages, Google Maps
+- **General tab:** Business info, display hours, social media, ordering, menu display, languages, Google Maps
+- **Delivery Partners:** Uber Eats & Glovo (enable/disable, URL, rating, review count)
 - **SEO tab:** Per-page title/description for 6 pages × 4 languages + OG images + smart defaults
 - **Tracking tab:** GTM, GA4, Meta Pixel, custom head/body scripts
+
+### Hours Page (NEW - Feb 4, 2026)
+- **Dine-In Hours:** Per-day schedule (Mon-Sun)
+- **Delivery Hours:** Separate per-day schedule
+- **Holiday Hours:** Special dates with service type selector (Dine-In / Delivery / Both)
+- **Real-time status:** Frontend shows "Open" / "Closed" badges based on current time
 
 ### Page Content Editor
 - 15 editable sections across all pages
@@ -488,6 +510,8 @@ rmdir /s /q .next
 | 1.2.0 | Jan 31, 2026 | Menu management complete |
 | 1.3.0 | Feb 1, 2026 | CMS complete (Settings, Page Content, Features, FAQ, Gallery, Partners) |
 | 1.3.1 | Feb 2, 2026 | Leads management debugged & working (Contact + Catering) |
+| 1.4.0 | Feb 4, 2026 | Hours system (Dine-In/Delivery schedules, Holiday hours, Service-specific) |
+| 1.4.1 | Feb 4, 2026 | Delivery Partners (Uber Eats/Glovo ratings & reviews), Frontend status badges |
 
 ---
 

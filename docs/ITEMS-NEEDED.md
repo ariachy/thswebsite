@@ -2,7 +2,7 @@
 
 Please provide the following to complete the website setup.
 
-**Last Updated:** February 2, 2026
+**Last Updated:** February 4, 2026
 
 ---
 
@@ -25,6 +25,13 @@ Please provide the following to complete the website setup.
 | Admin Panel - FAQ Manager | ✅ Complete |
 | Admin Panel - Gallery Manager | ✅ Complete |
 | Admin Panel - Partners Manager | ✅ Complete |
+| **Admin Panel - Hours Management** | ✅ Complete (NEW) |
+| **Admin Panel - Holiday Hours** | ✅ Complete (NEW) |
+| **Admin Panel - Delivery Partners (Uber Eats/Glovo)** | ✅ Complete (NEW) |
+| **Frontend - Dine-In Open/Closed Badge** | ✅ Complete (NEW) |
+| **Frontend - Delivery Open/Closed Badge** | ✅ Complete (NEW) |
+| **Frontend - Uber Eats Rating/Reviews** | ✅ Complete (NEW) |
+| **Public Hours API** | ✅ Complete (NEW) |
 
 ---
 
@@ -216,10 +223,16 @@ You can share via:
 
 ### Pending Items
 - [ ] Add-ons management
-- [ ] Frontend ↔ Settings wiring (connect CMS data to public pages)
+- [ ] Frontend ↔ Settings wiring (connect CMS data to public pages) — *Partially complete*
 - [ ] Email integration
-- [ ] Fix translation error: `IntlError: MISSING_MESSAGE: home.findUs.dineIn`
 - [ ] Final deployment
+
+### Recently Completed (Feb 4, 2026)
+- [x] Hours system (Dine-In/Delivery separate schedules)
+- [x] Holiday hours with service type selector
+- [x] Delivery partners (Uber Eats/Glovo ratings & reviews)
+- [x] Frontend status badges (Open/Closed for Dine-In & Delivery)
+- [x] Public Hours API (`/api/hours`)
 
 ---
 

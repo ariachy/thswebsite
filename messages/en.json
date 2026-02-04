@@ -78,7 +78,8 @@
     "allergensLegend": "Allergens Legend",
     "allergensLegendHint": "Highlighted items are present in the current category",
     "viewDetails": "View Details",
-    "close": "Close"
+    "close": "Close",
+    "grande": "Grande"
   },
   "concept": {
     "title": "Our Concept",

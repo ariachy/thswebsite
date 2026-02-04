@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { cn, getLocalizedValue, formatPrice } from '@/lib/utils';
+import IconDisplay from '@/components/ui/IconDisplay';
 
 interface DietaryTag {
   id: string;
@@ -78,14 +79,23 @@ export default function MenuItemRow({
 }: MenuItemRowProps) {
   const t = useTranslations('menu');
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   const name = getLocalizedValue(item, 'name', locale);
   const description = getLocalizedValue(item, 'description', locale);
 
-  // Translation helpers with fallbacks
+  // Safe translation getter with fallback
   const getText = (key: string, fallback: string) => {
-    const value = t(key);
-    return value.startsWith('menu.') ? fallback : value;
+    try {
+      const value = t(key);
+      // If translation returns the key itself, use fallback
+      if (!value || value === key || value.startsWith('menu.')) {
+        return fallback;
+      }
+      return value;
+    } catch {
+      return fallback;
+    }
   };
 
   const labels = {
@@ -95,14 +105,6 @@ export default function MenuItemRow({
     carbs: getText('carbs', 'carbs'),
     fat: getText('fat', 'fat'),
     grande: getText('grande', 'Grande'),
-  };
-
-  // Get icon path for allergens
-  const getIconPath = (icon: string | null) => {
-    if (!icon) return null;
-    if (icon.startsWith('/images/menu/Allergens/')) return icon;
-    const filename = icon.includes('/') ? icon.split('/').pop() : icon;
-    return `/images/menu/Allergens/${filename}`;
   };
 
   const showNutritionFacts =
@@ -121,7 +123,7 @@ export default function MenuItemRow({
         {/* Image */}
         <div className="relative w-full md:w-64 lg:w-72 flex-shrink-0">
           <div className="aspect-[4/3] relative overflow-hidden bg-gray-50">
-            {item.image ? (
+            {item.image && !imageError ? (
               <>
                 {!imageLoaded && (
                   <div className="absolute inset-0 bg-gradient-to-br from-gray-100 to-gray-200 animate-pulse" />
@@ -136,6 +138,7 @@ export default function MenuItemRow({
                   )}
                   sizes="(max-width: 768px) 100vw, 288px"
                   onLoad={() => setImageLoaded(true)}
+                  onError={() => setImageError(true)}
                 />
               </>
             ) : (
@@ -153,27 +156,22 @@ export default function MenuItemRow({
             <h3 className="text-2xl md:text-3xl font-bold text-brand-primary uppercase tracking-wide">
               {name}
             </h3>
-            
+
             {/* Allergen Icons - inline with title */}
             {item.allergens.length > 0 && (
               <div className="flex items-center gap-1.5">
-                {item.allergens.map((allergen) => {
-                  const iconPath = getIconPath(allergen.icon);
-                  return iconPath ? (
-                    <div
-                      key={allergen.id}
-                      className="w-5 h-5 relative opacity-70 hover:opacity-100 transition-opacity"
-                      title={getLocalizedValue(allergen, 'name', locale)}
-                    >
-                      <Image
-                        src={iconPath}
-                        alt={getLocalizedValue(allergen, 'name', locale)}
-                        fill
-                        className="object-contain"
-                      />
-                    </div>
-                  ) : null;
-                })}
+                {item.allergens.map((allergen) => (
+                  <div 
+                    key={allergen.id}
+                    className="opacity-70 hover:opacity-100 transition-opacity"
+                  >
+                    <IconDisplay
+                      icon={allergen.icon}
+                      alt={getLocalizedValue(allergen, 'name', locale)}
+                      size={20}
+                    />
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -184,12 +182,16 @@ export default function MenuItemRow({
               {item.dietaryTags.map((tag) => (
                 <span
                   key={tag.id}
-                  className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium"
                   style={{
                     backgroundColor: tag.color ? `${tag.color}20` : '#e8f5e9',
                     color: tag.color || '#2e7d32',
                   }}
                 >
+                  {/* Show icon if it's an emoji, otherwise just show name */}
+                  {tag.icon && !tag.icon.startsWith('/') && !tag.icon.startsWith('http') && (
+                    <span>{tag.icon}</span>
+                  )}
                   {getLocalizedValue(tag, 'name', locale)}
                 </span>
               ))}
@@ -207,13 +209,19 @@ export default function MenuItemRow({
             {/* Upgrade Price Badge */}
             {item.upgradePrice && menuSettings.showPrices && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-brand-secondary/60 text-brand-primary text-xs font-medium rounded-md">
-                <Image
-                  src="/images/expand_icon.svg"
-                  alt=""
-                  width={14}
-                  height={14}
-                  className="w-3.5 h-3.5"
-                />
+                <svg 
+                  className="w-3.5 h-3.5" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    strokeWidth={2} 
+                    d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" 
+                  />
+                </svg>
                 {labels.grande} +{formatPrice(item.upgradePrice)}
               </span>
             )}

@@ -2,17 +2,14 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { Instagram, Facebook, MapPin, Mail, Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface Settings {
   email: string;
   address: string;
-  city: string;
-  postalCode: string;
-  openingTime: string;
-  closingTime: string;
+  businessHours: string;
   instagramUrl: string;
   facebookUrl: string;
   googleMapsUrl: string;
@@ -21,20 +18,25 @@ interface Settings {
 
 const defaultSettings: Settings = {
   email: 'info@thehappysalad.com',
-  address: 'R. São Sebastião da Pedreira 51 C',
-  city: 'Lisboa',
-  postalCode: '1050-208',
-  openingTime: '12:00',
-  closingTime: '22:00',
+  address: 'R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa',
+  businessHours: 'Monday - Sunday\n12:00 - 22:00',
   instagramUrl: 'https://www.instagram.com/thehappysalad.pt/',
   facebookUrl: 'https://www.facebook.com/thehappysalad.pt',
   googleMapsUrl: 'https://goo.gl/maps/dWWxBivaEnkbBoEe8',
   uberEatsUrl: 'https://www.ubereats.com/store/the-happy-salad/WBxVjj6yV1mNjGPf9YglZw',
 };
 
+// Helper to convert literal \n to actual newlines
+const parseNewlines = (text: string): string => {
+  if (!text) return '';
+  // Replace literal \n (backslash + n) with actual newline
+  return text.replace(/\\n/g, '\n');
+};
+
 export default function Footer() {
   const t = useTranslations('footer');
   const tNav = useTranslations('nav');
+  const locale = useLocale();
   const currentYear = new Date().getFullYear();
   const [settings, setSettings] = useState<Settings>(defaultSettings);
 
@@ -44,16 +46,14 @@ export default function Footer() {
         const res = await fetch('/api/settings/public');
         if (res.ok) {
           const data = await res.json();
+          
           setSettings({
             email: data.email || defaultSettings.email,
             address: data.address || defaultSettings.address,
-            city: data.city || defaultSettings.city,
-            postalCode: data.postalCode || defaultSettings.postalCode,
-            openingTime: data.openingTime || defaultSettings.openingTime,
-            closingTime: data.closingTime || defaultSettings.closingTime,
+            businessHours: data.businessHours || data.business_hours || defaultSettings.businessHours,
             instagramUrl: data.instagramUrl || defaultSettings.instagramUrl,
             facebookUrl: data.facebookUrl || defaultSettings.facebookUrl,
-            googleMapsUrl: data.googleMapsUrl || defaultSettings.googleMapsUrl,
+            googleMapsUrl: data.googleMapsLink || data.googleMapsUrl || defaultSettings.googleMapsUrl,
             uberEatsUrl: data.uberEatsUrl || defaultSettings.uberEatsUrl,
           });
         }
@@ -63,7 +63,7 @@ export default function Footer() {
     };
 
     fetchSettings();
-  }, []);
+  }, [locale]);
 
   const navigationLinks = [
     { href: '/', label: tNav('home') },
@@ -80,7 +80,8 @@ export default function Footer() {
     { href: settings.uberEatsUrl, label: t('orderOnline'), external: true },
   ];
 
-  const fullAddress = `${settings.address}, ${settings.postalCode} ${settings.city}`;
+  // Parse business hours to handle literal \n
+  const displayHours = parseNewlines(settings.businessHours);
 
   return (
     <footer className="bg-brand-primary text-white">
@@ -90,7 +91,7 @@ export default function Footer() {
           {/* Trademark */}
           <div className="flex items-center gap-4">
             <Image
-              src="/images/brand/trademark-light.png"
+              src="/images/brand/logos/trademark-light.png"
               alt="The Happy Salad"
               width={48}
               height={56}
@@ -111,7 +112,7 @@ export default function Footer() {
                 href={settings.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-11 h-11 border-2 border-white/20 rounded-full flex items-center justify-center 
+                className="w-11 h-11 border-2 border-white/20 rounded-full flex items-center justify-center
                          hover:bg-brand-accent hover:border-brand-accent hover:text-brand-primary transition-all duration-300"
                 aria-label="Instagram"
               >
@@ -123,7 +124,7 @@ export default function Footer() {
                 href={settings.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-11 h-11 border-2 border-white/20 rounded-full flex items-center justify-center 
+                className="w-11 h-11 border-2 border-white/20 rounded-full flex items-center justify-center
                          hover:bg-brand-accent hover:border-brand-accent hover:text-brand-primary transition-all duration-300"
                 aria-label="Facebook"
               >
@@ -186,17 +187,16 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Hours Column */}
+          {/* Hours Column - using whitespace-pre-line for proper newlines */}
           <div>
             <h3 className="text-brand-accent font-bold tracking-widest uppercase mb-5">
               {t('hours')}
             </h3>
             <div className="flex items-start gap-3">
               <Clock className="w-4 h-4 text-brand-accent mt-1 flex-shrink-0" />
-              <div className="text-sm">
-                <p className="text-white font-medium">{t('monSun')}</p>
-                <p className="text-white/70">{settings.openingTime} - {settings.closingTime}</p>
-              </div>
+              <p className="text-sm text-white/70 whitespace-pre-line leading-relaxed">
+                {displayHours}
+              </p>
             </div>
           </div>
 
@@ -219,8 +219,13 @@ export default function Footer() {
                 <MapPin className="w-4 h-4 text-brand-accent mt-1 flex-shrink-0" />
                 <div>
                   <p className="text-white/70 leading-relaxed">
-                    {settings.address}<br />
-                    {settings.postalCode} {settings.city}
+                    {/* Split address by comma for nice formatting */}
+                    {settings.address.split(',').map((part, i) => (
+                      <span key={i}>
+                        {part.trim()}
+                        {i < settings.address.split(',').length - 1 && <br />}
+                      </span>
+                    ))}
                   </p>
                   <a
                     href={settings.googleMapsUrl}

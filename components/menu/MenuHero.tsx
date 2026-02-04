@@ -41,7 +41,7 @@ export default function MenuHero() {
         >
           <span className="w-12 h-px bg-brand-accent"></span>
           <Image
-            src="/images/brand/trademark-dark.png"
+            src="/images/brand/logos/trademark-dark.png"
             alt="The Happy Salad"
             width={32}
             height={32}

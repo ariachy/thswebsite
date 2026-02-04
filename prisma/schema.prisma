@@ -1,7 +1,7 @@
 // ============================================
 // The Happy Salad - Complete Database Schema
 // ============================================
-// Run: npx prisma db push --accept-data-loss
+// Run: npx prisma db push
 // ============================================
 
 generator client {
@@ -164,6 +164,19 @@ model MenuItemAddon {
 }
 
 // ============================================
+// SCHEDULED CLOSURES (holidays, events, etc.)
+// ============================================
+
+model ScheduledClosure {
+  id        String   @id @default(cuid())
+  date      DateTime @unique // The specific date of closure
+  reason    String?  // Optional: "Christmas", "Staff Training", etc.
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([date])
+}
+
+// ============================================
 // PAGE SECTIONS (single-instance per page)
 // One row per page+section combo.
 // ============================================
@@ -197,6 +210,10 @@ model PageSection {
   extra2_pt       String @default("")
   extra2_fr       String @default("")
   extra2_it       String @default("")
+  rotatingText_en String @default("")
+  rotatingText_pt String @default("")
+  rotatingText_fr String @default("")
+  rotatingText_it String @default("")
   image1          String?
   image2          String?
   image3          String?
@@ -476,4 +493,56 @@ model AdminUser {
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ============================================
+// CONTENT BLOCKS (flexible key-value content)
+// Used by sections API for tagline, delivery, CTA, etc.
+// ============================================
+
+model ContentBlock {
+  id        String   @id @default(cuid())
+  page      String
+  section   String
+  field     String
+  locale    String   @default("en")
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([page, section, field, locale])
+  @@index([page, section])
+}
+
+// ============================================
+// ADD THESE MODELS TO YOUR prisma/schema.prisma
+// ============================================
+
+model BusinessHours {
+  id        String   @id @default(cuid())
+  service   String   @default("dine_in")
+  dayOfWeek Int
+  isOpen    Boolean  @default(true)
+  openTime  String   @default("12:00")
+  closeTime String   @default("22:00")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([service, dayOfWeek])
+  @@index([service])
+}
+
+model HolidayHours {
+  id        String   @id @default(cuid())
+  date      String
+  service   String   @default("both")
+  isOpen    Boolean  @default(false)
+  openTime  String?
+  closeTime String?
+  label     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([date, service])
+  @@index([date])
 }

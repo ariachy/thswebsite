@@ -58,17 +58,17 @@ export default function CategoryNav({
     }
   };
 
-  // Get icon path - icons are in /images/menu/Categories/
+  // Get icon path - icons are in /images/menu/categories/
   const getIconPath = (icon: string | null) => {
     if (!icon) return null;
     
     // If already correct path, use it
-    if (icon.startsWith('/images/menu/Categories/')) return icon;
+    if (icon.startsWith('/images/menu/categories/')) return icon;
     
     // Extract filename from any path format
     const filename = icon.includes('/') ? icon.split('/').pop() : icon;
     
-    return `/images/menu/Categories/${filename}`;
+    return `/images/menu/categories/${filename}`;
   };
 
   return (

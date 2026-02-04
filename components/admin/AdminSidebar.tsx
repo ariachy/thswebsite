@@ -32,7 +32,7 @@ export default function AdminSidebar() {
       <div className="h-16 flex items-center px-6 border-b border-gray-800">
         <Link href="/admin" className="flex items-center gap-3">
           <Image
-            src="/images/logos/logo.png"
+            src="/images/brand/logos/logo.png"
             alt="The Happy Salad"
             width={120}
             height={40}

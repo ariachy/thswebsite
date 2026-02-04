@@ -40,7 +40,7 @@ interface HeroSlideData {
 const defaultSlides: HeroSlideData[] = [
   {
     id: '1',
-    backgroundImage: '/images/hero/homepage/banner-bg.webp',
+    backgroundImage: '/images/homepage/hero/banner-bg.webp',
     headline_en: 'Crave it, Love it, Guilt-free',
     headline_pt: 'Deseje, Ame, Sem Culpa',
     headline_fr: 'Désirez-le, Aimez-le, Sans Culpabilité',

@@ -2,11 +2,10 @@
 // FILE: app/admin/settings/page.tsx
 // Complete Settings page with 3 tabs:
 //   General | SEO | Tracking
-// 
+//
 // UPDATES:
-// - SEO: Smart defaults, EN/PT focus, auto OG image
-// - General: Business hours textarea, default OG image, nutrition toggles
-// - Tracking: GTM, GA4, Meta Pixel, custom scripts
+// - Fixed: Separate Google Maps Link and Embed fields
+// - Removed: Business Hours section (now in dedicated Hours page)
 // ============================================
 
 'use client';
@@ -16,7 +15,6 @@ import {
   Save,
   Loader2,
   Building2,
-  Clock,
   Share2,
   ShoppingBag,
   Menu,
@@ -33,6 +31,8 @@ import {
   ExternalLink,
   Eye,
   Languages,
+  Bike,
+  Star,
 } from 'lucide-react';
 
 // ============================================
@@ -82,8 +82,20 @@ interface Settings {
   // OG / Social Preview Default
   default_og_image: string;
 
-  // Google Maps
-  google_maps_url: string;
+  // Google Maps - TWO separate fields
+  google_maps_link: string;  // For "Get Directions" button
+  google_maps_embed: string; // For iframe embed
+
+  // Delivery Partners
+  ubereats_enabled: boolean;
+  ubereats_url: string;
+  ubereats_rating: string;
+  ubereats_reviews: string;
+  
+  glovo_enabled: boolean;
+  glovo_url: string;
+  glovo_rating: string;
+  glovo_reviews: string;
 }
 
 interface PageSeo {
@@ -97,30 +109,26 @@ interface PageSeo {
   description_pt: string;
   description_fr: string;
   description_it: string;
-  ogTitle_en: string;
-  ogTitle_pt: string;
-  ogTitle_fr: string;
-  ogTitle_it: string;
-  ogDescription_en: string;
-  ogDescription_pt: string;
-  ogDescription_fr: string;
-  ogDescription_it: string;
   ogImage: string;
   _defaults?: {
-    title_en: string;
-    title_pt: string;
-    description_en: string;
-    description_pt: string;
-    ogImage: string;
+    title_en?: string;
+    title_pt?: string;
+    title_fr?: string;
+    title_it?: string;
+    description_en?: string;
+    description_pt?: string;
+    description_fr?: string;
+    description_it?: string;
   };
 }
 
 interface TrackingScript {
-  id: string;
   name: string;
-  label: string;
-  code: string;
   enabled: boolean;
+  code: string;
+  label: string;
+  description: string;
+  isCustom?: boolean;
 }
 
 // ============================================
@@ -154,12 +162,22 @@ const defaultSettings: Settings = {
   language_it: false,
   default_language: 'en',
   default_og_image: '',
-  google_maps_url: '',
+  google_maps_link: 'https://goo.gl/maps/dWWxBivaEnkbBoEe8',
+  google_maps_embed: '',
+  // Delivery Partners
+  ubereats_enabled: true,
+  ubereats_url: '',
+  ubereats_rating: '',
+  ubereats_reviews: '',
+  glovo_enabled: false,
+  glovo_url: '',
+  glovo_rating: '',
+  glovo_reviews: '',
 };
 
 const pageLabels: Record<string, { label: string; icon: string; description: string }> = {
   home: { label: 'Homepage', icon: '🏠', description: 'Main landing page' },
-  menu: { label: 'Menu', icon: '🥗', description: 'Menu & food items' },
+  menu: { label: 'Menu', icon: '🍽', description: 'Menu & food items' },
   concept: { label: 'Concept', icon: '💡', description: 'About & story' },
   catering: { label: 'Catering', icon: '🍽️', description: 'Catering services' },
   blog: { label: 'Blog', icon: '📝', description: 'Blog & articles' },
@@ -198,7 +216,14 @@ export default function SettingsPage() {
       const settingsRes = await fetch('/api/admin/settings');
       if (settingsRes.ok) {
         const data = await settingsRes.json();
-        setSettings(prev => ({ ...prev, ...data }));
+        // Map old field names to new ones if needed
+        const mappedData = {
+          ...data,
+          // Handle google_maps_url -> google_maps_link migration
+          google_maps_link: data.google_maps_link || data.googleMapsUrl || data.google_maps_url || '',
+          google_maps_embed: data.google_maps_embed || data.googleMapsEmbed || '',
+        };
+        setSettings(prev => ({ ...prev, ...mappedData }));
       }
 
       // Fetch SEO
@@ -232,7 +257,6 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (!loading && seoSettings.length > 0 && !seoInitialized) {
-      // Check if any page has empty titles (needs initialization)
       const needsInit = seoSettings.some(s => !s.title_en && !s.id);
       if (needsInit) {
         initializeSeoDefaults();
@@ -245,7 +269,6 @@ export default function SettingsPage() {
     try {
       const res = await fetch('/api/admin/seo', { method: 'POST' });
       if (res.ok) {
-        // Refresh SEO data
         const seoRes = await fetch('/api/admin/seo');
         if (seoRes.ok) {
           const data = await seoRes.json();
@@ -286,7 +309,6 @@ export default function SettingsPage() {
   const handleSaveSeo = async (pageSeo: PageSeo) => {
     setSaving(true);
     try {
-      // Remove _defaults before saving
       const { _defaults, ...dataToSave } = pageSeo;
       const res = await fetch('/api/admin/seo', {
         method: 'PUT',
@@ -366,7 +388,6 @@ export default function SettingsPage() {
     }));
   };
 
-  // Get effective value (saved or smart default)
   const getEffectiveValue = (seo: PageSeo, field: string): string => {
     const savedValue = (seo as any)[field];
     if (savedValue) return savedValue;
@@ -479,29 +500,22 @@ export default function SettingsPage() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
                 />
               </div>
-            </div>
-          </section>
-
-          {/* Business Hours */}
-          <section className="bg-white rounded-xl shadow-sm border p-6">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-brand-accent/20 rounded-lg">
-                <Clock className="w-5 h-5 text-brand-primary" />
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Display Hours
+                  <span className="text-xs text-gray-400 font-normal ml-2">(shown on website footer/contact)</span>
+                </label>
+                <textarea
+                  value={settings.business_hours}
+                  onChange={e => updateSetting('business_hours', e.target.value)}
+                  rows={2}
+                  placeholder="Monday - Sunday&#10;12:00 - 22:00"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent resize-none"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Simple text for display. For detailed dine-in/delivery schedules, use the Hours page.
+                </p>
               </div>
-              <h2 className="text-lg font-semibold text-gray-900">Business Hours</h2>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Hours Display</label>
-              <textarea
-                value={settings.business_hours}
-                onChange={e => updateSetting('business_hours', e.target.value)}
-                rows={4}
-                placeholder={`Monday - Sunday\n12:00 - 22:00\n\nHolidays: Closed`}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent font-mono text-sm"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Format freely — this text is shown exactly as you type it on the website. Use line breaks for different days.
-              </p>
             </div>
           </section>
 
@@ -544,6 +558,173 @@ export default function SettingsPage() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
                 />
               </div>
+            </div>
+          </section>
+
+          {/* Delivery Partners */}
+          <section className="bg-white rounded-xl shadow-sm border p-6">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 bg-brand-accent/20 rounded-lg">
+                <Bike className="w-5 h-5 text-brand-primary" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">Delivery Partners</h2>
+                <p className="text-sm text-gray-500">Configure delivery platform links and ratings</p>
+              </div>
+            </div>
+            
+            {/* Uber Eats */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-black rounded-lg flex items-center justify-center">
+                    <span className="text-green-500 font-bold text-lg">Ue</span>
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-gray-900">Uber Eats</h3>
+                    <p className="text-xs text-gray-500">Food delivery platform</p>
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <span className="text-xs text-gray-500">{settings.ubereats_enabled ? 'Active' : 'Inactive'}</span>
+                  <div className="relative">
+                    <input
+                      type="checkbox"
+                      checked={settings.ubereats_enabled}
+                      onChange={e => updateSetting('ubereats_enabled', e.target.checked)}
+                      className="sr-only"
+                    />
+                    <div
+                      className={`w-11 h-6 rounded-full transition-colors cursor-pointer ${
+                        settings.ubereats_enabled ? 'bg-green-500' : 'bg-gray-300'
+                      }`}
+                      onClick={() => updateSetting('ubereats_enabled', !settings.ubereats_enabled)}
+                    >
+                      <div
+                        className={`w-5 h-5 rounded-full bg-white shadow transform transition-transform mt-0.5 ${
+                          settings.ubereats_enabled ? 'translate-x-[22px]' : 'translate-x-0.5'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                </label>
+              </div>
+
+              {settings.ubereats_enabled && (
+                <div className="pl-4 border-l-2 border-green-200 space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Uber Eats URL</label>
+                    <input
+                      type="url"
+                      value={settings.ubereats_url}
+                      onChange={e => updateSetting('ubereats_url', e.target.value)}
+                      placeholder="https://www.ubereats.com/store/the-happy-salad/..."
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <Star className="w-4 h-4 inline mr-1 text-yellow-500" />
+                        Rating
+                      </label>
+                      <input
+                        type="text"
+                        value={settings.ubereats_rating}
+                        onChange={e => updateSetting('ubereats_rating', e.target.value)}
+                        placeholder="4.8"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Review Count</label>
+                      <input
+                        type="text"
+                        value={settings.ubereats_reviews}
+                        onChange={e => updateSetting('ubereats_reviews', e.target.value)}
+                        placeholder="500+ reviews"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Glovo */}
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg mt-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-yellow-400 rounded-lg flex items-center justify-center">
+                    <span className="text-black font-bold text-lg">G</span>
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-gray-900">Glovo</h3>
+                    <p className="text-xs text-gray-500">Food delivery platform</p>
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <span className="text-xs text-gray-500">{settings.glovo_enabled ? 'Active' : 'Inactive'}</span>
+                  <div className="relative">
+                    <input
+                      type="checkbox"
+                      checked={settings.glovo_enabled}
+                      onChange={e => updateSetting('glovo_enabled', e.target.checked)}
+                      className="sr-only"
+                    />
+                    <div
+                      className={`w-11 h-6 rounded-full transition-colors cursor-pointer ${
+                        settings.glovo_enabled ? 'bg-green-500' : 'bg-gray-300'
+                      }`}
+                      onClick={() => updateSetting('glovo_enabled', !settings.glovo_enabled)}
+                    >
+                      <div
+                        className={`w-5 h-5 rounded-full bg-white shadow transform transition-transform mt-0.5 ${
+                          settings.glovo_enabled ? 'translate-x-[22px]' : 'translate-x-0.5'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                </label>
+              </div>
+
+              {settings.glovo_enabled && (
+                <div className="pl-4 border-l-2 border-yellow-200 space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Glovo URL</label>
+                    <input
+                      type="url"
+                      value={settings.glovo_url}
+                      onChange={e => updateSetting('glovo_url', e.target.value)}
+                      placeholder="https://glovoapp.com/pt/en/lisbon/the-happy-salad/..."
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <Star className="w-4 h-4 inline mr-1 text-yellow-500" />
+                        Rating
+                      </label>
+                      <input
+                        type="text"
+                        value={settings.glovo_rating}
+                        onChange={e => updateSetting('glovo_rating', e.target.value)}
+                        placeholder="4.7"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Review Count</label>
+                      <input
+                        type="text"
+                        value={settings.glovo_reviews}
+                        onChange={e => updateSetting('glovo_reviews', e.target.value)}
+                        placeholder="200+ reviews"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </section>
 
@@ -756,12 +937,6 @@ export default function SettingsPage() {
                       When someone shares your website on WhatsApp, Facebook, or LinkedIn, this image appears in the preview.
                       Set one default image here and the system handles everything automatically.
                     </p>
-                    <p className="mt-2 font-medium">The system checks in order:</p>
-                    <ol className="list-decimal ml-4 mt-1 space-y-0.5">
-                      <li>Page-specific image (if set in SEO tab) → uses that</li>
-                      <li>This default image → uses this</li>
-                      <li>Your logo → fallback</li>
-                    </ol>
                   </div>
                 </div>
               </div>
@@ -795,34 +970,6 @@ export default function SettingsPage() {
                   )}
                 </div>
               </div>
-
-              {/* Preview mockup */}
-              <div className="border rounded-lg overflow-hidden max-w-md">
-                <div className="bg-gray-100 h-32 flex items-center justify-center">
-                  {settings.default_og_image ? (
-                    <img
-                      src={settings.default_og_image}
-                      alt="Preview"
-                      className="w-full h-full object-cover"
-                      onError={e => {
-                        (e.target as HTMLImageElement).parentElement!.innerHTML =
-                          '<div class="text-gray-400 text-sm">Image preview</div>';
-                      }}
-                    />
-                  ) : (
-                    <div className="text-gray-400 text-sm">No image set — will use logo</div>
-                  )}
-                </div>
-                <div className="p-3 bg-white">
-                  <p className="text-xs text-gray-400 uppercase">thehappysalad.com</p>
-                  <p className="text-sm font-semibold text-gray-900 mt-0.5">
-                    {settings.business_name || 'The Happy Salad'}
-                  </p>
-                  <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">
-                    Fresh & healthy food in Lisbon
-                  </p>
-                </div>
-              </div>
             </div>
           </section>
 
@@ -834,18 +981,51 @@ export default function SettingsPage() {
               </div>
               <h2 className="text-lg font-semibold text-gray-900">Google Maps</h2>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Embed URL</label>
-              <input
-                type="text"
-                value={settings.google_maps_url}
-                onChange={e => updateSetting('google_maps_url', e.target.value)}
-                placeholder="https://www.google.com/maps/embed?..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Google Maps → Share → Embed a map → Copy the src URL
-              </p>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Link URL <span className="text-gray-400 font-normal">(for "Get Directions" button)</span>
+                </label>
+                <input
+                  type="url"
+                  value={settings.google_maps_link}
+                  onChange={e => updateSetting('google_maps_link', e.target.value)}
+                  placeholder="https://goo.gl/maps/xxxxx or https://maps.google.com/?q=..."
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Short link that opens in Google Maps app/website. Get it from Google Maps → Share → Copy link
+                </p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Embed URL <span className="text-gray-400 font-normal">(for map on website)</span>
+                </label>
+                <input
+                  type="url"
+                  value={settings.google_maps_embed}
+                  onChange={e => updateSetting('google_maps_embed', e.target.value)}
+                  placeholder="https://www.google.com/maps/embed?pb=..."
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Google Maps → Share → Embed a map → Copy the <code className="bg-gray-100 px-1 rounded">src</code> URL from the iframe
+                </p>
+              </div>
+              {settings.google_maps_embed && (
+                <div className="border rounded-lg overflow-hidden h-48">
+                  <iframe
+                    src={settings.google_maps_embed}
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    title="Map Preview"
+                    className="grayscale"
+                  />
+                </div>
+              )}
             </div>
           </section>
 
@@ -886,7 +1066,6 @@ export default function SettingsPage() {
                 <p className="font-medium">Smart SEO with auto-fill</p>
                 <p className="mt-1">
                   Each page has pre-filled defaults optimized for Lisbon search. Edit any field to customize.
-                  Social preview images are set automatically — override per page only if needed.
                   <strong> Focus on English and Portuguese</strong> for the best local search results.
                 </p>
               </div>
@@ -895,17 +1074,12 @@ export default function SettingsPage() {
 
           {/* Page SEO Cards */}
           {seoSettings.map(seo => {
-            const pageInfo = pageLabels[seo.pageSlug] || {
-              label: seo.pageSlug,
-              icon: '📄',
-              description: '',
-            };
+            const pageInfo = pageLabels[seo.pageSlug] || { label: seo.pageSlug, icon: '📄', description: '' };
             const isExpanded = expandedPages.includes(seo.pageSlug);
             const showExtra = showExtraLangs[seo.pageSlug] || false;
 
             return (
               <section key={seo.pageSlug} className="bg-white rounded-xl shadow-sm border overflow-hidden">
-                {/* Page Header - Clickable */}
                 <button
                   onClick={() => togglePageExpanded(seo.pageSlug)}
                   className="w-full flex items-center justify-between p-5 hover:bg-gray-50 transition-colors"
@@ -916,7 +1090,6 @@ export default function SettingsPage() {
                       <h3 className="font-semibold text-gray-900">{pageInfo.label}</h3>
                       <p className="text-xs text-gray-500">{pageInfo.description}</p>
                     </div>
-                    {/* Status indicator */}
                     {(seo.title_en || getEffectiveValue(seo, 'title_en')) && (
                       <span className="ml-2 px-2 py-0.5 text-xs font-medium bg-green-100 text-green-700 rounded-full">
                         Active
@@ -930,7 +1103,6 @@ export default function SettingsPage() {
                   )}
                 </button>
 
-                {/* Expanded Content */}
                 {isExpanded && (
                   <div className="border-t p-5 space-y-6">
                     {/* Search Preview */}
@@ -958,9 +1130,7 @@ export default function SettingsPage() {
                       </h4>
                       <div className="space-y-3">
                         <div>
-                          <label className="block text-sm font-medium text-gray-600 mb-1">
-                            SEO Title
-                          </label>
+                          <label className="block text-sm font-medium text-gray-600 mb-1">SEO Title</label>
                           <input
                             type="text"
                             value={seo.title_en}
@@ -969,18 +1139,14 @@ export default function SettingsPage() {
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
                           />
                           <div className="flex justify-between mt-1">
-                            <p className="text-xs text-gray-400">
-                              {seo.title_en ? '' : 'Using smart default'}
-                            </p>
+                            <p className="text-xs text-gray-400">{seo.title_en ? '' : 'Using smart default'}</p>
                             <p className={`text-xs ${(seo.title_en || '').length > 60 ? 'text-red-500' : 'text-gray-400'}`}>
                               {(seo.title_en || '').length}/60
                             </p>
                           </div>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-600 mb-1">
-                            Meta Description
-                          </label>
+                          <label className="block text-sm font-medium text-gray-600 mb-1">Meta Description</label>
                           <textarea
                             value={seo.description_en}
                             onChange={e => updateSeoSetting(seo.pageSlug, 'description_en', e.target.value)}
@@ -988,14 +1154,6 @@ export default function SettingsPage() {
                             rows={2}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
                           />
-                          <div className="flex justify-between mt-1">
-                            <p className="text-xs text-gray-400">
-                              {seo.description_en ? '' : 'Using smart default'}
-                            </p>
-                            <p className={`text-xs ${(seo.description_en || '').length > 160 ? 'text-red-500' : 'text-gray-400'}`}>
-                              {(seo.description_en || '').length}/160
-                            </p>
-                          </div>
                         </div>
                       </div>
                     </div>
@@ -1007,9 +1165,7 @@ export default function SettingsPage() {
                       </h4>
                       <div className="space-y-3">
                         <div>
-                          <label className="block text-sm font-medium text-gray-600 mb-1">
-                            SEO Title
-                          </label>
+                          <label className="block text-sm font-medium text-gray-600 mb-1">SEO Title</label>
                           <input
                             type="text"
                             value={seo.title_pt}
@@ -1017,19 +1173,9 @@ export default function SettingsPage() {
                             placeholder={seo._defaults?.title_pt || 'Título da página...'}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
                           />
-                          <div className="flex justify-between mt-1">
-                            <p className="text-xs text-gray-400">
-                              {seo.title_pt ? '' : 'Using smart default'}
-                            </p>
-                            <p className={`text-xs ${(seo.title_pt || '').length > 60 ? 'text-red-500' : 'text-gray-400'}`}>
-                              {(seo.title_pt || '').length}/60
-                            </p>
-                          </div>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-600 mb-1">
-                            Meta Description
-                          </label>
+                          <label className="block text-sm font-medium text-gray-600 mb-1">Meta Description</label>
                           <textarea
                             value={seo.description_pt}
                             onChange={e => updateSeoSetting(seo.pageSlug, 'description_pt', e.target.value)}
@@ -1037,14 +1183,6 @@ export default function SettingsPage() {
                             rows={2}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
                           />
-                          <div className="flex justify-between mt-1">
-                            <p className="text-xs text-gray-400">
-                              {seo.description_pt ? '' : 'Using smart default'}
-                            </p>
-                            <p className={`text-xs ${(seo.description_pt || '').length > 160 ? 'text-red-500' : 'text-gray-400'}`}>
-                              {(seo.description_pt || '').length}/160
-                            </p>
-                          </div>
                         </div>
                       </div>
                     </div>
@@ -1058,11 +1196,7 @@ export default function SettingsPage() {
                         >
                           <Languages className="w-4 h-4" />
                           {showExtra ? 'Hide' : 'Show'} additional languages
-                          {showExtra ? (
-                            <ChevronDown className="w-3 h-3" />
-                          ) : (
-                            <ChevronRight className="w-3 h-3" />
-                          )}
+                          {showExtra ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
                         </button>
 
                         {showExtra && (
@@ -1080,7 +1214,7 @@ export default function SettingsPage() {
                                       value={seo.title_fr}
                                       onChange={e => updateSeoSetting(seo.pageSlug, 'title_fr', e.target.value)}
                                       placeholder="Titre de la page..."
-                                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                                      className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                                     />
                                   </div>
                                   <div>
@@ -1090,7 +1224,7 @@ export default function SettingsPage() {
                                       onChange={e => updateSeoSetting(seo.pageSlug, 'description_fr', e.target.value)}
                                       placeholder="Description de la page..."
                                       rows={2}
-                                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                                      className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                                     />
                                   </div>
                                 </div>
@@ -1109,7 +1243,7 @@ export default function SettingsPage() {
                                       value={seo.title_it}
                                       onChange={e => updateSeoSetting(seo.pageSlug, 'title_it', e.target.value)}
                                       placeholder="Titolo della pagina..."
-                                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                                      className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                                     />
                                   </div>
                                   <div>
@@ -1119,7 +1253,7 @@ export default function SettingsPage() {
                                       onChange={e => updateSeoSetting(seo.pageSlug, 'description_it', e.target.value)}
                                       placeholder="Descrizione della pagina..."
                                       rows={2}
-                                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent"
+                                      className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                                     />
                                   </div>
                                 </div>
@@ -1130,7 +1264,7 @@ export default function SettingsPage() {
                       </div>
                     )}
 
-                    {/* OG Image Override (optional) */}
+                    {/* OG Image Override */}
                     <div className="pt-4 border-t border-gray-100">
                       <div className="flex items-center gap-2 mb-2">
                         <ImageIcon className="w-4 h-4 text-gray-400" />
@@ -1144,13 +1278,8 @@ export default function SettingsPage() {
                         value={seo.ogImage}
                         onChange={e => updateSeoSetting(seo.pageSlug, 'ogImage', e.target.value)}
                         placeholder="Leave empty to use default image automatically"
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-brand-accent text-sm"
+                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
                       />
-                      <p className="text-xs text-gray-400 mt-1">
-                        {seo.ogImage
-                          ? '✓ Using custom image for this page'
-                          : '→ Using default image from General settings'}
-                      </p>
                     </div>
 
                     {/* Save Button */}
@@ -1158,13 +1287,9 @@ export default function SettingsPage() {
                       <button
                         onClick={() => handleSaveSeo(seo)}
                         disabled={saving}
-                        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-brand-accent text-brand-primary rounded-lg hover:bg-brand-accent-light disabled:opacity-50 transition-colors"
+                        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-brand-accent text-brand-primary rounded-lg hover:bg-brand-accent-light disabled:opacity-50"
                       >
-                        {saving ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <Save className="w-4 h-4" />
-                        )}
+                        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                         Save {pageInfo.label}
                       </button>
                     </div>
@@ -1173,19 +1298,6 @@ export default function SettingsPage() {
               </section>
             );
           })}
-
-          {/* Initialize All Defaults Button */}
-          {seoSettings.some(s => !s.id) && (
-            <div className="flex justify-center pt-4 pb-8">
-              <button
-                onClick={initializeSeoDefaults}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium border-2 border-dashed border-gray-300 text-gray-600 rounded-lg hover:border-brand-accent hover:text-brand-primary transition-colors"
-              >
-                <CheckCircle className="w-5 h-5" />
-                Initialize All Pages with Smart Defaults
-              </button>
-            </div>
-          )}
         </div>
       )}
 
@@ -1201,7 +1313,7 @@ export default function SettingsPage() {
               <div className="text-sm text-amber-800">
                 <p className="font-medium">Tracking & Analytics</p>
                 <p className="mt-1">
-                  Add your tracking codes here. Each script can be enabled/disabled independently without removing the code.
+                  Add your tracking codes here. Each script can be enabled/disabled independently.
                 </p>
               </div>
             </div>
@@ -1259,7 +1371,7 @@ export default function SettingsPage() {
                     onChange={e => updateTrackingScript(script.name, 'code', e.target.value)}
                     rows={5}
                     placeholder={`<!-- Paste your ${script.name === 'custom_head' ? '<head>' : '<body>'} scripts here -->`}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent font-mono text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono text-sm"
                   />
                 ) : (
                   <input
@@ -1267,15 +1379,12 @@ export default function SettingsPage() {
                     value={script.code}
                     onChange={e => updateTrackingScript(script.name, 'code', e.target.value)}
                     placeholder={
-                      script.name === 'gtm'
-                        ? 'GTM-XXXXXXX'
-                        : script.name === 'ga4'
-                        ? 'G-XXXXXXXXXX'
-                        : script.name === 'meta_pixel'
-                        ? '123456789012345'
-                        : 'Enter code...'
+                      script.name === 'gtm' ? 'GTM-XXXXXXX' :
+                      script.name === 'ga4' ? 'G-XXXXXXXXXX' :
+                      script.name === 'meta_pixel' ? '123456789012345' :
+                      'Enter code...'
                     }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent font-mono text-sm"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono text-sm"
                   />
                 )}
 
@@ -1283,7 +1392,7 @@ export default function SettingsPage() {
                   <button
                     onClick={() => handleSaveTracking(script)}
                     disabled={saving}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 disabled:opacity-50 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 disabled:opacity-50"
                   >
                     {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                     Save

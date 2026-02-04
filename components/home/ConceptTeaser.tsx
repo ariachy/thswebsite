@@ -59,10 +59,10 @@ const defaultData: PageSectionData = {
   badge_fr: 'Notre Philosophie',
   badge_it: 'La Nostra Filosofia',
   extra1_en: '/concept',
-  image1: '/images/index/salads/1.jpg',
-  image2: '/images/index/salads/2.jpg',
-  image3: '/images/index/salads/3.jpg',
-  image4: '/images/index/salads/4.jpg',
+  image1: '/images/homepage/concept/1.jpg',
+  image2: '/images/homepage/concept/2.jpg',
+  image3: '/images/homepage/concept/3.jpg',
+  image4: '/images/homepage/concept/4.jpg',
 };
 
 export default function ConceptTeaser() {

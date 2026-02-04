@@ -26,7 +26,7 @@ export default function LoadingScreen() {
           className="relative w-24 h-24 md:w-32 md:h-32"
         >
           <Image
-            src="/images/loading-icon.png"
+            src="/images/brand/icons/loading.png"
             alt="Loading..."
             fill
             className="object-contain"

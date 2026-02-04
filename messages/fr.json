@@ -78,7 +78,8 @@
     "allergensLegend": "Légende des Allergènes",
     "allergensLegendHint": "Les éléments mis en évidence sont présents dans la catégorie actuelle",
     "viewDetails": "Voir les Détails",
-    "close": "Fermer"
+    "close": "Fermer",
+    "grande": "Grande"
   },
   "concept": {
     "title": "Notre Concept",
