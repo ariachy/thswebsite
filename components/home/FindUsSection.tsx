@@ -45,10 +45,8 @@ const defaultSettings: Settings = {
   googleMapsEmbed: '',
 };
 
-// Helper to convert literal \n to actual newlines
 const parseNewlines = (text: string): string => {
   if (!text) return '';
-  // Replace literal \n (backslash + n) with actual newline
   return text.replace(/\\n/g, '\n');
 };
 
@@ -62,7 +60,6 @@ export default function FindUsSection() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch settings
         const settingsRes = await fetch('/api/settings/public');
         if (settingsRes.ok) {
           const data = await settingsRes.json();
@@ -75,7 +72,6 @@ export default function FindUsSection() {
           });
         }
 
-        // Fetch hours from API
         const hoursRes = await fetch('/api/hours');
         if (hoursRes.ok) {
           const data = await hoursRes.json();
@@ -90,7 +86,6 @@ export default function FindUsSection() {
 
     fetchData();
 
-    // Refresh status every minute
     const interval = setInterval(async () => {
       try {
         const res = await fetch('/api/hours');
@@ -101,7 +96,6 @@ export default function FindUsSection() {
     return () => clearInterval(interval);
   }, []);
 
-  // Localize status message
   const getLocalizedStatus = (message: string) => {
     if (locale === 'pt') {
       if (message === 'Open now') return 'Aberto';
@@ -117,26 +111,21 @@ export default function FindUsSection() {
     settings.googleMapsEmbed &&
     (settings.googleMapsEmbed.includes('/embed') || settings.googleMapsEmbed.includes('embed?'));
 
-  // Get dine-in status from API
   const dineInStatus = hoursData?.dineIn?.currentStatus;
   const dineInHoliday = hoursData?.dineIn?.todayHoliday;
-
-  // Check if there's any closure to show
   const hasClosureAlert = dineInHoliday?.isClosed && dineInHoliday?.reason;
-
-  // Parse business hours to handle literal \n
   const displayHours = parseNewlines(settings.businessHours);
 
   return (
     <section className="page-section bg-brand-secondary">
       <div className="section-container">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16">
+        <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-16">
           {/* Map */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="relative h-[300px] md:h-[400px] rounded-2xl overflow-hidden shadow-brand"
+            className="relative h-[200px] sm:h-[260px] md:h-[350px] lg:h-[400px] rounded-xl sm:rounded-2xl overflow-hidden shadow-brand"
           >
             {isLoading ? (
               <div className="w-full h-full bg-gray-200 animate-pulse" />
@@ -158,16 +147,16 @@ export default function FindUsSection() {
                   href={settings.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-col items-center gap-3 text-gray-500 hover:text-brand-primary transition-colors"
+                  className="flex flex-col items-center gap-2 sm:gap-3 text-gray-500 hover:text-brand-primary transition-colors"
                 >
-                  <MapPin className="w-12 h-12" />
-                  <span className="font-medium">View on Google Maps</span>
+                  <MapPin className="w-8 h-8 sm:w-12 sm:h-12" />
+                  <span className="font-medium text-sm sm:text-base">View on Google Maps</span>
                 </a>
               </div>
             )}
           </motion.div>
 
-          {/* Info */}
+          {/* Info - FIX #10: clean centered mobile layout */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -175,21 +164,21 @@ export default function FindUsSection() {
             transition={{ delay: 0.1 }}
             className="flex flex-col justify-center"
           >
-            <div className="flex flex-wrap items-center gap-2 mb-4">
+            {/* Badges - centered on mobile */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-3 sm:mb-4">
               <span className="badge badge-primary w-fit">🍽️ {t('dineIn')}</span>
 
-              {/* Dine-In Open/Closed Badge */}
               {dineInStatus && (
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
+                  className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium ${
                     dineInStatus.isOpen 
                       ? 'bg-green-100 text-green-700' 
                       : 'bg-gray-100 text-gray-600'
                   }`}
                 >
-                  <UtensilsCrossed className="w-3.5 h-3.5" />
+                  <UtensilsCrossed className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${
+                    className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${
                       dineInStatus.isOpen ? 'bg-green-500' : 'bg-gray-400'
                     }`}
                   />
@@ -198,21 +187,24 @@ export default function FindUsSection() {
               )}
             </div>
 
-            <h2 className="heading-lg text-brand-primary mb-4">{t('title')}</h2>
-            <p className="text-gray-600 mb-8 text-base md:text-lg">{t('description')}</p>
+            {/* Title & Description - centered on mobile */}
+            <div className="text-center lg:text-left">
+              <h2 className="heading-lg text-brand-primary mb-2 sm:mb-4">{t('title')}</h2>
+              <p className="text-gray-600 mb-5 sm:mb-8 text-sm sm:text-base md:text-lg">{t('description')}</p>
+            </div>
 
             {/* Holiday Alert */}
             {hasClosureAlert && (
-              <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
-                <div className="flex items-start gap-3">
-                  <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+              <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                <div className="flex items-start gap-2 sm:gap-3">
+                  <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-amber-800">
+                    <p className="font-semibold text-amber-800 text-sm sm:text-base">
                       {dineInHoliday?.reason}
                     </p>
-                    <div className="text-sm text-amber-700 mt-1 space-y-0.5">
+                    <div className="text-xs sm:text-sm text-amber-700 mt-1 space-y-0.5">
                       <p className="flex items-center gap-1.5">
-                        <UtensilsCrossed className="w-3.5 h-3.5" />
+                        <UtensilsCrossed className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                         {locale === 'pt' ? 'Dine-in fechado' : 'Dine-in closed'}
                       </p>
                     </div>
@@ -221,38 +213,38 @@ export default function FindUsSection() {
               </div>
             )}
 
-            {/* Contact Info */}
-            <div className="space-y-4">
+            {/* FIX #4: Contact Info - left-aligned on mobile, icons inline */}
+            <div className="space-y-4 sm:space-y-5">
               {/* Address */}
-              <div className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-brand-accent mt-0.5 flex-shrink-0" />
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <p className="text-gray-700">{settings.address}</p>
+              <div className="flex items-start gap-2 sm:gap-3">
+                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-brand-accent mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="text-gray-700 text-sm sm:text-base">{settings.address}</p>
                   <a
                     href={settings.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-brand-accent hover:text-brand-accent-dark text-sm font-medium"
+                    className="inline-flex items-center gap-1 text-brand-accent hover:text-brand-accent-dark text-xs sm:text-sm font-medium mt-1"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    Get directions <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
               </div>
 
-              {/* Hours - Display text from settings with proper line breaks */}
-              <div className="flex items-start gap-3">
-                <Clock className="w-5 h-5 text-brand-accent mt-0.5 flex-shrink-0" />
-                <p className="text-gray-700 whitespace-pre-line">
+              {/* Hours */}
+              <div className="flex items-start gap-2 sm:gap-3">
+                <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-brand-accent mt-0.5 flex-shrink-0" />
+                <p className="text-gray-700 text-sm sm:text-base whitespace-pre-line">
                   {displayHours}
                 </p>
               </div>
 
-              {/* Email */}
-              <div className="flex items-center gap-3">
-                <Mail className="w-5 h-5 text-brand-accent flex-shrink-0" />
+              {/* Email - icon aligned center with text */}
+              <div className="flex items-center gap-2 sm:gap-3">
+                <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-brand-accent flex-shrink-0" />
                 <a
                   href={`mailto:${settings.email}`}
-                  className="text-gray-700 hover:text-brand-accent transition-colors"
+                  className="text-gray-700 hover:text-brand-accent transition-colors text-sm sm:text-base"
                 >
                   {settings.email}
                 </a>

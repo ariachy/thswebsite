@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
 
@@ -21,6 +21,9 @@ const defaultTagline: TaglineData = {
 export default function TaglineBar() {
   const locale = useLocale();
   const [tagline, setTagline] = useState<TaglineData>(defaultTagline);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [fontSize, setFontSize] = useState(16);
 
   useEffect(() => {
     const fetchTagline = async () => {
@@ -42,8 +45,32 @@ export default function TaglineBar() {
 
   const text = tagline[`text_${locale}` as keyof TaglineData] || tagline.text_en;
 
+  // Auto-fit text to container width on one line
+  useEffect(() => {
+    const fitText = () => {
+      if (!textRef.current || !containerRef.current) return;
+      const containerWidth = containerRef.current.offsetWidth;
+      
+      // Start from a large size and reduce until it fits in one line
+      let size = 38; // start at max - bigger default
+      const minSize = 13;
+      
+      textRef.current.style.fontSize = `${size}px`;
+      
+      while (textRef.current.scrollWidth > containerWidth && size > minSize) {
+        size -= 0.5;
+        textRef.current.style.fontSize = `${size}px`;
+      }
+      
+      setFontSize(size);
+    };
+
+    fitText();
+    window.addEventListener('resize', fitText);
+    return () => window.removeEventListener('resize', fitText);
+  }, [text]);
+
   // Parse text to add accent colors
-  // Words wrapped in *asterisks* will be accent colored
   const renderColoredText = (text: string) => {
     const parts = text.split(/(\*[^*]+\*)/g);
     
@@ -64,8 +91,8 @@ export default function TaglineBar() {
   };
 
   return (
-    <section className="py-8 md:py-12 bg-brand-secondary">
-      <div className="section-container">
+    <section className="py-2.5 sm:py-4 md:py-8 bg-brand-secondary">
+      <div className="section-container" ref={containerRef}>
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -73,7 +100,11 @@ export default function TaglineBar() {
           transition={{ duration: 0.5 }}
           className="text-center"
         >
-          <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold leading-relaxed">
+          <p
+            ref={textRef}
+            className="font-bold leading-snug whitespace-nowrap overflow-hidden"
+            style={{ fontSize: `${fontSize}px` }}
+          >
             {renderColoredText(text)}
           </p>
         </motion.div>

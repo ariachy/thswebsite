@@ -44,7 +44,6 @@ interface FeaturedItem {
   carbonLabel?: 'low' | 'medium' | 'high';
 }
 
-// CORRECT PATHS from /images/menu/items/salads/
 const fallbackItems: FeaturedItem[] = [
   {
     id: '1',
@@ -104,7 +103,6 @@ export default function FeaturedItems() {
   const [items, setItems] = useState<FeaturedItem[]>(fallbackItems);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch featured items from database
   useEffect(() => {
     const fetchFeaturedItems = async () => {
       try {
@@ -157,7 +155,7 @@ export default function FeaturedItems() {
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
-      const scrollAmount = 320;
+      const scrollAmount = 260;
       scrollRef.current.scrollBy({
         left: direction === 'left' ? -scrollAmount : scrollAmount,
         behavior: 'smooth',
@@ -168,12 +166,12 @@ export default function FeaturedItems() {
   return (
     <section className="page-section bg-brand-secondary-light">
       <div className="section-container">
-        {/* Header - NO SUBTITLE */}
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mb-8 md:mb-10"
+          className="mb-5 sm:mb-8 md:mb-10"
         >
           <h2 className="heading-lg text-brand-primary">
             {t('title')}
@@ -211,24 +209,23 @@ export default function FeaturedItems() {
 
           {/* Loading state */}
           {isLoading && (
-            <div className="flex gap-5 md:gap-6 overflow-hidden pb-4">
+            <div className="flex gap-4 md:gap-6 overflow-hidden pb-4">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="flex-shrink-0 w-[280px] md:w-[300px] lg:w-[320px] animate-pulse">
-                  <div className="aspect-[4/3] rounded-2xl bg-gray-200 mb-4" />
-                  <div className="h-6 bg-gray-200 rounded mb-2 w-3/4" />
+                <div key={i} className="flex-shrink-0 w-[220px] sm:w-[260px] md:w-[300px] lg:w-[320px] animate-pulse">
+                  <div className="aspect-[4/3] rounded-2xl bg-gray-200 mb-3" />
+                  <div className="h-5 bg-gray-200 rounded mb-2 w-3/4" />
                   <div className="h-4 bg-gray-200 rounded w-full" />
                 </div>
               ))}
             </div>
           )}
 
-          {/* Items Carousel */}
+          {/* Items Carousel - FIX #6: smaller cards on mobile, centered with proper padding */}
           {!isLoading && (
             <div
               ref={scrollRef}
               onScroll={checkScroll}
-              className="flex gap-5 md:gap-6 overflow-x-auto scrollbar-hide pb-4 -mx-4 px-4 lg:mx-0 lg:px-0"
-              style={{ scrollSnapType: 'x mandatory' }}
+              className="flex gap-4 md:gap-6 overflow-x-auto scrollbar-hide pb-4 snap-x snap-mandatory"
             >
               {items.map((item, index) => (
                 <motion.div
@@ -237,31 +234,30 @@ export default function FeaturedItems() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  style={{ scrollSnapAlign: 'start' }}
-                  className="flex-shrink-0 w-[280px] md:w-[300px] lg:w-[320px]"
+                  className="flex-shrink-0 w-[220px] sm:w-[260px] md:w-[300px] lg:w-[320px] snap-start"
                 >
                   <Link href={item.href} className="group block">
-                    {/* Image */}
-                    <div className="relative aspect-[4/3] rounded-2xl overflow-hidden mb-4 shadow-brand">
+                    {/* Image - FIX #6: slightly smaller aspect ratio on mobile */}
+                    <div className="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden mb-3 sm:mb-4 shadow-brand">
                       <Image
                         src={item.image}
                         alt={item.name}
                         fill
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        sizes="(max-width: 768px) 280px, 320px"
+                        sizes="(max-width: 640px) 220px, (max-width: 768px) 260px, 320px"
                       />
                       {item.showCarbon && item.carbonKg && item.carbonLabel && (
-                        <div className="absolute top-3 left-3">
+                        <div className="absolute top-2 left-2 sm:top-3 sm:left-3">
                           <CarbonBadge kg={item.carbonKg} label={item.carbonLabel} />
                         </div>
                       )}
                     </div>
                     
                     {/* Text */}
-                    <h3 className="text-lg md:text-xl font-bold text-brand-primary mb-2 group-hover:text-brand-accent transition-colors">
+                    <h3 className="text-sm sm:text-base md:text-lg font-bold text-brand-primary mb-1 sm:mb-2 group-hover:text-brand-accent transition-colors">
                       {item.name}
                     </h3>
-                    <p className="text-gray-600 text-sm md:text-base line-clamp-2 mb-3">
+                    <p className="text-gray-600 text-xs sm:text-sm md:text-base line-clamp-2 mb-2 sm:mb-3">
                       {item.description}
                     </p>
 
@@ -283,19 +279,19 @@ export default function FeaturedItems() {
           )}
         </div>
 
-        {/* View Full Menu */}
+        {/* View Full Menu - FIX #7: reduced top margin */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mt-8 md:mt-10 text-center"
+          className="mt-4 sm:mt-6 md:mt-8 text-center"
         >
           <Link
             href="/menu"
-            className="btn-secondary"
+            className="btn-secondary text-xs sm:text-sm"
           >
             {t('viewMenu')}
-            <ChevronRight className="w-4 h-4 ml-2" />
+            <ChevronRight className="w-4 h-4 ml-1.5" />
           </Link>
         </motion.div>
       </div>

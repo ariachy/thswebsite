@@ -26,10 +26,8 @@ const defaultSettings: Settings = {
   uberEatsUrl: 'https://www.ubereats.com/store/the-happy-salad/WBxVjj6yV1mNjGPf9YglZw',
 };
 
-// Helper to convert literal \n to actual newlines
 const parseNewlines = (text: string): string => {
   if (!text) return '';
-  // Replace literal \n (backslash + n) with actual newline
   return text.replace(/\\n/g, '\n');
 };
 
@@ -80,43 +78,42 @@ export default function Footer() {
     { href: settings.uberEatsUrl, label: t('orderOnline'), external: true },
   ];
 
-  // Parse business hours to handle literal \n
   const displayHours = parseNewlines(settings.businessHours);
 
   return (
     <footer className="bg-brand-primary text-white">
-      {/* Top Section */}
-      <div className="section-container pt-12 md:pt-16 pb-8 md:pb-10 border-b border-white/10">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          {/* Trademark */}
-          <div className="flex items-center gap-4">
+      {/* FIX #11: Top Section - logo+name left, social icons right, always row layout */}
+      <div className="section-container pt-8 sm:pt-10 md:pt-14 pb-5 sm:pb-8 md:pb-10 border-b border-white/10">
+        <div className="flex items-center justify-between">
+          {/* Left: Logo + Name */}
+          <div className="flex items-center gap-2.5 sm:gap-4">
             <Image
               src="/images/brand/logos/trademark-light.png"
               alt="The Happy Salad"
-              width={48}
-              height={56}
-              className="w-10 h-12 md:h-14 flex-shrink-0"
+              width={40}
+              height={48}
+              className="w-8 h-9 sm:w-9 sm:h-11 md:w-10 md:h-12 flex-shrink-0"
             />
             <div>
-              <p className="text-lg md:text-xl font-bold text-white">The Happy Salad</p>
-              <p className="text-brand-secondary text-sm md:text-base italic">
+              <p className="text-sm sm:text-base md:text-lg font-bold text-white leading-tight">The Happy Salad</p>
+              <p className="text-brand-secondary text-[10px] sm:text-xs md:text-sm italic leading-tight">
                 {t('tagline')}
               </p>
             </div>
           </div>
 
-          {/* Social Icons */}
-          <div className="flex items-center gap-3">
+          {/* Right: Social Icons - FIX #11: smaller & rounder */}
+          <div className="flex items-center gap-2">
             {settings.instagramUrl && (
               <a
                 href={settings.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-11 h-11 border-2 border-white/20 rounded-full flex items-center justify-center
-                         hover:bg-brand-accent hover:border-brand-accent hover:text-brand-primary transition-all duration-300"
+                className="w-8 h-8 sm:w-9 sm:h-9 bg-white/10 rounded-full flex items-center justify-center
+                         hover:bg-brand-accent hover:text-brand-primary transition-all duration-300"
                 aria-label="Instagram"
               >
-                <Instagram className="w-5 h-5" />
+                <Instagram className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </a>
             )}
             {settings.facebookUrl && (
@@ -124,11 +121,11 @@ export default function Footer() {
                 href={settings.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-11 h-11 border-2 border-white/20 rounded-full flex items-center justify-center
-                         hover:bg-brand-accent hover:border-brand-accent hover:text-brand-primary transition-all duration-300"
+                className="w-8 h-8 sm:w-9 sm:h-9 bg-white/10 rounded-full flex items-center justify-center
+                         hover:bg-brand-accent hover:text-brand-primary transition-all duration-300"
                 aria-label="Facebook"
               >
-                <Facebook className="w-5 h-5" />
+                <Facebook className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </a>
             )}
           </div>
@@ -136,116 +133,122 @@ export default function Footer() {
       </div>
 
       {/* Main Footer Content */}
-      <div className="section-container py-10 md:py-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-10">
-          {/* Navigate Column */}
-          <div>
-            <h3 className="text-brand-accent font-bold tracking-widest uppercase mb-5">
-              {t('navigate')}
-            </h3>
-            <ul className="space-y-3">
-              {navigationLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-white/70 hover:text-brand-accent transition-colors duration-200 text-sm"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Discover Column */}
-          <div>
-            <h3 className="text-brand-accent font-bold tracking-widest uppercase mb-5">
-              {t('discover')}
-            </h3>
-            <ul className="space-y-3">
-              {discoverLinks.map((link) => (
-                <li key={link.href}>
-                  {link.external ? (
-                    <a
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-white/70 hover:text-brand-accent transition-colors duration-200 text-sm"
-                    >
-                      {link.label}
-                    </a>
-                  ) : (
+      <div className="section-container py-6 sm:py-8 md:py-12">
+        {/* FIX #6: 2-col layout - Left: Navigate+Hours, Right: Discover+Contact */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-5 sm:gap-6 md:gap-10">
+          {/* Column 1: Navigate + Hours stacked */}
+          <div className="space-y-5 sm:space-y-6">
+            {/* Navigate */}
+            <div>
+              <h3 className="text-brand-accent font-bold tracking-widest uppercase mb-3 sm:mb-4 md:mb-5 text-[10px] sm:text-xs">
+                {t('navigate')}
+              </h3>
+              <ul className="space-y-1.5 sm:space-y-2.5">
+                {navigationLinks.map((link) => (
+                  <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-white/70 hover:text-brand-accent transition-colors duration-200 text-sm"
+                      className="text-white/70 hover:text-brand-accent transition-colors duration-200 text-xs sm:text-sm"
                     >
                       {link.label}
                     </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          {/* Hours Column - using whitespace-pre-line for proper newlines */}
-          <div>
-            <h3 className="text-brand-accent font-bold tracking-widest uppercase mb-5">
-              {t('hours')}
-            </h3>
-            <div className="flex items-start gap-3">
-              <Clock className="w-4 h-4 text-brand-accent mt-1 flex-shrink-0" />
-              <p className="text-sm text-white/70 whitespace-pre-line leading-relaxed">
-                {displayHours}
-              </p>
+            {/* Hours - right under Navigate */}
+            <div>
+              <h3 className="text-brand-accent font-bold tracking-widest uppercase mb-3 sm:mb-4 text-[10px] sm:text-xs">
+                {t('hours')}
+              </h3>
+              <div className="flex items-start gap-1.5 sm:gap-2">
+                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-accent mt-0.5 flex-shrink-0" />
+                <p className="text-xs sm:text-sm text-white/70 whitespace-pre-line leading-relaxed">
+                  {displayHours}
+                </p>
+              </div>
             </div>
           </div>
 
-          {/* Contact Column */}
-          <div>
-            <h3 className="text-brand-accent font-bold tracking-widest uppercase mb-5">
-              {t('contact')}
-            </h3>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-3">
-                <Mail className="w-4 h-4 text-brand-accent mt-1 flex-shrink-0" />
-                <a
-                  href={`mailto:${settings.email}`}
-                  className="text-white/70 hover:text-brand-accent transition-colors duration-200"
-                >
-                  {settings.email}
-                </a>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-brand-accent mt-1 flex-shrink-0" />
-                <div>
-                  <p className="text-white/70 leading-relaxed">
-                    {/* Split address by comma for nice formatting */}
-                    {settings.address.split(',').map((part, i) => (
-                      <span key={i}>
-                        {part.trim()}
-                        {i < settings.address.split(',').length - 1 && <br />}
-                      </span>
-                    ))}
-                  </p>
+          {/* Column 2: Discover + Contact stacked */}
+          <div className="space-y-5 sm:space-y-6">
+            {/* Discover */}
+            <div>
+              <h3 className="text-brand-accent font-bold tracking-widest uppercase mb-3 sm:mb-4 md:mb-5 text-[10px] sm:text-xs">
+                {t('discover')}
+              </h3>
+              <ul className="space-y-1.5 sm:space-y-2.5">
+                {discoverLinks.map((link) => (
+                  <li key={link.href}>
+                    {link.external ? (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-white/70 hover:text-brand-accent transition-colors duration-200 text-xs sm:text-sm"
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        className="text-white/70 hover:text-brand-accent transition-colors duration-200 text-xs sm:text-sm"
+                      >
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Contact - tighter spacing between email and address */}
+            <div>
+              <h3 className="text-brand-accent font-bold tracking-widest uppercase mb-3 sm:mb-4 text-[10px] sm:text-xs">
+                {t('contact')}
+              </h3>
+              <ul className="space-y-2 sm:space-y-2.5 text-xs sm:text-sm">
+                <li className="flex items-center gap-1.5 sm:gap-2">
+                  <Mail className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-accent flex-shrink-0" />
                   <a
-                    href={settings.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-brand-accent hover:text-brand-accent-light transition-colors duration-200 text-xs font-medium mt-1 inline-block"
+                    href={`mailto:${settings.email}`}
+                    className="text-white/70 hover:text-brand-accent transition-colors duration-200 break-all"
                   >
-                    {t('getDirections')} →
+                    {settings.email}
                   </a>
-                </div>
-              </li>
-            </ul>
+                </li>
+                <li className="flex items-start gap-1.5 sm:gap-2">
+                  <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-accent mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-white/70 leading-relaxed">
+                      {settings.address.split(',').map((part, i) => (
+                        <span key={i}>
+                          {part.trim()}
+                          {i < settings.address.split(',').length - 1 && <br />}
+                        </span>
+                      ))}
+                    </p>
+                    <a
+                      href={settings.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-brand-accent hover:text-brand-accent-light transition-colors duration-200 text-[10px] font-medium mt-0.5 inline-block"
+                    >
+                      {t('getDirections')} →
+                    </a>
+                  </div>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Copyright */}
       <div className="border-t border-white/10">
-        <div className="section-container py-5">
-          <p className="text-xs md:text-sm text-white/40 text-center md:text-left">
+        <div className="section-container py-3 sm:py-4">
+          <p className="text-[10px] sm:text-xs md:text-sm text-white/40 text-center md:text-left">
             © {currentYear} The Happy Salad. {t('allRightsReserved')}
           </p>
         </div>

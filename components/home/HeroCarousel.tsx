@@ -158,11 +158,12 @@ export default function HeroCarousel() {
   const button1Label = getLocalizedField(currentSlide, 'button1Label');
   const button2Label = getLocalizedField(currentSlide, 'button2Label');
 
-  const buttonBase = "inline-flex items-center justify-center px-6 py-3 text-sm sm:text-base font-bold rounded-full min-w-[160px] transition-all duration-300";
+  /* FIX: Smaller buttons on mobile, consistent sizing */
+  const buttonBase = "inline-flex items-center justify-center px-5 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm md:text-base font-bold rounded-full min-w-[130px] sm:min-w-[160px] transition-all duration-300";
 
   return (
     <section 
-      className="relative h-[60vh] min-h-[450px] max-h-[600px] md:h-[70vh] md:max-h-[700px] overflow-hidden"
+      className="relative h-[50vh] min-h-[380px] max-h-[500px] sm:h-[55vh] sm:max-h-[550px] md:h-[70vh] md:max-h-[700px] overflow-hidden"
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
@@ -189,46 +190,47 @@ export default function HeroCarousel() {
             <div className="absolute inset-0 bg-gradient-to-b from-brand-primary/60 via-brand-primary/40 to-brand-primary/70" />
           </div>
 
-          {/* Content */}
-          <div className="relative z-10 h-full flex items-center justify-center px-4 pt-16">
+          {/* Content - FIX: tighter spacing on mobile */}
+          <div className="relative z-10 h-full flex items-center justify-center px-5 pt-14 sm:pt-16">
             <div className="text-center text-white max-w-3xl mx-auto">
-              {/* Headline */}
+              {/* Headline - FIX: smaller on mobile, no word-break */}
               <motion.h1
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2, duration: 0.5 }}
-                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-8 md:mb-10 leading-tight text-brand-accent"
+                className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-5 sm:mb-8 md:mb-10 leading-tight text-brand-accent"
+                style={{ wordBreak: 'keep-all' }}
               >
                 {headline}
               </motion.h1>
 
-              {/* Description */}
+              {/* Description - FIX #3: bigger, bolder, tighter line spacing */}
               {(descriptionLine1 || descriptionLine2) && (
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.35, duration: 0.5 }}
-                  className="mb-12 md:mb-16 space-y-3"
+                  className="mb-6 sm:mb-10 md:mb-14 space-y-1"
                 >
                   {descriptionLine1 && (
-                    <p className="text-base sm:text-lg md:text-xl text-white/90">
+                    <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-white/90 font-semibold leading-snug">
                       {descriptionLine1}
                     </p>
                   )}
                   {descriptionLine2 && (
-                    <p className="text-sm sm:text-base md:text-lg text-white/75">
+                    <p className="text-sm sm:text-base md:text-lg lg:text-xl text-white/80 font-medium leading-snug">
                       {descriptionLine2}
                     </p>
                   )}
                 </motion.div>
               )}
 
-              {/* Buttons */}
+              {/* Buttons - FIX: smaller on mobile, row layout */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5, duration: 0.5 }}
-                className="flex flex-col sm:flex-row items-center justify-center gap-4"
+                className="flex flex-row items-center justify-center gap-3 sm:gap-4"
               >
                 {currentSlide.button1Active && currentSlide.button1Link && (
                   <>
@@ -275,15 +277,15 @@ export default function HeroCarousel() {
 
       {/* Dot Indicators */}
       {slides.length > 1 && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+        <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
           {slides.map((_, index) => (
             <button
               key={index}
               onClick={() => goToSlide(index)}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
+              className={`h-2 sm:h-2.5 rounded-full transition-all duration-300 ${
                 index === currentIndex
-                  ? 'bg-brand-accent w-8'
-                  : 'bg-white/50 hover:bg-white/80 w-2.5'
+                  ? 'bg-brand-accent w-6 sm:w-8'
+                  : 'bg-white/50 hover:bg-white/80 w-2 sm:w-2.5'
               }`}
               aria-label={`Go to slide ${index + 1}`}
             />

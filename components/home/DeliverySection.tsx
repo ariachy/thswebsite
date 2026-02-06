@@ -79,14 +79,14 @@ function OpenStatusIndicator({ hoursStatus, rating, reviews }: OpenStatusIndicat
   const isDeliveryOpen = hoursStatus.delivery.isOpen;
 
   return (
-    <div className="mt-6 flex items-center justify-center lg:justify-start gap-4 md:gap-6 text-sm text-gray-500 flex-wrap">
+    <div className="mt-4 sm:mt-6 flex items-center justify-center lg:justify-start gap-3 sm:gap-4 md:gap-6 text-xs sm:text-sm text-gray-500 flex-wrap">
       {/* Delivery Open/Closed Status */}
-      <div className="flex items-center gap-2">
-        <span className={`w-2 h-2 rounded-full ${isDeliveryOpen ? 'bg-green-500' : 'bg-red-500'}`}></span>
+      <div className="flex items-center gap-1.5 sm:gap-2">
+        <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${isDeliveryOpen ? 'bg-green-500' : 'bg-red-500'}`}></span>
         <span>{isDeliveryOpen ? 'Open Now' : 'Closed'}</span>
       </div>
       
-      {/* Rating Badge - just the number */}
+      {/* Rating Badge */}
       {rating && (
         <div className="flex items-center gap-1">
           <span>⭐</span>
@@ -94,7 +94,7 @@ function OpenStatusIndicator({ hoursStatus, rating, reviews }: OpenStatusIndicat
         </div>
       )}
       
-      {/* Review Count Badge - just the number */}
+      {/* FIX #9: Reviews badge always visible (was hidden sm:block) */}
       {reviews && (
         <div className="flex items-center gap-1">
           <span>💬</span>
@@ -114,7 +114,6 @@ export default function DeliverySection() {
   const [showSection, setShowSection] = useState(true);
 
   useEffect(() => {
-    // Fetch settings (Uber Eats URL, rating, reviews)
     const fetchSettings = async () => {
       try {
         const res = await fetch('/api/settings/public');
@@ -131,7 +130,6 @@ export default function DeliverySection() {
       }
     };
 
-    // Fetch current hours status from new Hours API
     const fetchHoursStatus = async () => {
       try {
         const res = await fetch('/api/hours');
@@ -144,33 +142,28 @@ export default function DeliverySection() {
       }
     };
 
-    // Fetch delivery content from PageSection (homepage/delivery)
     const fetchDeliveryContent = async () => {
       try {
         const res = await fetch('/api/pages/sections?page=homepage&section=delivery');
         if (res.ok) {
           const data = await res.json();
           
-          // Check if section is active
           if (data.active === false) {
             setShowSection(false);
             return;
           }
 
-          // Get rotating text for current locale, fallback to English, then default
           const rotatingText = 
             data[`rotatingText_${locale}`] || 
             data.rotatingText_en || 
             defaultRotatingText[locale] ||
             defaultRotatingText.en;
 
-          // Get description for current locale, fallback to English
           const description = 
             data[`description_${locale}`] || 
             data.description_en || 
             '';
 
-          // Get image (stored in image1 field)
           const image = data.image1 || defaultDeliveryContent.image;
 
           setDeliveryContent({
@@ -189,23 +182,20 @@ export default function DeliverySection() {
     fetchHoursStatus();
     fetchDeliveryContent();
 
-    // Refresh hours status every minute
     const interval = setInterval(fetchHoursStatus, 60000);
     return () => clearInterval(interval);
   }, [locale]);
 
-  // Don't render if section is disabled
   if (!showSection) {
     return null;
   }
 
-  // Use CMS description if available, otherwise fall back to translation
   const descriptionText = deliveryContent.description || t('description');
 
   return (
     <section className="page-section bg-white overflow-hidden">
       <div className="section-container">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
           {/* Visual Element */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -213,10 +203,11 @@ export default function DeliverySection() {
             viewport={{ once: true }}
             className="relative order-2 lg:order-1"
           >
-            <div className="relative w-72 h-72 md:w-80 md:h-80 mx-auto">
+            {/* FIX #9: w-56 on mobile (was w-48, now slightly bigger for rotating text readability) */}
+            <div className="relative w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80 mx-auto">
               <div className="absolute inset-0 rounded-full bg-brand-secondary border-4 border-brand-secondary-dark/20" />
 
-              {/* Rotating text - From PageSection with locale support */}
+              {/* FIX #9: Rotating text - bigger font on mobile (was 11px, now 12px), more visible */}
               <svg className="absolute inset-0 w-full h-full animate-spin-slow" viewBox="0 0 320 320">
                 <defs>
                   <path
@@ -224,15 +215,15 @@ export default function DeliverySection() {
                     d="M 160,160 m -130,0 a 130,130 0 1,1 260,0 a 130,130 0 1,1 -260,0"
                   />
                 </defs>
-                <text className="text-[11px] fill-brand-primary/40 uppercase tracking-[0.25em] font-medium">
+                <text className="text-[12px] sm:text-[11px] fill-brand-primary/40 uppercase tracking-[0.25em] font-medium">
                   <textPath href="#deliveryCirclePath">
                     {deliveryContent.rotatingText}
                   </textPath>
                 </text>
               </svg>
 
-              {/* Center image - From PageSection */}
-              <div className="absolute inset-10 md:inset-12 rounded-full overflow-hidden shadow-brand">
+              {/* Center image */}
+              <div className="absolute inset-8 sm:inset-10 md:inset-12 rounded-full overflow-hidden shadow-brand">
                 <Image
                   src={deliveryContent.image}
                   alt="Fresh salad bowl"
@@ -245,13 +236,13 @@ export default function DeliverySection() {
               <motion.div
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 2.5, repeat: Infinity }}
-                className="absolute -top-2 -right-2 md:-top-4 md:-right-4 bg-white rounded-2xl p-3 md:p-4 shadow-brand"
+                className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 md:-top-4 md:-right-4 bg-white rounded-xl sm:rounded-2xl p-2 sm:p-3 md:p-4 shadow-brand"
               >
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl md:text-3xl">🥗</span>
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="text-lg sm:text-2xl md:text-3xl">🥗</span>
                   <div>
-                    <p className="text-[10px] md:text-xs text-gray-500">{t('freshBadge')}</p>
-                    <p className="text-xs md:text-sm font-bold text-brand-primary">{t('yourWay')}</p>
+                    <p className="text-[8px] sm:text-[10px] md:text-xs text-gray-500">{t('freshBadge')}</p>
+                    <p className="text-[10px] sm:text-xs md:text-sm font-bold text-brand-primary">{t('yourWay')}</p>
                   </div>
                 </div>
               </motion.div>
@@ -260,13 +251,13 @@ export default function DeliverySection() {
               <motion.div
                 animate={{ y: [0, 8, 0] }}
                 transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}
-                className="absolute -bottom-2 -left-2 md:-bottom-4 md:-left-4 bg-white rounded-2xl p-3 md:p-4 shadow-brand"
+                className="absolute -bottom-1 -left-1 sm:-bottom-2 sm:-left-2 md:-bottom-4 md:-left-4 bg-white rounded-xl sm:rounded-2xl p-2 sm:p-3 md:p-4 shadow-brand"
               >
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl md:text-3xl">⭐</span>
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="text-lg sm:text-2xl md:text-3xl">⭐</span>
                   <div>
-                    <p className="text-[10px] md:text-xs text-gray-500">{t('ratingLabel')}</p>
-                    <p className="text-xs md:text-sm font-bold text-brand-primary">
+                    <p className="text-[8px] sm:text-[10px] md:text-xs text-gray-500">{t('ratingLabel')}</p>
+                    <p className="text-[10px] sm:text-xs md:text-sm font-bold text-brand-primary">
                       {settings.uberEatsRating}/5
                     </p>
                   </div>
@@ -277,23 +268,23 @@ export default function DeliverySection() {
               <motion.div
                 animate={{ x: [0, -5, 0] }}
                 transition={{ duration: 2.8, repeat: Infinity, delay: 1 }}
-                className="absolute top-1/2 -left-6 md:-left-8 -translate-y-1/2 bg-brand-accent rounded-xl p-2.5 md:p-3 shadow-accent"
+                className="hidden sm:block absolute top-1/2 -left-4 md:-left-8 -translate-y-1/2 bg-brand-accent rounded-lg md:rounded-xl p-2 md:p-3 shadow-accent"
               >
-                <span className="text-xl md:text-2xl">🚀</span>
+                <span className="text-base md:text-2xl">🚀</span>
               </motion.div>
 
-              {/* Floating badge - Top left - Reviews count (only if reviews exist) */}
+              {/* FIX #9: Reviews badge - visible on all sizes */}
               {settings.uberEatsReviews && (
                 <motion.div
                   animate={{ y: [0, -6, 0] }}
                   transition={{ duration: 2.6, repeat: Infinity, delay: 0.8 }}
-                  className="absolute top-4 -left-4 md:top-6 md:-left-6 bg-white rounded-2xl p-3 md:p-4 shadow-brand"
+                  className="absolute top-2 -left-2 sm:top-4 sm:-left-4 md:top-6 md:-left-6 bg-white rounded-xl md:rounded-2xl p-2 sm:p-3 md:p-4 shadow-brand"
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl md:text-3xl">💬</span>
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <span className="text-lg sm:text-2xl md:text-3xl">💬</span>
                     <div>
-                      <p className="text-[10px] md:text-xs text-gray-500">Reviews</p>
-                      <p className="text-xs md:text-sm font-bold text-brand-primary">
+                      <p className="text-[8px] sm:text-[10px] md:text-xs text-gray-500">Reviews</p>
+                      <p className="text-[10px] sm:text-xs md:text-sm font-bold text-brand-primary">
                         {settings.uberEatsReviews}
                       </p>
                     </div>
@@ -310,15 +301,15 @@ export default function DeliverySection() {
             viewport={{ once: true }}
             className="text-center lg:text-left order-1 lg:order-2"
           >
-            <span className="badge badge-secondary mb-4">
+            <span className="badge badge-secondary mb-3 sm:mb-4">
               {t('badge')}
             </span>
 
-            <h2 className="heading-lg text-brand-primary mb-4">
+            <h2 className="heading-lg text-brand-primary mb-3 sm:mb-4">
               {t('title')}
             </h2>
 
-            <p className="text-gray-600 text-base md:text-lg mb-8 max-w-lg mx-auto lg:mx-0">
+            <p className="text-gray-600 text-sm sm:text-base md:text-lg mb-6 sm:mb-8 max-w-lg mx-auto lg:mx-0">
               {descriptionText}
             </p>
 
@@ -328,11 +319,11 @@ export default function DeliverySection() {
               rel="noopener noreferrer"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="inline-flex items-center gap-3 px-8 py-4 bg-brand-primary text-white
-                       font-bold rounded-full shadow-brand hover:bg-brand-primary-light transition-all duration-300"
+              className="inline-flex items-center gap-2 sm:gap-3 px-6 py-3 sm:px-8 sm:py-4 bg-brand-primary text-white
+                       text-sm sm:text-base font-bold rounded-full shadow-brand hover:bg-brand-primary-light transition-all duration-300"
             >
               {t('orderButton')}
-              <ExternalLink className="w-4 h-4" />
+              <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </motion.a>
 
             <OpenStatusIndicator

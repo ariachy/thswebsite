@@ -4,7 +4,6 @@ import { useTranslations, useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 
-// Default USPs - Used as fallback if database is empty
 const defaultPoints = [
   {
     id: '1',
@@ -113,33 +112,32 @@ export default function WhyUsSection() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12 md:mb-16"
+          className="text-center mb-8 sm:mb-12 md:mb-16"
         >
-          <h2 className="heading-lg text-white mb-4">
+          <h2 className="heading-lg text-white mb-3 sm:mb-4">
             {t('title')}
           </h2>
-          <p className="text-white/70 max-w-2xl mx-auto text-base md:text-lg">
+          <p className="text-white/70 max-w-2xl mx-auto text-sm sm:text-base md:text-lg">
             {t('subtitle')}
           </p>
         </motion.div>
 
         {/* Loading state */}
         {isLoading && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-8">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="bg-white/5 rounded-2xl p-6 md:p-8 animate-pulse">
-                <div className="w-14 h-14 bg-white/10 rounded-2xl mb-5" />
-                <div className="h-6 bg-white/10 rounded mb-3 w-3/4" />
+              <div key={i} className="bg-white/5 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 animate-pulse">
+                <div className="w-10 h-10 sm:w-14 sm:h-14 bg-white/10 rounded-xl mb-3 sm:mb-5" />
+                <div className="h-5 bg-white/10 rounded mb-2 w-3/4" />
                 <div className="h-4 bg-white/10 rounded w-full" />
-                <div className="h-4 bg-white/10 rounded w-2/3 mt-2" />
               </div>
             ))}
           </div>
         )}
 
-        {/* Points Grid */}
+        {/* FIX #8: 2x2 grid on mobile, 4-col on desktop, compact cards */}
         {!isLoading && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 lg:gap-8">
             {features.map((point, index) => (
               <motion.div
                 key={point.id}
@@ -147,22 +145,22 @@ export default function WhyUsSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-white/10
+                className="bg-white/5 backdrop-blur-sm rounded-xl sm:rounded-2xl p-3.5 sm:p-5 md:p-6 lg:p-8 border border-white/10
                          hover:bg-white/10 hover:border-brand-accent/30 transition-all duration-300 group"
               >
-                {/* Icon */}
-                <div className="w-14 h-14 md:w-16 md:h-16 bg-brand-accent/20 rounded-2xl flex items-center justify-center 
-                             mb-5 group-hover:bg-brand-accent/30 transition-colors">
-                  <span className="text-3xl md:text-4xl">{point.icon || '✨'}</span>
+                {/* Icon - smaller on mobile */}
+                <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-brand-accent/20 rounded-xl sm:rounded-2xl flex items-center justify-center 
+                             mb-3 sm:mb-4 md:mb-5 group-hover:bg-brand-accent/30 transition-colors">
+                  <span className="text-xl sm:text-2xl md:text-3xl lg:text-4xl">{point.icon || '✨'}</span>
                 </div>
 
-                {/* Title */}
-                <h3 className="text-lg md:text-xl font-bold text-white mb-3 group-hover:text-brand-accent transition-colors">
+                {/* Title - smaller on mobile */}
+                <h3 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-white mb-1.5 sm:mb-2 md:mb-3 group-hover:text-brand-accent transition-colors leading-tight">
                   {getLocalizedField(point, 'title')}
                 </h3>
 
-                {/* Description */}
-                <p className="text-white/60 text-sm md:text-base leading-relaxed">
+                {/* Description - smaller on mobile, truncated */}
+                <p className="text-white/60 text-xs sm:text-sm md:text-base leading-relaxed line-clamp-3 sm:line-clamp-none">
                   {getLocalizedField(point, 'description')}
                 </p>
               </motion.div>
