@@ -68,13 +68,20 @@ interface Feature {
   description_it: string;
 }
 
-export default function WhyUsSection() {
+interface WhyUsSectionProps {
+  initialFeatures?: any[];
+}
+
+export default function WhyUsSection({ initialFeatures }: WhyUsSectionProps) {
   const t = useTranslations('home.whyUs');
   const locale = useLocale();
-  const [features, setFeatures] = useState<Feature[]>(defaultPoints);
-  const [isLoading, setIsLoading] = useState(true);
+  const [features, setFeatures] = useState<Feature[]>(
+    initialFeatures && initialFeatures.length > 0 ? initialFeatures : defaultPoints
+  );
+  const [isLoading, setIsLoading] = useState(!(initialFeatures && initialFeatures.length > 0));
 
   useEffect(() => {
+    if (initialFeatures && initialFeatures.length > 0) { setIsLoading(false); return; }
     const fetchFeatures = async () => {
       try {
         const res = await fetch('/api/content/features?section=whyus');

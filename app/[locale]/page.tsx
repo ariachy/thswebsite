@@ -1,41 +1,45 @@
-import {
-  HeroCarousel,
-  TaglineBar,
-  ConceptTeaser,
-  FeaturedItems,
-  WhyUsSection,
-  DeliverySection,
-  FindUsSection,
-} from '@/components/home';
-// Uncomment to add CTA section to homepage
-// import CTASection from '@/components/shared/CTASection';
+import { getHomepageData } from '@/lib/data';
+import HeroCarousel from '@/components/home/HeroCarousel';
+import TaglineBar from '@/components/home/TaglineBar';
+import ConceptTeaser from '@/components/home/ConceptTeaser';
+import FeaturedItems from '@/components/home/FeaturedItems';
+import WhyUsSection from '@/components/home/WhyUsSection';
+import DeliverySection from '@/components/home/DeliverySection';
+import FindUsSection from '@/components/home/FindUsSection';
 
-export default function HomePage() {
+export default async function HomePage() {
+  const data = await getHomepageData();
+
   return (
     <>
       {/* Hero Carousel - Full screen with brand colors */}
-      <HeroCarousel />
-      
+      <HeroCarousel initialSlides={data.heroSlides} />
+
       {/* Tagline Bar - Colorful on light green background */}
-      <TaglineBar />
-      
+      <TaglineBar initialData={data.tagline} />
+
       {/* Concept Teaser - Image grid + text */}
-      <ConceptTeaser />
-      
-      {/* Featured Items - Horizontal carousel like Maida */}
-      <FeaturedItems />
-      
+      <ConceptTeaser initialData={data.conceptTeaser} />
+
+      {/* Featured Items - Horizontal carousel */}
+      <FeaturedItems initialItems={data.featuredItems} />
+
       {/* Why Us - 4 USPs on dark background */}
-      <WhyUsSection />
-      
+      <WhyUsSection initialFeatures={data.whyUsFeatures} />
+
       {/* Delivery Section - Uber Eats with floating badges */}
-      <DeliverySection />
-      
+      <DeliverySection
+        initialSettings={data.settings}
+        initialHours={data.hoursData}
+        initialContent={data.deliveryContent}
+        initialFeatures={data.deliveryFeatures}
+      />
+
       {/* Find Us - Google Maps + contact info */}
-      <FindUsSection />
-      
-      {/* Optional: CTA Section - Uncomment if you want a CTA on homepage */}
-      {/* <CTASection page="home" /> */}
+      <FindUsSection
+        initialSettings={data.settings}
+        initialHours={data.hoursData}
+      />
     </>
   );
 }

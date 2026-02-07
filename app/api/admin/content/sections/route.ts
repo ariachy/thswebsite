@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
-    const type = searchParams.get('type'); // 'tagline', 'delivery', 'cta', 'story', 'carbon'
+    const type = searchParams.get('type'); // 'tagline', 'delivery', 'cta', 'story', 'carbon', 'concept-hero'
     const page = searchParams.get('page'); // For CTAs: 'home', 'concept', 'menu', etc.
 
     let whereClause: any = {};
@@ -27,6 +27,8 @@ export async function GET(request: NextRequest) {
       whereClause = { page: 'concept', section: 'story' };
     } else if (type === 'carbon') {
       whereClause = { page: 'concept', section: 'carbon' };
+    } else if (type === 'concept-hero') {
+      whereClause = { page: 'concept', section: 'hero' };
     } else {
       return NextResponse.json({ error: 'Invalid type parameter' }, { status: 400 });
     }
@@ -41,7 +43,7 @@ export async function GET(request: NextRequest) {
       // Non-localized fields (stored with locale='en' but used as single value)
       if (block.field === 'buttonUrl' || block.field === 'backgroundColor' ||
           block.field === 'image1' || block.field === 'image2' || block.field === 'image3' ||
-          block.field === 'rotatingText' || block.field === 'image') {
+          block.field === 'rotatingText' || block.field === 'image' || block.field === 'backgroundImage') {
         content[block.field] = block.value;
       } else {
         content[`${block.field}_${block.locale}`] = block.value;
@@ -94,6 +96,9 @@ export async function PUT(request: NextRequest) {
     } else if (type === 'carbon') {
       targetPage = 'concept';
       targetSection = 'carbon';
+    } else if (type === 'concept-hero') {
+      targetPage = 'concept';
+      targetSection = 'hero';
     } else {
       return NextResponse.json({ error: 'Invalid type' }, { status: 400 });
     }
@@ -102,7 +107,7 @@ export async function PUT(request: NextRequest) {
     const nonLocalizedFields = [
       'buttonUrl', 'backgroundColor', 
       'image1', 'image2', 'image3',
-      'rotatingText', 'image'
+      'rotatingText', 'image', 'backgroundImage'
     ];
 
     // Process each field in content

@@ -12,21 +12,27 @@ interface Settings {
   uberEatsReviews: string;
 }
 
-interface HoursStatus {
-  dineIn: {
-    isOpen: boolean;
-    openTime: string | null;
-    closeTime: string | null;
-    isHoliday: boolean;
-    holidayLabel?: string;
-  };
-  delivery: {
-    isOpen: boolean;
-    openTime: string | null;
-    closeTime: string | null;
-    isHoliday: boolean;
-    holidayLabel?: string;
-  };
+interface CurrentStatus {
+  isOpen: boolean;
+  status: string;
+  message: string;
+  closeTime: string | null;
+  openTime: string | null;
+  showCloseWarning: boolean;
+  nextOpenDay: string | null;
+  nextOpenTime: string | null;
+}
+
+interface ServiceData {
+  currentStatus: CurrentStatus;
+}
+
+interface HoursData {
+  dineIn: ServiceData;
+  delivery: ServiceData;
+  currentTime: string;
+  currentDay: number;
+  currentDayName: string;
 }
 
 interface DeliveryContent {
@@ -56,34 +62,89 @@ const defaultDeliveryContent: DeliveryContent = {
   active: true,
 };
 
-const defaultHoursStatus: HoursStatus = {
-  dineIn: { isOpen: false, openTime: null, closeTime: null, isHoliday: false },
-  delivery: { isOpen: false, openTime: null, closeTime: null, isHoliday: false },
+// Day name translations
+const dayTranslations: Record<string, Record<string, string>> = {
+  pt: {
+    Sunday: 'Domingo', Monday: 'Segunda', Tuesday: 'Terça',
+    Wednesday: 'Quarta', Thursday: 'Quinta', Friday: 'Sexta', Saturday: 'Sábado',
+  },
+  fr: {
+    Sunday: 'Dimanche', Monday: 'Lundi', Tuesday: 'Mardi',
+    Wednesday: 'Mercredi', Thursday: 'Jeudi', Friday: 'Vendredi', Saturday: 'Samedi',
+  },
+  it: {
+    Sunday: 'Domenica', Monday: 'Lunedì', Tuesday: 'Martedì',
+    Wednesday: 'Mercoledì', Thursday: 'Giovedì', Friday: 'Venerdì', Saturday: 'Sabato',
+  },
 };
 
 interface OpenStatusIndicatorProps {
-  hoursStatus: HoursStatus;
+  hoursData: HoursData | null;
   rating: string;
   reviews: string;
+  locale: string;
 }
 
-function OpenStatusIndicator({ hoursStatus, rating, reviews }: OpenStatusIndicatorProps) {
+function OpenStatusIndicator({ hoursData, rating, reviews, locale }: OpenStatusIndicatorProps) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  if (!mounted) return null;
+  if (!mounted || !hoursData) return null;
 
-  const isDeliveryOpen = hoursStatus.delivery.isOpen;
+  const status = hoursData.delivery.currentStatus;
+
+  const getLocalizedStatus = (): string => {
+    const translateDay = (day: string | null): string => {
+      if (!day) return '';
+      if (locale !== 'en' && dayTranslations[locale]?.[day]) {
+        return dayTranslations[locale][day];
+      }
+      return day;
+    };
+
+    if (status.isOpen) {
+      if (status.showCloseWarning && status.closeTime) {
+        if (locale === 'pt') return `Aberto · Fecha às ${status.closeTime}`;
+        if (locale === 'fr') return `Ouvert · Ferme à ${status.closeTime}`;
+        if (locale === 'it') return `Aperto · Chiude alle ${status.closeTime}`;
+        return `Open · Closes at ${status.closeTime}`;
+      }
+      if (locale === 'pt') return 'Aberto';
+      if (locale === 'fr') return 'Ouvert';
+      if (locale === 'it') return 'Aperto';
+      return 'Open';
+    }
+
+    if (status.nextOpenDay && status.nextOpenTime) {
+      const day = translateDay(status.nextOpenDay);
+      const isToday = status.nextOpenDay === hoursData.currentDayName;
+      if (isToday) {
+        if (locale === 'pt') return `Fechado · Abre às ${status.nextOpenTime}`;
+        if (locale === 'fr') return `Fermé · Ouvre à ${status.nextOpenTime}`;
+        if (locale === 'it') return `Chiuso · Apre alle ${status.nextOpenTime}`;
+        return `Closed · Opens at ${status.nextOpenTime}`;
+      }
+      if (locale === 'pt') return `Fechado · Abre ${day} às ${status.nextOpenTime}`;
+      if (locale === 'fr') return `Fermé · Ouvre ${day} à ${status.nextOpenTime}`;
+      if (locale === 'it') return `Chiuso · Apre ${day} alle ${status.nextOpenTime}`;
+      return `Closed · Opens ${day} at ${status.nextOpenTime}`;
+    }
+
+    if (locale === 'pt') return 'Fechado';
+    if (locale === 'fr') return 'Fermé';
+    if (locale === 'it') return 'Chiuso';
+    return 'Closed';
+  };
 
   return (
     <div className="mt-4 sm:mt-6 flex items-center justify-center lg:justify-start gap-3 sm:gap-4 md:gap-6 text-xs sm:text-sm text-gray-500 flex-wrap">
       {/* Delivery Open/Closed Status */}
       <div className="flex items-center gap-1.5 sm:gap-2">
-        <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${isDeliveryOpen ? 'bg-green-500' : 'bg-red-500'}`}></span>
-        <span>{isDeliveryOpen ? 'Open Now' : 'Closed'}</span>
+        <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${status.isOpen ? 'bg-green-500' : 'bg-red-500'}`}></span>
+        <span>{getLocalizedStatus()}</span>
       </div>
       
       {/* Rating Badge */}
@@ -94,7 +155,7 @@ function OpenStatusIndicator({ hoursStatus, rating, reviews }: OpenStatusIndicat
         </div>
       )}
       
-      {/* FIX #9: Reviews badge always visible (was hidden sm:block) */}
+      {/* Reviews badge */}
       {reviews && (
         <div className="flex items-center gap-1">
           <span>💬</span>
@@ -105,15 +166,39 @@ function OpenStatusIndicator({ hoursStatus, rating, reviews }: OpenStatusIndicat
   );
 }
 
-export default function DeliverySection() {
+interface DeliverySectionProps {
+  initialSettings?: Record<string, string>;
+  initialHours?: any;
+  initialContent?: any;
+  initialFeatures?: any[];
+}
+
+export default function DeliverySection({
+  initialSettings,
+  initialHours,
+  initialContent,
+  initialFeatures,
+}: DeliverySectionProps) {
   const t = useTranslations('home.delivery');
   const locale = useLocale();
-  const [settings, setSettings] = useState<Settings>(defaultSettings);
-  const [hoursStatus, setHoursStatus] = useState<HoursStatus>(defaultHoursStatus);
-  const [deliveryContent, setDeliveryContent] = useState<DeliveryContent>(defaultDeliveryContent);
+  const [settings, setSettings] = useState<Settings>(
+    initialSettings && Object.keys(initialSettings).length > 0
+      ? { ...defaultSettings, ...initialSettings } as Settings
+      : defaultSettings
+  );
+  const [hoursData, setHoursData] = useState<HoursData | null>(
+    initialHours?.delivery?.currentStatus ? initialHours : null
+  );
+  const [deliveryContent, setDeliveryContent] = useState<DeliveryContent>(
+    initialContent && initialContent.title_en
+      ? { ...defaultDeliveryContent, ...initialContent }
+      : defaultDeliveryContent
+  );
   const [showSection, setShowSection] = useState(true);
 
   useEffect(() => {
+    const hasValidHours = initialHours?.delivery?.currentStatus;
+    if (initialSettings && hasValidHours && initialContent) return;
     const fetchSettings = async () => {
       try {
         const res = await fetch('/api/settings/public');
@@ -130,15 +215,15 @@ export default function DeliverySection() {
       }
     };
 
-    const fetchHoursStatus = async () => {
+    const fetchHoursData = async () => {
       try {
         const res = await fetch('/api/hours');
         if (res.ok) {
           const data = await res.json();
-          setHoursStatus(data);
+          setHoursData(data);
         }
       } catch (error) {
-        console.error('Failed to fetch hours status:', error);
+        console.error('Failed to fetch hours:', error);
       }
     };
 
@@ -179,10 +264,10 @@ export default function DeliverySection() {
     };
 
     fetchSettings();
-    fetchHoursStatus();
+    fetchHoursData();
     fetchDeliveryContent();
 
-    const interval = setInterval(fetchHoursStatus, 60000);
+    const interval = setInterval(fetchHoursData, 60000);
     return () => clearInterval(interval);
   }, [locale]);
 
@@ -203,11 +288,9 @@ export default function DeliverySection() {
             viewport={{ once: true }}
             className="relative order-2 lg:order-1"
           >
-            {/* FIX #9: w-56 on mobile (was w-48, now slightly bigger for rotating text readability) */}
             <div className="relative w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80 mx-auto">
               <div className="absolute inset-0 rounded-full bg-brand-secondary border-4 border-brand-secondary-dark/20" />
 
-              {/* FIX #9: Rotating text - bigger font on mobile (was 11px, now 12px), more visible */}
               <svg className="absolute inset-0 w-full h-full animate-spin-slow" viewBox="0 0 320 320">
                 <defs>
                   <path
@@ -273,7 +356,7 @@ export default function DeliverySection() {
                 <span className="text-base md:text-2xl">🚀</span>
               </motion.div>
 
-              {/* FIX #9: Reviews badge - visible on all sizes */}
+              {/* Reviews badge */}
               {settings.uberEatsReviews && (
                 <motion.div
                   animate={{ y: [0, -6, 0] }}
@@ -327,9 +410,10 @@ export default function DeliverySection() {
             </motion.a>
 
             <OpenStatusIndicator
-              hoursStatus={hoursStatus}
+              hoursData={hoursData}
               rating={settings.uberEatsRating}
               reviews={settings.uberEatsReviews}
+              locale={locale}
             />
           </motion.div>
         </div>

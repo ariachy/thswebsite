@@ -69,9 +69,15 @@ const defaultSlides: HeroSlideData[] = [
   },
 ];
 
-export default function HeroCarousel() {
+interface HeroCarouselProps {
+  initialSlides?: any[];
+}
+
+export default function HeroCarousel({ initialSlides }: HeroCarouselProps) {
   const locale = useLocale() as 'en' | 'pt' | 'fr' | 'it';
-  const [slides, setSlides] = useState<HeroSlideData[]>(defaultSlides);
+  const [slides, setSlides] = useState<HeroSlideData[]>(
+     initialSlides && initialSlides.length > 0 ? initialSlides : defaultSlides
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -82,7 +88,8 @@ export default function HeroCarousel() {
 
   // Fetch slides from database
   useEffect(() => {
-    const fetchSlides = async () => {
+      if (initialSlides && initialSlides.length > 0) return; // Skip if server data provided
+      const fetchSlides = async () => {
       try {
         const res = await fetch('/api/content/hero');
         if (res.ok) {

@@ -60,11 +60,8 @@ const navItems: NavItem[] = [
   },
   {
     label: 'Leads',
+    href: '/admin/leads/',
     icon: MessageSquare,
-    children: [
-      { label: 'Contact Messages', href: '/admin/leads/contact' },
-      { label: 'Catering Inquiries', href: '/admin/leads/catering' },
-    ],
   },
   { label: 'Users', href: '/admin/users', icon: Users },
   { label: 'Hours', href: '/admin/hours', icon: Clock },

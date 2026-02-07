@@ -65,13 +65,20 @@ const defaultData: PageSectionData = {
   image4: '/images/homepage/concept/4.jpg',
 };
 
-export default function ConceptTeaser() {
+interface ConceptTeaserProps {
+  initialData?: any;
+}
+
+export default function ConceptTeaser({ initialData }: ConceptTeaserProps) {
   const t = useTranslations('home.concept');
   const locale = useLocale() as 'en' | 'pt' | 'fr' | 'it';
-  const [data, setData] = useState<PageSectionData>(defaultData);
+  const [data, setData] = useState<PageSectionData>(
+    initialData && initialData.title_en ? { ...defaultData, ...initialData } : defaultData
+  );
   const [isHidden, setIsHidden] = useState(false);
 
   useEffect(() => {
+    if (initialData) return;
     const fetchSection = async () => {
       try {
         // Fetch from database using correct section names

@@ -10,7 +10,7 @@ import { TabBar, LangFields, ImageUpload, Toggle, SaveButton, Modal, SectionCard
 
 export default function ConceptPage() {
   const [tab, setTab] = useState(0);
-  const tabs = ['Hero', 'Our Story', 'Values'];
+  const tabs = ['Hero', 'Our Story', 'Values', 'Carbon'];
 
   return (
     <div className="max-w-6xl">
@@ -20,6 +20,7 @@ export default function ConceptPage() {
       {tab === 0 && <HeroTab />}
       {tab === 1 && <StoryTab />}
       {tab === 2 && <ValuesTab />}
+      {tab === 3 && <CarbonTab />}
     </div>
   );
 }
@@ -113,9 +114,11 @@ function StoryTab() {
     <SectionCard title="Our Story" description="Brand story text and grid images">
       <Toggle label="Show this section" checked={data.active ?? true} onChange={(v) => set('active', v)} />
       <LangFields label="Section Title" field="title" data={data} onChange={set} />
-      <LangFields label="Story Content" field="content" data={data} onChange={set} textarea rows={6} />
+      <LangFields label="Paragraph 1" field="content" data={data} onChange={set} textarea rows={3} />
+      <LangFields label="Paragraph 2" field="extra1" data={data} onChange={set} textarea rows={3} />
+      <LangFields label="Paragraph 3" field="extra2" data={data} onChange={set} textarea rows={3} />
       <div className="grid grid-cols-2 gap-4">
-        {[1, 2, 3, 4].map((i) => (
+        {[1, 2, 3].map((i) => (
           <ImageUpload key={i} label={`Story Image ${i}`} value={data[`image${i}`]} onChange={(v) => set(`image${i}`, v)} onClear={() => set(`image${i}`, null)} />
         ))}
       </div>
@@ -254,5 +257,52 @@ function ValuesTab() {
         </div>
       </Modal>
     </div>
+  );
+}
+
+// ============================================
+// TAB 4: CARBON FOOTPRINT
+// ============================================
+
+function CarbonTab() {
+  const [data, setData] = useState<any>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    fetchSection('concept', 'carbon').then((s) => { setData(s || {}); setLoading(false); });
+  }, []);
+
+  const set = (key: string, val: any) => { setData((p: any) => ({ ...p, [key]: val })); setSaved(false); };
+
+  const handleSave = async () => {
+    setSaving(true);
+    await saveSection('concept', 'carbon', data);
+    setSaving(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  if (loading) return <p className="text-gray-500">Loading...</p>;
+
+  return (
+    <SectionCard title="Carbon Footprint" description="Sustainability section showing carbon impact of menu items">
+      <Toggle label="Show this section" checked={data.active ?? true} onChange={(v) => set('active', v)} />
+      <LangFields label="Badge Text" field="badge" data={data} onChange={set} />
+      <LangFields label="Section Title" field="title" data={data} onChange={set} />
+      <LangFields label="Description" field="content" data={data} onChange={set} textarea rows={4} />
+      <ImageUpload label="Section Image" value={data.image1} onChange={(v) => set('image1', v)} onClear={() => set('image1', null)} />
+      <div className="border-t pt-4 mt-4">
+        <h4 className="text-sm font-semibold text-gray-700 mb-3">Carbon Level Labels</h4>
+        <LangFields label="Low Carbon Label" field="extra1" data={data} onChange={set} />
+        <LangFields label="Medium Label" field="extra2" data={data} onChange={set} />
+        <LangFields label="Higher Label" field="rotatingText" data={data} onChange={set} />
+      </div>
+      <div className="flex items-center gap-3 pt-4">
+        <SaveButton saving={saving} onClick={handleSave} />
+        {saved && <span className="text-sm text-green-600">✓ Saved</span>}
+      </div>
+    </SectionCard>
   );
 }

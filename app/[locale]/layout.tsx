@@ -4,6 +4,9 @@ import { notFound } from 'next/navigation';
 import { locales } from '@/i18n/config';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import CookieConsent from '@/components/shared/CookieConsent';
+import TrackingScripts from '@/components/shared/TrackingScripts';
+import { getLayoutData } from '@/lib/data';
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -50,15 +53,23 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  const messages = await getMessages();
+  const [messages, layoutData] = await Promise.all([
+    getMessages(),
+    getLayoutData(),
+  ]);
 
   return (
     <NextIntlClientProvider messages={messages}>
       <div className="flex flex-col min-h-screen">
         <Header />
         <main className="flex-1 pt-16 md:pt-20">{children}</main>
-        <Footer />
+        <Footer
+          initialSettings={layoutData.settings}
+          initialHours={layoutData.hoursData}
+        />
       </div>
+      <CookieConsent />
+      <TrackingScripts />
     </NextIntlClientProvider>
   );
 }

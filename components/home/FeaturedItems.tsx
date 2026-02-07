@@ -94,16 +94,39 @@ function CarbonBadge({ kg, label }: { kg: number; label: 'low' | 'medium' | 'hig
   );
 }
 
-export default function FeaturedItems() {
+interface FeaturedItemsProps {
+  initialItems?: any[];
+}
+
+export default function FeaturedItems({ initialItems }: FeaturedItemsProps) {
   const t = useTranslations('home.featured');
   const locale = useLocale();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
-  const [items, setItems] = useState<FeaturedItem[]>(fallbackItems);
-  const [isLoading, setIsLoading] = useState(true);
+  const mapItems = (data: any[]): FeaturedItem[] =>
+    data.map((item) => ({
+      id: item.id,
+      name: (item[`name_${locale}`] as string) || item.name_en || item.name || '',
+      description: (item[`description_${locale}`] as string) || item.description_en || item.description || '',
+      image: item.image || '/images/menu/items/salads/KALIUS-CAESAR.webp',
+      category: item.category?.slug || item.category || 'menu',
+      href: item.href || `/menu#${item.category?.slug || item.category || 'menu'}`,
+      showNutrition: !!(item.calories || item.protein),
+      calories: item.calories || undefined,
+      protein: item.protein || undefined,
+      showCarbon: !!item.carbonKg,
+      carbonKg: item.carbonKg || undefined,
+      carbonLabel: item.carbonLabel || undefined,
+    }));
+
+  const [items, setItems] = useState<FeaturedItem[]>(
+    initialItems && initialItems.length > 0 ? mapItems(initialItems) : fallbackItems
+  );
+  const [isLoading, setIsLoading] = useState(!(initialItems && initialItems.length > 0));
 
   useEffect(() => {
+    if (initialItems && initialItems.length > 0) { setIsLoading(false); return; }
     const fetchFeaturedItems = async () => {
       try {
         const response = await fetch('/api/menu/featured');
@@ -111,22 +134,7 @@ export default function FeaturedItems() {
           const data: MenuItem[] = await response.json();
           
           if (data && data.length > 0) {
-            const mappedItems: FeaturedItem[] = data.map((item) => ({
-              id: item.id,
-              name: (item[`name_${locale}` as keyof MenuItem] as string) || item.name_en,
-              description: (item[`description_${locale}` as keyof MenuItem] as string) || item.description_en || '',
-              image: item.image || '/images/menu/items/salads/KALIUS-CAESAR.webp',
-              category: item.category?.slug || 'menu',
-              href: `/menu#${item.category?.slug || 'menu'}`,
-              showNutrition: !!(item.calories || item.protein),
-              calories: item.calories || undefined,
-              protein: item.protein || undefined,
-              showCarbon: !!item.carbonKg,
-              carbonKg: item.carbonKg || undefined,
-              carbonLabel: item.carbonLabel || undefined,
-            }));
-            
-            setItems(mappedItems);
+            setItems(mapItems(data));
           }
         }
       } catch (error) {

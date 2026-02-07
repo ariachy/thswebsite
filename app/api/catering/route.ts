@@ -1,72 +1,88 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/db';
-import { checkRateLimit, getClientIP, RATE_LIMITS } from '@/lib/rate-limit';
+import { sendCateringEmails } from '@/lib/email';
 
+// Rate limiting
+const rateLimit = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT = 5;
+const RATE_WINDOW = 60 * 1000; // 1 minute
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = rateLimit.get(ip);
+
+  if (!entry || now > entry.resetAt) {
+    rateLimit.set(ip, { count: 1, resetAt: now + RATE_WINDOW });
+    return true;
+  }
+
+  if (entry.count >= RATE_LIMIT) return false;
+  entry.count++;
+  return true;
+}
+
+// Validation schema
 const cateringSchema = z.object({
-  name: z.string().min(2).max(100),
+  name: z.string().min(1).max(100),
   email: z.string().email().max(255),
   company: z.string().max(200).optional(),
   eventType: z.string().max(100).optional(),
   guestCount: z.string().max(20).optional(),
-  message: z.string().max(2000).optional(),
+  message: z.string().max(5000).optional(),
 });
 
 export async function POST(request: NextRequest) {
   try {
-    // Rate limiting
-    const clientIP = getClientIP(request);
-    const rateLimitResult = checkRateLimit(`catering:${clientIP}`, RATE_LIMITS.contact);
-    
-    if (!rateLimitResult.allowed) {
+    // Rate limit
+    const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
+    if (!checkRateLimit(ip)) {
       return NextResponse.json(
         { error: 'Too many requests. Please try again later.' },
-        { 
-          status: 429,
-          headers: {
-            'Retry-After': Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000).toString(),
-          },
-        }
+        { status: 429, headers: { 'Retry-After': '60' } }
       );
     }
 
     const body = await request.json();
-    
-    // Validate input
-    const validationResult = cateringSchema.safeParse(body);
-    if (!validationResult.success) {
+    const parsed = cateringSchema.safeParse(body);
+
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Invalid form data. Please check your input.' },
+        { error: 'Invalid input', details: parsed.error.flatten() },
         { status: 400 }
       );
     }
 
-    const data = validationResult.data;
+    const { name, email, company, eventType, guestCount, message } = parsed.data;
 
-    // Save to database
-    await prisma.cateringLead.create({
+    // 1. Save to database
+    const lead = await prisma.cateringLead.create({
       data: {
-        name: data.name,
-        email: data.email,
-        company: data.company || null,
-        eventType: data.eventType || null,
-        guestCount: data.guestCount || null,
-        message: data.message || null,
+        name,
+        email,
+        company: company || null,
+        eventType: eventType || null,
+        guestCount: guestCount || null,
+        message: message || null,
+        read: false,
+        archived: false,
+        status: 'new',
       },
     });
 
-    // TODO: Send email notification to admin
-    // Implement with SendGrid, Resend, or another email service
+    // 2. Send emails (non-blocking)
+    sendCateringEmails({ name, email, company, eventType, guestCount, message }).catch((err) => {
+      console.error('[Catering] Email send failed:', err);
+    });
 
     return NextResponse.json(
-      { success: true },
+      { success: true, id: lead.id },
       { status: 201 }
     );
-  } catch (error) {
-    console.error('Catering form error:', error);
-    
+  } catch (error: any) {
+    console.error('[API] POST /api/catering error:', error?.message || error);
     return NextResponse.json(
-      { error: 'Failed to submit. Please try again later.' },
+      { error: 'Failed to submit inquiry. Please try again.' },
       { status: 500 }
     );
   }

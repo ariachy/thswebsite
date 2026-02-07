@@ -152,21 +152,29 @@
     "phone": "Telefone",
     "email": "Email",
     "directions": "Obter Direções",
+    "address_label": "Morada",
+    "email_label": "Email",
+    "hours_label": "Horário",
     "form": {
-      "title": "Enviar Mensagem",
-      "description": "Preencha o formulário abaixo e responderemos dentro de 24-48 horas.",
+      "title": "Envie-nos uma Mensagem",
       "name": "Nome",
-      "namePlaceholder": "O seu nome",
+      "namePlaceholder": "O seu nome completo",
       "email": "Email",
-      "emailPlaceholder": "o-seu@email.com",
+      "emailPlaceholder": "seu@email.com",
+      "phone": "Telefone",
+      "phonePlaceholder": "+351 912 345 678",
       "subject": "Assunto",
-      "subjectPlaceholder": "Como podemos ajudar?",
+      "subjectPlaceholder": "Qual é o assunto?",
       "message": "Mensagem",
-      "messagePlaceholder": "A sua mensagem...",
+      "messagePlaceholder": "Diga-nos como podemos ajudar...",
       "submit": "Enviar Mensagem",
-      "submitting": "Enviando...",
-      "success": "Obrigado! A sua mensagem foi enviada com sucesso.",
-      "error": "Ops! Algo deu errado. Por favor, tente novamente."
+      "send": "Enviar Mensagem",
+      "submitting": "A enviar...",
+      "successTitle": "Mensagem Enviada!",
+      "successMessage": "Obrigado por nos contactar! Responderemos dentro de 24-48 horas.",
+      "errorMessage": "Algo correu mal. Por favor tente novamente.",
+      "sending": "A enviar...",
+      "sendAnother": "Enviar outra mensagem"
     },
     "faq": {
       "title": "Perguntas Frequentes",
@@ -177,14 +185,27 @@
     "tagline": "Deseje, Ame, Sem Culpa",
     "navigate": "Navegar",
     "discover": "Descobrir",
-    "hours": "Horário",
     "contact": "Contacto",
+    "eatHappy": "Eat Happy",
+    "dineIn": "No local",
+    "delivery": "Entrega",
+    "open": "Aberto",
+    "closed": "Fechado",
+    "closesAt": "Fecha às",
+    "opensAt": "Abre às",
+    "today": "HOJE",
+    "day": "Dia",
+    "weeklyHours": "Horário Semanal",
+    "seeFullSchedule": "Ver horário completo",
+    "hoursNote": "O horário pode variar em feriados · Fuso horário de Lisboa (WET/WEST)",
+    "hours": "Horário",
     "monSun": "Segunda - Domingo",
     "ourSalads": "As Nossas Saladas",
     "ourWraps": "Os Nossos Wraps",
     "orderOnline": "Pedir Online",
     "getDirections": "Obter Direções",
-    "allRightsReserved": "Todos os direitos reservados."
+    "allRightsReserved": "Todos os direitos reservados.",
+    "privacyPolicy": "Política de Privacidade"
   },
   "errors": {
     "notFound": {
@@ -192,5 +213,30 @@
       "description": "A página que procura não existe ou foi movida.",
       "backHome": "Voltar ao Início"
     }
+  },
+  "cookies": {
+  "title": "Preferências de Cookies",
+  "description": "Utilizamos cookies para melhorar a sua experiência. Os cookies analíticos e de marketing são ativados apenas com o seu consentimento. Leia a nossa",
+  "privacyLink": "Política de Privacidade",
+  "acceptAll": "Aceitar Todos",
+  "rejectAll": "Rejeitar Todos",
+  "managePreferences": "Gerir Preferências",
+  "savePreferences": "Guardar Preferências",
+  "settingsLink": "Definições de Cookies",
+  "alwaysOn": "Sempre Ativo",
+  "categories": {
+    "necessary": {
+      "title": "Necessários",
+      "description": "Essenciais para o funcionamento do site"
+    },
+    "analytics": {
+      "title": "Analíticos",
+      "description": "Ajudam-nos a compreender como os visitantes utilizam o nosso site"
+    },
+    "marketing": {
+      "title": "Marketing",
+      "description": "Utilizados para publicidade relevante"
+    }
   }
+}
 }

@@ -152,21 +152,29 @@
     "phone": "Phone",
     "email": "Email",
     "directions": "Get Directions",
+    "address_label": "Address",
+    "email_label": "Email",
+    "hours_label": "Hours",
     "form": {
-      "title": "Send a Message",
-      "description": "Fill out the form below and we'll get back to you within 24-48 hours.",
+      "title": "Send Us a Message",
       "name": "Name",
-      "namePlaceholder": "Your name",
+      "namePlaceholder": "Your full name",
       "email": "Email",
       "emailPlaceholder": "your@email.com",
+      "phone": "Phone",
+      "phonePlaceholder": "+351 912 345 678",
       "subject": "Subject",
-      "subjectPlaceholder": "How can we help?",
+      "subjectPlaceholder": "What's this about?",
       "message": "Message",
-      "messagePlaceholder": "Your message...",
+      "messagePlaceholder": "Tell us how we can help...",
       "submit": "Send Message",
+      "send": "Send Message",
       "submitting": "Sending...",
-      "success": "Thank you! Your message has been sent successfully.",
-      "error": "Oops! Something went wrong. Please try again."
+      "successTitle": "Message Sent!",
+      "successMessage": "Thank you for reaching out! We'll get back to you within 24-48 hours.",
+      "errorMessage": "Something went wrong. Please try again.",
+      "sending": "Sending...",
+      "sendAnother": "Send another message"
     },
     "faq": {
       "title": "Frequently Asked Questions",
@@ -177,14 +185,27 @@
     "tagline": "Crave it, Love it, Guilt-free",
     "navigate": "Navigate",
     "discover": "Discover",
-    "hours": "Hours",
     "contact": "Contact",
+    "eatHappy": "Eat Happy",
+    "dineIn": "Dine-in",
+    "delivery": "Delivery",
+    "open": "Open",
+    "closed": "Closed",
+    "closesAt": "Closes",
+    "opensAt": "Opens",
+    "today": "TODAY",
+    "day": "Day",
+    "weeklyHours": "Weekly Hours",
+    "seeFullSchedule": "See full schedule",
+    "hoursNote": "Hours may vary on holidays · Lisbon timezone (WET/WEST)",
+    "hours": "Hours",
     "monSun": "Monday - Sunday",
     "ourSalads": "Our Salads",
     "ourWraps": "Our Wraps",
     "orderOnline": "Order Online",
     "getDirections": "Get Directions",
-    "allRightsReserved": "All rights reserved."
+    "allRightsReserved": "All rights reserved.",
+    "privacyPolicy": "Privacy Policy"
   },
   "errors": {
     "notFound": {
@@ -192,5 +213,30 @@
       "description": "The page you're looking for doesn't exist or has been moved.",
       "backHome": "Go Back Home"
     }
+  },
+  "cookies": {
+  "title": "Cookie Preferences",
+  "description": "We use cookies to enhance your experience. Analytics and marketing cookies are only activated with your consent. Read our",
+  "privacyLink": "Privacy Policy",
+  "acceptAll": "Accept All",
+  "rejectAll": "Reject All",
+  "managePreferences": "Manage Preferences",
+  "savePreferences": "Save Preferences",
+  "settingsLink": "Cookie Settings",
+  "alwaysOn": "Always On",
+  "categories": {
+    "necessary": {
+      "title": "Necessary",
+      "description": "Essential for the website to function properly"
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "Help us understand how visitors use our website"
+    },
+    "marketing": {
+      "title": "Marketing",
+      "description": "Used to deliver relevant advertising"
+    }
   }
+}
 }

@@ -8,7 +8,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import { prisma } from '@/lib/db';
 
-// GET - Fetch all business hours and holidays
+// GET - Fetch all business hours, holidays, and display settings
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
@@ -29,6 +29,22 @@ export async function GET() {
       orderBy: { date: 'asc' },
     });
 
+    // Fetch closing warning threshold setting
+    let closingWarningHours = 2; // default
+    try {
+      const setting = await prisma.setting.findUnique({
+        where: { key: 'hours_closing_warning_hours' },
+      });
+      if (setting?.value) {
+        const parsed = parseFloat(setting.value);
+        if (!isNaN(parsed) && parsed > 0) {
+          closingWarningHours = parsed;
+        }
+      }
+    } catch {
+      // Use default
+    }
+
     // Organize by service
     const dineInHours = businessHours.filter(h => h.service === 'dine_in');
     const deliveryHours = businessHours.filter(h => h.service === 'delivery');
@@ -37,6 +53,7 @@ export async function GET() {
       dineIn: dineInHours,
       delivery: deliveryHours,
       holidays: holidayHours,
+      closingWarningHours,
     });
   } catch (error) {
     console.error('Error fetching hours:', error);
@@ -44,7 +61,7 @@ export async function GET() {
   }
 }
 
-// PUT - Update business hours
+// PUT - Update business hours or holiday
 export async function PUT(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
@@ -110,7 +127,7 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-// POST - Bulk update hours (for saving entire schedule)
+// POST - Bulk update hours and display settings
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
@@ -119,7 +136,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { dineIn, delivery, holidays } = body;
+    const { dineIn, delivery, closingWarningHours } = body;
 
     // Update dine-in hours
     if (dineIn && Array.isArray(dineIn)) {
@@ -171,6 +188,16 @@ export async function POST(request: NextRequest) {
           },
         });
       }
+    }
+
+    // Save closing warning threshold setting
+    if (closingWarningHours !== undefined) {
+      const value = String(Math.max(0.5, Math.min(12, parseFloat(closingWarningHours) || 2)));
+      await prisma.setting.upsert({
+        where: { key: 'hours_closing_warning_hours' },
+        update: { value },
+        create: { key: 'hours_closing_warning_hours', value },
+      });
     }
 
     return NextResponse.json({ success: true });

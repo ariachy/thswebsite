@@ -18,14 +18,21 @@ const defaultTagline: TaglineData = {
   text_it: 'Felicità, *positività* e meraviglia nelle nostre *opzioni esotiche*!',
 };
 
-export default function TaglineBar() {
+interface TaglineBarProps {
+  initialData?: any;
+}
+
+export default function TaglineBar({ initialData }: TaglineBarProps) {
   const locale = useLocale();
-  const [tagline, setTagline] = useState<TaglineData>(defaultTagline);
+  const [tagline, setTagline] = useState<TaglineData>(
+    initialData && initialData.title_en ? { ...defaultTagline, ...initialData } : defaultTagline
+  );
   const textRef = useRef<HTMLParagraphElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [fontSize, setFontSize] = useState(16);
 
   useEffect(() => {
+    if (initialData) return;
     const fetchTagline = async () => {
       try {
         const res = await fetch('/api/content/blocks?page=home&section=tagline');

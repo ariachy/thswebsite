@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -32,20 +32,41 @@ export default function CategoryNav({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+  const [hasPeeked, setHasPeeked] = useState(false);
 
-  const updateScrollButtons = () => {
+  const updateScrollButtons = useCallback(() => {
     if (scrollRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
       setCanScrollLeft(scrollLeft > 10);
       setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
     }
-  };
+  }, []);
 
+  // Initial setup + peek animation on mount
   useEffect(() => {
     updateScrollButtons();
     window.addEventListener('resize', updateScrollButtons);
+
+    // Peek animation: scroll right 60px then back (mobile only, one-time)
+    const el = scrollRef.current;
+    if (el && !hasPeeked && el.scrollWidth > el.clientWidth) {
+      const peekTimeout = setTimeout(() => {
+        el.scrollTo({ left: 60, behavior: 'smooth' });
+        setTimeout(() => {
+          el.scrollTo({ left: 0, behavior: 'smooth' });
+          setTimeout(updateScrollButtons, 400);
+        }, 600);
+        setHasPeeked(true);
+      }, 800); // Slight delay so user sees the page first
+
+      return () => {
+        clearTimeout(peekTimeout);
+        window.removeEventListener('resize', updateScrollButtons);
+      };
+    }
+
     return () => window.removeEventListener('resize', updateScrollButtons);
-  }, []);
+  }, [hasPeeked, updateScrollButtons]);
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
@@ -74,14 +95,32 @@ export default function CategoryNav({
   return (
     <div className="sticky top-16 md:top-20 z-30 bg-white border-b border-gray-100 shadow-sm">
       <div className="section-container relative py-4">
+        {/* Gradient fade - Left edge */}
+        <div
+          className={cn(
+            'absolute left-0 top-0 bottom-0 w-12 md:w-16 z-10 pointer-events-none transition-opacity duration-300',
+            'bg-gradient-to-r from-white via-white/70 to-transparent',
+            canScrollLeft ? 'opacity-100' : 'opacity-0'
+          )}
+        />
+
+        {/* Gradient fade - Right edge */}
+        <div
+          className={cn(
+            'absolute right-0 top-0 bottom-0 w-12 md:w-16 z-10 pointer-events-none transition-opacity duration-300',
+            'bg-gradient-to-l from-white via-white/70 to-transparent',
+            canScrollRight ? 'opacity-100' : 'opacity-0'
+          )}
+        />
+
         {/* Scroll Left Button */}
         {canScrollLeft && (
           <button
             onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 p-2 bg-white shadow-lg rounded-full hover:bg-gray-50 transition-colors hidden md:flex"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-20 p-1.5 md:p-2 bg-white/90 shadow-lg rounded-full hover:bg-gray-50 transition-colors flex items-center justify-center"
             aria-label="Scroll left"
           >
-            <ChevronLeft className="h-5 w-5 text-gray-600" />
+            <ChevronLeft className="h-4 w-4 md:h-5 md:w-5 text-gray-600" />
           </button>
         )}
 
@@ -134,10 +173,10 @@ export default function CategoryNav({
         {canScrollRight && (
           <button
             onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 p-2 bg-white shadow-lg rounded-full hover:bg-gray-50 transition-colors hidden md:flex"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 p-1.5 md:p-2 bg-white/90 shadow-lg rounded-full hover:bg-gray-50 transition-colors flex items-center justify-center"
             aria-label="Scroll right"
           >
-            <ChevronRight className="h-5 w-5 text-gray-600" />
+            <ChevronRight className="h-4 w-4 md:h-5 md:w-5 text-gray-600" />
           </button>
         )}
       </div>

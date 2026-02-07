@@ -460,6 +460,23 @@ model ContactMessage {
 }
 
 // ============================================
+// LEAD REPLIES (email history for contact/catering)
+// ============================================
+
+model LeadReply {
+  id        String   @id @default(cuid())
+  leadId    String
+  leadType  String   // 'contact' or 'catering'
+  subject   String
+  message   String
+  sentVia   String   @default("info") // email account used: 'info' or 'catering'
+  sentAt    DateTime @default(now())
+
+  @@index([leadId, leadType])
+  @@index([sentAt])
+}
+
+// ============================================
 // SETTINGS & TRACKING
 // ============================================
 

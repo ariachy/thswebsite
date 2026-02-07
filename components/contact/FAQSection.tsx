@@ -88,14 +88,21 @@ interface FAQ {
   answer_it: string;
 }
 
-export default function FAQSection() {
+interface FAQSectionProps {
+  initialFaqs?: any[];
+}
+
+export default function FAQSection({ initialFaqs }: FAQSectionProps) {
   const t = useTranslations('contact.faq');
   const locale = useLocale();
   const [openId, setOpenId] = useState<string | null>(null);
-  const [faqs, setFaqs] = useState<FAQ[]>(defaultFAQs);
-  const [isLoading, setIsLoading] = useState(true);
+  const [faqs, setFaqs] = useState<FAQ[]>(
+    initialFaqs && initialFaqs.length > 0 ? initialFaqs : defaultFAQs
+  );
+  const [isLoading, setIsLoading] = useState(!(initialFaqs && initialFaqs.length > 0));
 
   useEffect(() => {
+    if (initialFaqs && initialFaqs.length > 0) { setIsLoading(false); return; }
     const fetchFAQs = async () => {
       try {
         const res = await fetch('/api/content/faq');
@@ -133,12 +140,13 @@ export default function FAQSection() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-10 md:mb-12"
+          className="text-center mb-8 md:mb-12"
         >
-          <h2 className="heading-lg text-brand-primary mb-4">
+          {/* MOBILE FIX: Smaller heading on mobile */}
+          <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-brand-primary mb-3 md:mb-4">
             {t('title')}
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
+          <p className="text-sm md:text-base text-gray-600 max-w-2xl mx-auto">
             {t('subtitle')}
           </p>
         </motion.div>
@@ -147,8 +155,8 @@ export default function FAQSection() {
         {isLoading && (
           <div className="max-w-3xl mx-auto space-y-3">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="bg-white rounded-xl p-5 md:p-6 animate-pulse">
-                <div className="h-6 bg-gray-200 rounded w-3/4" />
+              <div key={i} className="bg-white rounded-xl p-4 md:p-6 animate-pulse">
+                <div className="h-5 bg-gray-200 rounded w-3/4" />
               </div>
             ))}
           </div>
@@ -156,7 +164,7 @@ export default function FAQSection() {
 
         {/* FAQ List */}
         {!isLoading && (
-          <div className="max-w-3xl mx-auto space-y-3">
+          <div className="max-w-3xl mx-auto space-y-2.5 md:space-y-3">
             {faqs.map((faq, index) => (
               <motion.div
                 key={faq.id}
@@ -168,15 +176,16 @@ export default function FAQSection() {
               >
                 <button
                   onClick={() => toggleFAQ(faq.id)}
-                  className="w-full flex items-center justify-between p-5 md:p-6 text-left hover:bg-gray-50 transition-colors"
+                  className="w-full flex items-center justify-between p-4 md:p-6 text-left hover:bg-gray-50 transition-colors"
                   aria-expanded={openId === faq.id}
                 >
-                  <span className="font-semibold text-brand-primary pr-4">
+                  {/* MOBILE FIX: Smaller question text on mobile */}
+                  <span className="text-sm md:text-base font-semibold text-brand-primary pr-4 leading-snug">
                     {getLocalizedField(faq, 'question')}
                   </span>
                   <ChevronDown
                     className={cn(
-                      'w-5 h-5 text-brand-accent flex-shrink-0 transition-transform duration-300',
+                      'w-4 h-4 md:w-5 md:h-5 text-brand-accent flex-shrink-0 transition-transform duration-300',
                       openId === faq.id && 'rotate-180'
                     )}
                   />
@@ -190,9 +199,10 @@ export default function FAQSection() {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <div className="px-5 md:px-6 pb-5 md:pb-6 pt-0">
+                      <div className="px-4 md:px-6 pb-4 md:pb-6 pt-0">
                         <div className="pt-2 border-t border-gray-100">
-                          <p className="text-gray-600 leading-relaxed pt-4">
+                          {/* MOBILE FIX: Smaller answer text on mobile */}
+                          <p className="text-sm md:text-base text-gray-600 leading-relaxed pt-3 md:pt-4">
                             {getLocalizedField(faq, 'answer')}
                           </p>
                         </div>

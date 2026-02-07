@@ -152,21 +152,29 @@
     "phone": "Téléphone",
     "email": "Email",
     "directions": "Obtenir l'Itinéraire",
+    "address_label": "Adresse",
+    "email_label": "Email",
+    "hours_label": "Horaires",
     "form": {
-      "title": "Envoyer un Message",
-      "description": "Remplissez le formulaire ci-dessous et nous vous répondrons dans les 24-48 heures.",
+      "title": "Envoyez-nous un Message",
       "name": "Nom",
-      "namePlaceholder": "Votre nom",
+      "namePlaceholder": "Votre nom complet",
       "email": "Email",
       "emailPlaceholder": "votre@email.com",
+      "phone": "Téléphone",
+      "phonePlaceholder": "+351 912 345 678",
       "subject": "Sujet",
-      "subjectPlaceholder": "Comment pouvons-nous vous aider?",
+      "subjectPlaceholder": "De quoi s'agit-il?",
       "message": "Message",
-      "messagePlaceholder": "Votre message...",
+      "messagePlaceholder": "Dites-nous comment nous pouvons vous aider...",
       "submit": "Envoyer le Message",
+      "send": "Envoyer le Message",
       "submitting": "Envoi en cours...",
-      "success": "Merci! Votre message a été envoyé avec succès.",
-      "error": "Oups! Une erreur s'est produite. Veuillez réessayer."
+      "successTitle": "Message Envoyé!",
+      "successMessage": "Merci de nous avoir contacté! Nous vous répondrons dans les 24-48 heures.",
+      "errorMessage": "Quelque chose s'est mal passé. Veuillez réessayer.",
+      "sending": "Envoi en cours...",
+      "sendAnother": "Envoyer un autre message"
     },
     "faq": {
       "title": "Questions Fréquentes",
@@ -177,14 +185,27 @@
     "tagline": "Désirez-le, Aimez-le, Sans Culpabilité",
     "navigate": "Naviguer",
     "discover": "Découvrir",
-    "hours": "Horaires",
     "contact": "Contact",
+    "eatHappy": "Eat Happy",
+    "dineIn": "Sur place",
+    "delivery": "Livraison",
+    "open": "Ouvert",
+    "closed": "Fermé",
+    "closesAt": "Ferme à",
+    "opensAt": "Ouvre à",
+    "today": "AUJOURD'HUI",
+    "day": "Jour",
+    "weeklyHours": "Horaires de la Semaine",
+    "seeFullSchedule": "Voir les horaires complets",
+    "hoursNote": "Les horaires peuvent varier les jours fériés · Fuseau horaire de Lisbonne (WET/WEST)",
+    "hours": "Horaires",
     "monSun": "Lundi - Dimanche",
     "ourSalads": "Nos Salades",
     "ourWraps": "Nos Wraps",
     "orderOnline": "Commander en Ligne",
     "getDirections": "Obtenir l'Itinéraire",
-    "allRightsReserved": "Tous droits réservés."
+    "allRightsReserved": "Tous droits réservés.",
+    "privacyPolicy": "Politique de Confidentialité"
   },
   "errors": {
     "notFound": {
@@ -192,5 +213,31 @@
       "description": "La page que vous recherchez n'existe pas ou a été déplacée.",
       "backHome": "Retour à l'Accueil"
     }
+  },
+  
+"cookies": {
+  "title": "Préférences de Cookies",
+  "description": "Nous utilisons des cookies pour améliorer votre expérience. Les cookies analytiques et marketing ne sont activés qu'avec votre consentement. Lisez notre",
+  "privacyLink": "Politique de Confidentialité",
+  "acceptAll": "Tout Accepter",
+  "rejectAll": "Tout Refuser",
+  "managePreferences": "Gérer les Préférences",
+  "savePreferences": "Enregistrer les Préférences",
+  "settingsLink": "Paramètres des Cookies",
+  "alwaysOn": "Toujours Actif",
+  "categories": {
+    "necessary": {
+      "title": "Nécessaires",
+      "description": "Essentiels au fonctionnement du site"
+    },
+    "analytics": {
+      "title": "Analytiques",
+      "description": "Nous aident à comprendre comment les visiteurs utilisent notre site"
+    },
+    "marketing": {
+      "title": "Marketing",
+      "description": "Utilisés pour la publicité pertinente"
+    }
   }
+}
 }

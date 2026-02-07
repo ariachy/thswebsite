@@ -164,12 +164,6 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome */}
-      <div className="bg-gradient-to-r from-brand-primary to-brand-primary-dark rounded-2xl p-6 text-white">
-        <h1 className="text-2xl font-bold mb-2">Welcome back! 👋</h1>
-        <p className="opacity-90">Here&apos;s what&apos;s happening with your website today.</p>
-      </div>
-
       {/* Stats Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((stat) => (

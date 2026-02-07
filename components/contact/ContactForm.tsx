@@ -1,147 +1,201 @@
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { toast } from 'sonner';
-import { Loader2, Send } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
-const contactSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  email: z.string().email('Invalid email address'),
-  subject: z.string().optional(),
-  message: z.string().min(10, 'Message must be at least 10 characters'),
-});
-
-type ContactFormData = z.infer<typeof contactSchema>;
+type FormStatus = 'idle' | 'loading' | 'success' | 'error';
 
 export default function ContactForm() {
   const t = useTranslations('contact.form');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<ContactFormData>({
-    resolver: zodResolver(contactSchema),
+  const [status, setStatus] = useState<FormStatus>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    subject: '',
+    message: '',
   });
 
-  const onSubmit = async (data: ContactFormData) => {
-    setIsSubmitting(true);
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus('loading');
+    setErrorMessage('');
 
     try {
-      const response = await fetch('/api/contact', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify(formData),
       });
 
-      if (!response.ok) throw new Error('Failed to send message');
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Failed to send message');
+      }
 
-      toast.success(t('success'));
-      reset();
-    } catch (error) {
-      toast.error(t('error'));
-    } finally {
-      setIsSubmitting(false);
+      setStatus('success');
+      setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+    } catch (err) {
+      setStatus('error');
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Something went wrong'
+      );
     }
   };
 
-  return (
-    <div className="bg-white rounded-2xl shadow-brand p-6 md:p-8">
-      <h2 className="heading-md text-brand-primary mb-2">{t('title')}</h2>
-      <p className="text-gray-600 mb-6">{t('description')}</p>
-
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Name */}
-        <div>
-          <label htmlFor="name" className="form-label">
-            {t('name')} *
-          </label>
-          <input
-            type="text"
-            id="name"
-            {...register('name')}
-            className={cn('form-input', errors.name && 'border-red-500')}
-            placeholder={t('name')}
-          />
-          {errors.name && (
-            <p className="mt-1 text-sm text-red-500">{errors.name.message}</p>
-          )}
+  // Success card
+  if (status === 'success') {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="bg-green-50 border border-green-200 rounded-2xl p-8 text-center"
+      >
+        <div className="flex justify-center mb-4">
+          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+            <CheckCircle className="w-8 h-8 text-green-600" />
+          </div>
         </div>
-
-        {/* Email */}
-        <div>
-          <label htmlFor="email" className="form-label">
-            {t('email')} *
-          </label>
-          <input
-            type="email"
-            id="email"
-            {...register('email')}
-            className={cn('form-input', errors.email && 'border-red-500')}
-            placeholder={t('email')}
-          />
-          {errors.email && (
-            <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
-          )}
-        </div>
-
-        {/* Subject */}
-        <div>
-          <label htmlFor="subject" className="form-label">
-            {t('subject')}
-          </label>
-          <input
-            type="text"
-            id="subject"
-            {...register('subject')}
-            className="form-input"
-            placeholder={t('subject')}
-          />
-        </div>
-
-        {/* Message */}
-        <div>
-          <label htmlFor="message" className="form-label">
-            {t('message')} *
-          </label>
-          <textarea
-            id="message"
-            rows={5}
-            {...register('message')}
-            className={cn('form-input resize-none', errors.message && 'border-red-500')}
-            placeholder={t('message')}
-          />
-          {errors.message && (
-            <p className="mt-1 text-sm text-red-500">{errors.message.message}</p>
-          )}
-        </div>
-
-        {/* Submit Button */}
+        <h3 className="heading-sm text-green-800 mb-2">
+          {t('successTitle')}
+        </h3>
+        <p className="text-green-700">
+          {t('successMessage')}
+        </p>
         <button
-          type="submit"
-          disabled={isSubmitting}
-          className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+          onClick={() => setStatus('idle')}
+          className="mt-6 text-sm text-green-600 hover:text-green-800 underline"
         >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="h-5 w-5 animate-spin mr-2" />
-              Sending...
-            </>
-          ) : (
-            <>
-              <Send className="h-5 w-5 mr-2" />
-              {t('submit')}
-            </>
-          )}
+          {t('sendAnother')}
         </button>
-      </form>
-    </div>
+      </motion.div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-5">
+      {/* Name */}
+      <div>
+        <label htmlFor="name" className="form-label">
+          {t('name')} <span className="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          required
+          value={formData.name}
+          onChange={handleChange}
+          className="form-input"
+          placeholder={t('namePlaceholder')}
+        />
+      </div>
+
+      {/* Email */}
+      <div>
+        <label htmlFor="email" className="form-label">
+          {t('email')} <span className="text-red-500">*</span>
+        </label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          required
+          value={formData.email}
+          onChange={handleChange}
+          className="form-input"
+          placeholder={t('emailPlaceholder')}
+        />
+      </div>
+
+      {/* Phone */}
+      <div>
+        <label htmlFor="phone" className="form-label">
+          {t('phone')}
+        </label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          value={formData.phone}
+          onChange={handleChange}
+          className="form-input"
+          placeholder={t('phonePlaceholder')}
+        />
+      </div>
+
+      {/* Subject */}
+      <div>
+        <label htmlFor="subject" className="form-label">
+          {t('subject')}
+        </label>
+        <input
+          type="text"
+          id="subject"
+          name="subject"
+          value={formData.subject}
+          onChange={handleChange}
+          className="form-input"
+          placeholder={t('subjectPlaceholder')}
+        />
+      </div>
+
+      {/* Message */}
+      <div>
+        <label htmlFor="message" className="form-label">
+          {t('message')} <span className="text-red-500">*</span>
+        </label>
+        <textarea
+          id="message"
+          name="message"
+          required
+          rows={5}
+          value={formData.message}
+          onChange={handleChange}
+          className="form-input resize-none"
+          placeholder={t('messagePlaceholder')}
+        />
+      </div>
+
+      {/* Error */}
+      {status === 'error' && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-2 text-red-600 bg-red-50 border border-red-200 rounded-lg p-3"
+        >
+          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <span className="text-sm">{errorMessage}</span>
+        </motion.div>
+      )}
+
+      {/* Submit */}
+      <button
+        type="submit"
+        disabled={status === 'loading'}
+        className="btn-primary w-full flex items-center justify-center gap-2"
+      >
+        {status === 'loading' ? (
+          <>
+            <Loader2 className="w-4 h-4 animate-spin" />
+            {t('sending')}
+          </>
+        ) : (
+          <>
+            <Send className="w-4 h-4" />
+            {t('send')}
+          </>
+        )}
+      </button>
+    </form>
   );
 }

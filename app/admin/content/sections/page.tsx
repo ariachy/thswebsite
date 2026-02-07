@@ -11,11 +11,12 @@ import {
   ChevronDown,
   ChevronRight,
   Check,
-  Globe
+  Globe,
+  ImageIcon
 } from 'lucide-react';
 
 // Removed 'delivery' from SectionType - it's now in Homepage admin
-type SectionType = 'tagline' | 'cta' | 'story' | 'carbon';
+type SectionType = 'tagline' | 'cta' | 'story' | 'carbon' | 'concept-hero';
 
 interface TabProps {
   active: boolean;
@@ -115,6 +116,7 @@ export default function SectionsPage() {
   const [cta, setCta] = useState<Record<string, string>>({});
   const [story, setStory] = useState<Record<string, string>>({});
   const [carbon, setCarbon] = useState<Record<string, string>>({});
+  const [conceptHero, setConceptHero] = useState<Record<string, string>>({});
 
   const ctaPages = [
     { id: 'home', name: 'Homepage' },
@@ -139,6 +141,8 @@ export default function SectionsPage() {
           url += 'story';
         } else if (activeTab === 'carbon') {
           url += 'carbon';
+        } else if (activeTab === 'concept-hero') {
+          url += 'concept-hero';
         }
 
         const res = await fetch(url);
@@ -149,6 +153,7 @@ export default function SectionsPage() {
           else if (activeTab === 'cta') setCta(data);
           else if (activeTab === 'story') setStory(data);
           else if (activeTab === 'carbon') setCarbon(data);
+          else if (activeTab === 'concept-hero') setConceptHero(data);
         }
       } catch (error) {
         console.error('Failed to fetch:', error);
@@ -175,6 +180,8 @@ export default function SectionsPage() {
         body.content = story;
       } else if (activeTab === 'carbon') {
         body.content = carbon;
+      } else if (activeTab === 'concept-hero') {
+        body.content = conceptHero;
       }
 
       const res = await fetch('/api/admin/content/sections', {
@@ -209,6 +216,10 @@ export default function SectionsPage() {
 
   const updateCarbon = (field: string, value: string) => {
     setCarbon(prev => ({ ...prev, [field]: value }));
+  };
+
+  const updateConceptHero = (field: string, value: string) => {
+    setConceptHero(prev => ({ ...prev, [field]: value }));
   };
 
   return (
@@ -261,6 +272,12 @@ export default function SectionsPage() {
             onClick={() => setActiveTab('carbon')}
             icon={<Leaf className="w-4 h-4" />}
             label="Carbon Section"
+          />
+          <Tab
+            active={activeTab === 'concept-hero'}
+            onClick={() => setActiveTab('concept-hero')}
+            icon={<ImageIcon className="w-4 h-4" />}
+            label="Concept Hero"
           />
         </div>
       </div>
@@ -515,6 +532,57 @@ export default function SectionsPage() {
                   values={carbon}
                   onChange={updateCarbon}
                 />
+              </div>
+            </div>
+          )}
+
+          {/* Concept Hero Tab */}
+          {activeTab === 'concept-hero' && (
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Concept Page Hero</h3>
+                <p className="text-sm text-gray-500 mb-4">
+                  The hero banner at the top of the Concept page. Leave empty to use default translations.
+                </p>
+              </div>
+
+              <LocalizedInput
+                label="Badge Text"
+                field="badge"
+                values={conceptHero}
+                onChange={updateConceptHero}
+              />
+
+              <LocalizedInput
+                label="Title"
+                field="title"
+                values={conceptHero}
+                onChange={updateConceptHero}
+              />
+
+              <LocalizedInput
+                label="Subtitle"
+                field="subtitle"
+                values={conceptHero}
+                onChange={updateConceptHero}
+                multiline
+              />
+
+              <hr />
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Background Image
+                </label>
+                <input
+                  value={conceptHero.backgroundImage || ''}
+                  onChange={(e) => updateConceptHero('backgroundImage', e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-accent"
+                  placeholder="/images/hero/concept/banner-bg.webp"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Path to the hero background image. Leave empty to use the default.
+                </p>
               </div>
             </div>
           )}

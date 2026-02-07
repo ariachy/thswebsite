@@ -17,6 +17,7 @@ import {
   Utensils,
   Bike,
   AlertTriangle,
+  Settings,
 } from 'lucide-react';
 
 // ============================================
@@ -61,6 +62,7 @@ export default function HoursPage() {
   const [dineInHours, setDineInHours] = useState<DayHours[]>(getDefaultHours('dine_in'));
   const [deliveryHours, setDeliveryHours] = useState<DayHours[]>(getDefaultHours('delivery'));
   const [holidays, setHolidays] = useState<HolidayHours[]>([]);
+  const [closingWarningHours, setClosingWarningHours] = useState<number>(2);
   
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -114,6 +116,10 @@ export default function HoursPage() {
         if (data.holidays) {
           setHolidays(data.holidays);
         }
+
+        if (data.closingWarningHours !== undefined) {
+          setClosingWarningHours(data.closingWarningHours);
+        }
       }
     } catch (error) {
       console.error('Error fetching hours:', error);
@@ -135,6 +141,7 @@ export default function HoursPage() {
         body: JSON.stringify({
           dineIn: dineInHours,
           delivery: deliveryHours,
+          closingWarningHours,
         }),
       });
       
@@ -254,6 +261,72 @@ export default function HoursPage() {
           Hours saved successfully
         </div>
       )}
+
+      {/* Display Settings Card */}
+      <section className="bg-white rounded-xl shadow-sm border p-5 mb-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 bg-brand-accent/20 rounded-lg">
+            <Settings className="w-4 h-4 text-brand-primary" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">Display Settings</h2>
+            <p className="text-xs text-gray-500">Controls how hours appear on the website</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <div className="flex-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Show &quot;Closes at&quot; warning
+            </label>
+            <p className="text-xs text-gray-500">
+              When the restaurant is open and closing time is within this many hours, the badge will show &quot;Closes at [time]&quot;. Otherwise it just shows &quot;Open&quot;.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              min="0.5"
+              max="12"
+              step="0.5"
+              value={closingWarningHours}
+              onChange={e => {
+                const val = parseFloat(e.target.value);
+                if (!isNaN(val) && val >= 0.5 && val <= 12) {
+                  setClosingWarningHours(val);
+                }
+              }}
+              className="w-20 px-3 py-2 border border-gray-300 rounded-lg text-sm text-center"
+            />
+            <span className="text-sm text-gray-500">hours</span>
+          </div>
+        </div>
+
+        <div className="mt-3 p-3 bg-gray-50 rounded-lg">
+          <p className="text-xs text-gray-500 font-medium mb-1">Preview:</p>
+          <div className="flex items-center gap-4 text-xs">
+            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-100 text-green-700">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+              Open
+            </span>
+            <span className="text-gray-400">→ more than {closingWarningHours}h before close</span>
+          </div>
+          <div className="flex items-center gap-4 text-xs mt-1.5">
+            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-100 text-green-700">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+              Open · Closes at 22:00
+            </span>
+            <span className="text-gray-400">→ within {closingWarningHours}h of close</span>
+          </div>
+          <div className="flex items-center gap-4 text-xs mt-1.5">
+            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-gray-100 text-gray-600">
+              <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
+              Closed · Opens Monday at 12:00
+            </span>
+            <span className="text-gray-400">→ when closed</span>
+          </div>
+        </div>
+      </section>
 
       {/* Tab Navigation */}
       <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-xl w-fit">

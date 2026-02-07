@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Mail,
   Users,
@@ -18,7 +18,11 @@ import {
   Building,
   Calendar,
   UserCheck,
+  MessageSquare,
+  Send,
 } from 'lucide-react';
+
+import LeadReplyBox from '@/components/admin/LeadReplyBox';
 
 // ============================================
 // Types
@@ -58,6 +62,16 @@ interface CateringLead {
   createdAt: string;
 }
 
+interface LeadReply {
+  id: string;
+  leadId: string;
+  leadType: string;
+  subject: string;
+  message: string;
+  sentVia: string;
+  sentAt: string;
+}
+
 // ============================================
 // Constants
 // ============================================
@@ -87,7 +101,7 @@ export default function LeadsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Contact state — intentionally NOT named "messages" to avoid any conflicts
+  // Contact state
   const [contactFilter, setContactFilter] = useState<ContactFilter>('all');
   const [contactList, setContactList] = useState<ContactMessage[]>([]);
   const [contactCounts, setContactCounts] = useState({ total: 0, unread: 0, archived: 0 });
@@ -103,16 +117,56 @@ export default function LeadsPage() {
   const [selectedCatering, setSelectedCatering] = useState<CateringLead | null>(null);
   const [cateringSearch, setCateringSearch] = useState('');
 
+  // Reply history state
+  const [replies, setReplies] = useState<LeadReply[]>([]);
+  const [repliesLoading, setRepliesLoading] = useState(false);
+
   // ============================================
   // Data Fetching
   // ============================================
 
+  // Load BOTH counts on mount so catering badge shows immediately
   useEffect(() => {
-    loadData();
+    loadBothCounts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Load active tab data when tab or filter changes
+  useEffect(() => {
+    loadActiveTab();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, contactFilter, cateringFilter]);
 
-  const loadData = async () => {
+  const loadBothCounts = async () => {
+    try {
+      // Fetch contacts (just to get counts)
+      const contactRes = await fetch('/api/admin/leads/contact?filter=all');
+      const contactData = await contactRes.json().catch(() => ({}));
+      setContactCounts({
+        total: contactData?.counts?.total ?? 0,
+        unread: contactData?.counts?.unread ?? 0,
+        archived: contactData?.counts?.archived ?? 0,
+      });
+
+      // Fetch catering (just to get counts)
+      const cateringRes = await fetch('/api/admin/leads/catering');
+      const cateringData = await cateringRes.json().catch(() => ({}));
+      setCateringCounts({
+        total: cateringData?.counts?.total ?? 0,
+        unread: cateringData?.counts?.unread ?? 0,
+        new: cateringData?.counts?.new ?? 0,
+        contacted: cateringData?.counts?.contacted ?? 0,
+        quoted: cateringData?.counts?.quoted ?? 0,
+        confirmed: cateringData?.counts?.confirmed ?? 0,
+        declined: cateringData?.counts?.declined ?? 0,
+        archived: cateringData?.counts?.archived ?? 0,
+      });
+    } catch {
+      // Silently fail — counts will update when tab is clicked
+    }
+  };
+
+  const loadActiveTab = async () => {
     setLoading(true);
     setError(null);
     try {
@@ -133,7 +187,6 @@ export default function LeadsPage() {
     const res = await fetch(`/api/admin/leads/contact?filter=${contactFilter}`);
     const text = await res.text();
 
-    // Try to parse JSON — if the API returned HTML (404 page) this will fail gracefully
     let data: any = {};
     try {
       data = JSON.parse(text);
@@ -142,16 +195,12 @@ export default function LeadsPage() {
       throw new Error('API returned invalid response. Make sure the API route files are installed.');
     }
 
-    // Extract messages array — handle ANY shape of response
     let list: ContactMessage[] = [];
     if (Array.isArray(data)) {
-      // API returned an array directly
       list = data;
     } else if (data && Array.isArray(data.messages)) {
-      // API returned { messages: [...] }
       list = data.messages;
     } else if (data && Array.isArray(data.data)) {
-      // API returned { data: [...] }
       list = data.data;
     }
 
@@ -177,7 +226,6 @@ export default function LeadsPage() {
       throw new Error('API returned invalid response. Make sure the API route files are installed.');
     }
 
-    // Extract leads array — handle ANY shape of response
     let list: CateringLead[] = [];
     if (Array.isArray(data)) {
       list = data;
@@ -200,18 +248,31 @@ export default function LeadsPage() {
     });
   };
 
+  const loadReplies = useCallback(async (leadId: string, leadType: 'contact' | 'catering') => {
+    setRepliesLoading(true);
+    try {
+      const res = await fetch(`/api/leads/reply?id=${leadId}&type=${leadType}`);
+      const data = await res.json();
+      setReplies(data.replies || []);
+    } catch {
+      setReplies([]);
+    } finally {
+      setRepliesLoading(false);
+    }
+  }, []);
+
   // ============================================
-  // Contact Actions
+  // Contact Actions — ID in body/query, NOT in URL path
   // ============================================
 
   const markContactAsRead = async (id: string) => {
     try {
-      await fetch(`/api/admin/leads/contact/${id}`, {
+      await fetch('/api/admin/leads/contact', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ read: true }),
+        body: JSON.stringify({ id, read: true }),
       });
-      loadData();
+      loadActiveTab();
     } catch (err) {
       console.error('Error marking as read:', err);
     }
@@ -219,13 +280,13 @@ export default function LeadsPage() {
 
   const archiveContact = async (id: string) => {
     try {
-      await fetch(`/api/admin/leads/contact/${id}`, {
+      await fetch('/api/admin/leads/contact', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ archived: true }),
+        body: JSON.stringify({ id, archived: true }),
       });
       setSelectedContact(null);
-      loadData();
+      loadActiveTab();
     } catch (err) {
       console.error('Error archiving:', err);
     }
@@ -234,26 +295,26 @@ export default function LeadsPage() {
   const deleteContact = async (id: string) => {
     if (!confirm('Are you sure you want to delete this message?')) return;
     try {
-      await fetch(`/api/admin/leads/contact/${id}`, { method: 'DELETE' });
+      await fetch(`/api/admin/leads/contact?id=${id}`, { method: 'DELETE' });
       setSelectedContact(null);
-      loadData();
+      loadActiveTab();
     } catch (err) {
       console.error('Error deleting:', err);
     }
   };
 
   // ============================================
-  // Catering Actions
+  // Catering Actions — ID in body/query, NOT in URL path
   // ============================================
 
   const markCateringAsRead = async (id: string) => {
     try {
-      await fetch(`/api/admin/leads/catering/${id}`, {
+      await fetch('/api/admin/leads/catering', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ read: true }),
+        body: JSON.stringify({ id, read: true }),
       });
-      loadData();
+      loadActiveTab();
     } catch (err) {
       console.error('Error marking as read:', err);
     }
@@ -261,15 +322,15 @@ export default function LeadsPage() {
 
   const updateCateringStatus = async (id: string, status: string) => {
     try {
-      await fetch(`/api/admin/leads/catering/${id}`, {
+      await fetch('/api/admin/leads/catering', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status, read: true }),
+        body: JSON.stringify({ id, status, read: true }),
       });
       if (selectedCatering?.id === id) {
         setSelectedCatering({ ...selectedCatering, status, read: true });
       }
-      loadData();
+      loadActiveTab();
     } catch (err) {
       console.error('Error updating status:', err);
     }
@@ -277,13 +338,13 @@ export default function LeadsPage() {
 
   const archiveCatering = async (id: string) => {
     try {
-      await fetch(`/api/admin/leads/catering/${id}`, {
+      await fetch('/api/admin/leads/catering', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ archived: true }),
+        body: JSON.stringify({ id, archived: true }),
       });
       setSelectedCatering(null);
-      loadData();
+      loadActiveTab();
     } catch (err) {
       console.error('Error archiving:', err);
     }
@@ -292,9 +353,9 @@ export default function LeadsPage() {
   const deleteCatering = async (id: string) => {
     if (!confirm('Are you sure you want to delete this inquiry?')) return;
     try {
-      await fetch(`/api/admin/leads/catering/${id}`, { method: 'DELETE' });
+      await fetch(`/api/admin/leads/catering?id=${id}`, { method: 'DELETE' });
       setSelectedCatering(null);
-      loadData();
+      loadActiveTab();
     } catch (err) {
       console.error('Error deleting:', err);
     }
@@ -320,6 +381,8 @@ export default function LeadsPage() {
 
   const openContactDetail = (msg: ContactMessage) => {
     setSelectedContact(msg);
+    setReplies([]);
+    loadReplies(msg.id, 'contact');
     if (!msg.read) {
       markContactAsRead(msg.id);
     }
@@ -327,12 +390,46 @@ export default function LeadsPage() {
 
   const openCateringDetail = (lead: CateringLead) => {
     setSelectedCatering(lead);
+    setReplies([]);
+    loadReplies(lead.id, 'catering');
     if (!lead.read) {
       markCateringAsRead(lead.id);
     }
   };
 
-  // Filtered lists — contactList and cateringList are ALWAYS arrays (initialized as [])
+  const handleContactReplySent = () => {
+    loadActiveTab();
+    loadBothCounts();
+    if (selectedContact) {
+      loadReplies(selectedContact.id, 'contact');
+      // Refresh selected contact data
+      fetch(`/api/admin/leads/contact?id=${selectedContact.id}`)
+        .then((res) => res.json())
+        .then((data) => {
+          const updated = data?.message || data?.data || data;
+          if (updated && updated.id) setSelectedContact(updated);
+        })
+        .catch(() => {});
+    }
+  };
+
+  const handleCateringReplySent = () => {
+    loadActiveTab();
+    loadBothCounts();
+    if (selectedCatering) {
+      loadReplies(selectedCatering.id, 'catering');
+      // Refresh selected catering data
+      fetch(`/api/admin/leads/catering?id=${selectedCatering.id}`)
+        .then((res) => res.json())
+        .then((data) => {
+          const updated = data?.lead || data?.data || data;
+          if (updated && updated.id) setSelectedCatering(updated);
+        })
+        .catch(() => {});
+    }
+  };
+
+  // Filtered lists
   const filteredContacts = contactList.filter((m) => {
     if (!contactSearch) return true;
     const q = contactSearch.toLowerCase();
@@ -354,6 +451,47 @@ export default function LeadsPage() {
       (l.eventType || '').toLowerCase().includes(q)
     );
   });
+
+  // ============================================
+  // Reply History Component (shared)
+  // ============================================
+
+  const ReplyHistory = () => {
+    if (repliesLoading) {
+      return (
+        <div className="flex items-center justify-center py-4">
+          <Loader2 className="w-4 h-4 animate-spin text-gray-400" />
+          <span className="ml-2 text-sm text-gray-400">Loading replies...</span>
+        </div>
+      );
+    }
+    if (replies.length === 0) return null;
+
+    return (
+      <div>
+        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">
+          Reply History ({replies.length})
+        </p>
+        <div className="space-y-3">
+          {replies.map((reply) => (
+            <div key={reply.id} className="bg-green-50 border border-green-200 rounded-lg p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <Send className="w-3.5 h-3.5 text-green-600" />
+                  <span className="text-xs font-medium text-green-700">
+                    Sent via {reply.sentVia}@thehappysalad.com
+                  </span>
+                </div>
+                <span className="text-xs text-green-600">{formatDate(reply.sentAt)}</span>
+              </div>
+              <p className="text-xs text-green-700 font-medium mb-1">{reply.subject}</p>
+              <p className="text-sm text-green-800 whitespace-pre-wrap">{reply.message}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   // ============================================
   // Render
@@ -408,7 +546,7 @@ export default function LeadsPage() {
         <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           <p className="text-sm">{error}</p>
-          <button onClick={loadData} className="ml-auto text-sm font-medium underline">
+          <button onClick={loadActiveTab} className="ml-auto text-sm font-medium underline">
             Retry
           </button>
         </div>
@@ -611,69 +749,91 @@ export default function LeadsPage() {
       {selectedContact && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            {/* Header */}
             <div className="flex items-center justify-between p-6 border-b">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">{selectedContact.name}</h2>
                 <p className="text-sm text-gray-500">{selectedContact.email}</p>
               </div>
-              <button
-                onClick={() => setSelectedContact(null)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-3">
+                {!selectedContact.read && (
+                  <span className="px-3 py-1 text-sm rounded-full bg-blue-100 text-blue-800">New</span>
+                )}
+                <button
+                  onClick={() => setSelectedContact(null)}
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
+            {/* Body */}
             <div className="p-6 space-y-4">
-              {selectedContact.phone && (
+              {/* Contact details grid */}
+              <div className="grid grid-cols-2 gap-4">
+                {selectedContact.phone && (
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Phone className="w-4 h-4 text-gray-400" /> {selectedContact.phone}
+                  </div>
+                )}
                 <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <Phone className="w-4 h-4" />
-                  {selectedContact.phone}
+                  <Mail className="w-4 h-4 text-gray-400" /> {selectedContact.email}
                 </div>
-              )}
-              <div className="flex items-center gap-2 text-sm text-gray-400">
-                <Clock className="w-4 h-4" />
-                {formatDate(selectedContact.createdAt)}
+                {selectedContact.subject && (
+                  <div className="flex items-center gap-2 text-sm text-gray-600 col-span-2">
+                    <MessageSquare className="w-4 h-4 text-gray-400" /> {selectedContact.subject}
+                  </div>
+                )}
               </div>
 
-              {selectedContact.subject && (
-                <div>
-                  <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">Subject</p>
-                  <p className="text-gray-900 font-medium">{selectedContact.subject}</p>
-                </div>
-              )}
+              <div className="flex items-center gap-2 text-xs text-gray-400">
+                <Clock className="w-3 h-3" /> Submitted: {formatDate(selectedContact.createdAt)}
+              </div>
 
+              {/* Message */}
               <div>
                 <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">Message</p>
                 <div className="bg-gray-50 rounded-lg p-4">
                   <p className="text-gray-700 whitespace-pre-wrap">{selectedContact.message}</p>
                 </div>
               </div>
+
+              {/* Reply History */}
+              <ReplyHistory />
+
+              {/* Reply Box */}
+              <LeadReplyBox
+                leadId={selectedContact.id}
+                leadType="contact"
+                leadName={selectedContact.name}
+                leadEmail={selectedContact.email}
+                defaultSubject={`Re: ${selectedContact.subject || 'Your message to The Happy Salad'}`}
+                onReplySent={handleContactReplySent}
+              />
             </div>
 
+            {/* Footer */}
             <div className="p-6 border-t flex items-center justify-between">
               <div className="flex gap-2">
                 <button
                   onClick={() => archiveContact(selectedContact.id)}
                   className="inline-flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 text-sm"
                 >
-                  <Archive className="w-4 h-4" />
-                  Archive
+                  <Archive className="w-4 h-4" /> Archive
                 </button>
                 <button
                   onClick={() => deleteContact(selectedContact.id)}
                   className="inline-flex items-center gap-2 px-4 py-2 text-red-700 bg-red-50 rounded-lg hover:bg-red-100 text-sm"
                 >
-                  <Trash2 className="w-4 h-4" />
-                  Delete
+                  <Trash2 className="w-4 h-4" /> Delete
                 </button>
               </div>
               <a
                 href={`mailto:${selectedContact.email}?subject=Re: ${selectedContact.subject || 'Your message to The Happy Salad'}`}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-brand-primary font-semibold rounded-lg hover:bg-brand-accent-light text-sm"
+                className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 text-sm"
               >
-                <ExternalLink className="w-4 h-4" />
-                Reply via Email
+                <ExternalLink className="w-4 h-4" /> Open in Mail App
               </a>
             </div>
           </div>
@@ -686,6 +846,7 @@ export default function LeadsPage() {
       {selectedCatering && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            {/* Header */}
             <div className="flex items-center justify-between p-6 border-b">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">{selectedCatering.name}</h2>
@@ -704,43 +865,38 @@ export default function LeadsPage() {
               </div>
             </div>
 
+            {/* Body */}
             <div className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 {selectedCatering.phone && (
                   <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Phone className="w-4 h-4 text-gray-400" />
-                    {selectedCatering.phone}
+                    <Phone className="w-4 h-4 text-gray-400" /> {selectedCatering.phone}
                   </div>
                 )}
                 {selectedCatering.company && (
                   <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Building className="w-4 h-4 text-gray-400" />
-                    {selectedCatering.company}
+                    <Building className="w-4 h-4 text-gray-400" /> {selectedCatering.company}
                   </div>
                 )}
                 {selectedCatering.eventType && (
                   <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Calendar className="w-4 h-4 text-gray-400" />
-                    {selectedCatering.eventType}
+                    <Calendar className="w-4 h-4 text-gray-400" /> {selectedCatering.eventType}
                   </div>
                 )}
                 {selectedCatering.guestCount && (
                   <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <UserCheck className="w-4 h-4 text-gray-400" />
-                    {selectedCatering.guestCount} guests
+                    <UserCheck className="w-4 h-4 text-gray-400" /> {selectedCatering.guestCount} guests
                   </div>
                 )}
                 {selectedCatering.eventDate && (
                   <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Clock className="w-4 h-4 text-gray-400" />
-                    Event: {selectedCatering.eventDate}
+                    <Clock className="w-4 h-4 text-gray-400" /> Event: {selectedCatering.eventDate}
                   </div>
                 )}
               </div>
 
               <div className="flex items-center gap-2 text-xs text-gray-400">
-                <Clock className="w-3 h-3" />
-                Submitted: {formatDate(selectedCatering.createdAt)}
+                <Clock className="w-3 h-3" /> Submitted: {formatDate(selectedCatering.createdAt)}
               </div>
 
               {selectedCatering.message && (
@@ -771,31 +927,42 @@ export default function LeadsPage() {
                   ))}
                 </div>
               </div>
+
+              {/* Reply History */}
+              <ReplyHistory />
+
+              {/* Reply Box */}
+              <LeadReplyBox
+                leadId={selectedCatering.id}
+                leadType="catering"
+                leadName={selectedCatering.name}
+                leadEmail={selectedCatering.email}
+                defaultSubject={`Re: Catering Inquiry — The Happy Salad`}
+                onReplySent={handleCateringReplySent}
+              />
             </div>
 
+            {/* Footer */}
             <div className="p-6 border-t flex items-center justify-between">
               <div className="flex gap-2">
                 <button
                   onClick={() => archiveCatering(selectedCatering.id)}
                   className="inline-flex items-center gap-2 px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 text-sm"
                 >
-                  <Archive className="w-4 h-4" />
-                  Archive
+                  <Archive className="w-4 h-4" /> Archive
                 </button>
                 <button
                   onClick={() => deleteCatering(selectedCatering.id)}
                   className="inline-flex items-center gap-2 px-4 py-2 text-red-700 bg-red-50 rounded-lg hover:bg-red-100 text-sm"
                 >
-                  <Trash2 className="w-4 h-4" />
-                  Delete
+                  <Trash2 className="w-4 h-4" /> Delete
                 </button>
               </div>
               <a
                 href={`mailto:${selectedCatering.email}?subject=Re: Catering Inquiry for The Happy Salad`}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-brand-primary font-semibold rounded-lg hover:bg-brand-accent-light text-sm"
+                className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 text-sm"
               >
-                <ExternalLink className="w-4 h-4" />
-                Reply via Email
+                <ExternalLink className="w-4 h-4" /> Open in Mail App
               </a>
             </div>
           </div>

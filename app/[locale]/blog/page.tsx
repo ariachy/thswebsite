@@ -1,43 +1,103 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
-import { Calendar, Clock, Tag } from 'lucide-react';
+import BlogFilters from './BlogFilters';
 
+// ============================================
+// Translations
+// ============================================
 const translations = {
   en: {
     title: 'Our Blog',
     subtitle: 'Discover healthy recipes, nutrition tips, and stories about sustainable eating.',
     noPosts: 'No posts yet. Check back soon!',
+    noResults: 'No posts match your search. Try different keywords or clear filters.',
     readMore: 'Read article',
     minRead: 'min read',
+    searchPlaceholder: 'Search articles...',
+    allTopics: 'All Topics',
+    showing: 'Showing',
+    of: 'of',
+    articles: 'articles',
   },
   pt: {
     title: 'Nosso Blog',
     subtitle: 'Descubra receitas saudáveis, dicas de nutrição e histórias sobre alimentação sustentável.',
     noPosts: 'Ainda não há publicações. Volte em breve!',
+    noResults: 'Nenhum artigo encontrado. Tente palavras diferentes ou limpe os filtros.',
     readMore: 'Ler artigo',
     minRead: 'min de leitura',
+    searchPlaceholder: 'Pesquisar artigos...',
+    allTopics: 'Todos os Tópicos',
+    showing: 'Mostrando',
+    of: 'de',
+    articles: 'artigos',
   },
   fr: {
     title: 'Notre Blog',
     subtitle: "Découvrez des recettes saines, des conseils nutritionnels et des histoires sur l'alimentation durable.",
     noPosts: 'Pas encore de publications. Revenez bientôt!',
+    noResults: 'Aucun article trouvé. Essayez des mots différents ou effacez les filtres.',
     readMore: "Lire l'article",
     minRead: 'min de lecture',
+    searchPlaceholder: 'Rechercher des articles...',
+    allTopics: 'Tous les Sujets',
+    showing: 'Affichage de',
+    of: 'sur',
+    articles: 'articles',
   },
   it: {
     title: 'Il Nostro Blog',
     subtitle: "Scopri ricette salutari, consigli nutrizionali e storie sull'alimentazione sostenibile.",
     noPosts: 'Nessun post ancora. Torna presto!',
+    noResults: 'Nessun articolo trovato. Prova parole diverse o cancella i filtri.',
     readMore: "Leggi l'articolo",
     minRead: 'min di lettura',
+    searchPlaceholder: 'Cerca articoli...',
+    allTopics: 'Tutti gli Argomenti',
+    showing: 'Mostrando',
+    of: 'di',
+    articles: 'articoli',
   },
 };
 
-export const metadata: Metadata = {
-  title: 'Blog | The Happy Salad',
-  description: 'Read our latest articles about healthy eating, nutrition tips, and sustainable food.',
-};
+// ============================================
+// SEO Metadata
+// ============================================
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  const locale = (params.locale || 'en') as keyof typeof translations;
+  const t = translations[locale] || translations.en;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com';
 
+  return {
+    title: `${t.title} | The Happy Salad`,
+    description: t.subtitle,
+    alternates: {
+      canonical: `${baseUrl}/${locale}/blog`,
+      languages: {
+        en: `${baseUrl}/en/blog`,
+        pt: `${baseUrl}/pt/blog`,
+        fr: `${baseUrl}/fr/blog`,
+        it: `${baseUrl}/it/blog`,
+      },
+    },
+    openGraph: {
+      title: `${t.title} | The Happy Salad`,
+      description: t.subtitle,
+      url: `${baseUrl}/${locale}/blog`,
+      siteName: 'The Happy Salad',
+      type: 'website',
+      locale: locale === 'pt' ? 'pt_PT' : locale === 'fr' ? 'fr_FR' : locale === 'it' ? 'it_IT' : 'en_US',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${t.title} | The Happy Salad`,
+      description: t.subtitle,
+    },
+  };
+}
+
+// ============================================
+// Data Fetching
+// ============================================
 interface BlogTag {
   id: string;
   slug: string;
@@ -45,6 +105,7 @@ interface BlogTag {
   name_pt: string;
   name_fr: string;
   name_it: string;
+  postCount: number;
 }
 
 interface BlogPost {
@@ -52,6 +113,10 @@ interface BlogPost {
   slug: string;
   publishedAt: string | null;
   featuredImage: string | null;
+  author_en: string;
+  author_pt: string;
+  author_fr: string;
+  author_it: string;
   title_en: string;
   title_pt: string;
   title_fr: string;
@@ -64,28 +129,45 @@ interface BlogPost {
   content_pt: string;
   content_fr: string;
   content_it: string;
-  tags: BlogTag[];
+  tags: { id: string; slug: string; name_en: string; name_pt: string; name_fr: string; name_it: string }[];
 }
 
-function getReadingTime(content: string): number {
-  const text = content.replace(/<[^>]*>/g, '');
-  const wordCount = text.split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(wordCount / 200));
+interface SectionData {
+  title_en: string;
+  title_pt: string;
+  title_fr: string;
+  title_it: string;
+  subtitle_en: string;
+  subtitle_pt: string;
+  subtitle_fr: string;
+  subtitle_it: string;
 }
 
-async function getPosts(): Promise<BlogPost[]> {
+async function getData() {
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-    const res = await fetch(`${baseUrl}/api/blog/posts`, { cache: 'no-store' });
-    if (!res.ok) return [];
-    return res.json();
-  } catch (error) {
-    return [];
+    const [postsRes, tagsRes, headerRes] = await Promise.all([
+      fetch(`${baseUrl}/api/blog/posts`, { cache: 'no-store' }),
+      fetch(`${baseUrl}/api/blog/tags`, { cache: 'no-store' }),
+      fetch(`${baseUrl}/api/pages/sections?page=blog&section=header`, { cache: 'no-store' }),
+    ]);
+
+    const postsData = postsRes.ok ? await postsRes.json() : { posts: [] };
+    const tags: BlogTag[] = tagsRes.ok ? await tagsRes.json() : [];
+    const header: SectionData | null = headerRes.ok ? await headerRes.json() : null;
+
+    return { posts: postsData.posts || [], tags, header };
+  } catch {
+    return { posts: [], tags: [], header: null };
   }
 }
 
+// ============================================
+// Page Component
+// ============================================
 export default async function BlogPage({ params }: { params: { locale: string } }) {
-  const posts = await getPosts();
+  const { posts, tags, header } = await getData();
   const locale = (params.locale || 'en') as keyof typeof translations;
   const t = translations[locale] || translations.en;
 
@@ -93,123 +175,76 @@ export default async function BlogPage({ params }: { params: { locale: string } 
     return item[`${field}_${locale}`] || item[`${field}_en`] || '';
   };
 
+  // Use CMS values if available, fall back to hardcoded translations
+  const pageTitle = (header && getField(header, 'title')) || t.title;
+  const pageSubtitle = (header && getField(header, 'subtitle')) || t.subtitle;
+
+  // JSON-LD structured data for blog listing
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: `${t.title} - The Happy Salad`,
+    description: t.subtitle,
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com'}/${locale}/blog`,
+    publisher: {
+      '@type': 'Organization',
+      name: 'The Happy Salad',
+      url: process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com',
+    },
+    ...(posts.length > 0 && {
+      blogPost: posts.slice(0, 10).map((post: BlogPost) => ({
+        '@type': 'BlogPosting',
+        headline: getField(post, 'title'),
+        description: getField(post, 'excerpt'),
+        url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com'}/${locale}/blog/${post.slug}`,
+        datePublished: post.publishedAt,
+        author: {
+          '@type': 'Organization',
+          name: getField(post, 'author') || 'The Happy Salad',
+        },
+        ...(post.featuredImage && {
+          image: post.featuredImage.startsWith('http')
+            ? post.featuredImage
+            : `${process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com'}${post.featuredImage}`,
+        }),
+      })),
+    }),
+  };
+
   return (
     <main className="min-h-screen bg-[#FAFAFA]">
-      {/* Hero */}
-      <section className="bg-[#013036] text-white py-20">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">{t.title}</h1>
-          <p className="text-lg text-white/80 max-w-2xl mx-auto">{t.subtitle}</p>
+      {/* JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      {/* Compact Branded Header — dark bg, no dead space */}
+      <section className="pt-20 md:pt-24 bg-[#013036]">
+        <div className="container mx-auto px-4 py-6 md:py-8">
+          {/* Trademark + line */}
+          <div className="flex items-center gap-3 mb-3 md:mb-4">
+            <img
+              src="/images/brand/logos/trademark-dark-transparent.png"
+              alt=""
+              className="w-5 h-5 md:w-6 md:h-6 object-contain brightness-0 invert opacity-40"
+            />
+            <div className="h-px flex-1 bg-gradient-to-r from-[#CCE3C3]/30 to-transparent" />
+          </div>
+
+          {/* Title + subtitle */}
+          <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">{pageTitle}</h1>
+          <p className="text-white/40 text-xs md:text-sm max-w-md">{pageSubtitle}</p>
         </div>
       </section>
 
-      {/* Posts */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          {posts.length === 0 ? (
-            <div className="text-center py-16">
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-[#CCE3C3]/30 flex items-center justify-center">
-                <span className="text-4xl">📝</span>
-              </div>
-              <p className="text-gray-500 text-lg">{t.noPosts}</p>
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {posts.map((post) => {
-                const title = getField(post, 'title');
-                const excerpt = getField(post, 'excerpt');
-                const readTime = getReadingTime(getField(post, 'content'));
-
-                return (
-                  <article
-                    key={post.id}
-                    className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 group"
-                  >
-                    {/* Tags above image */}
-                    {post.tags?.length > 0 && (
-                      <div className="px-4 pt-4 flex flex-wrap gap-2">
-                        {post.tags.slice(0, 2).map((tag) => (
-                          <span
-                            key={tag.id}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#CCE3C3]/40 text-[#013036] text-xs font-medium rounded-full"
-                          >
-                            <Tag className="w-3 h-3" />
-                            {getField(tag, 'name')}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Image */}
-                    <Link href={`/${locale}/blog/${post.slug}`} className="block">
-                      <div className="aspect-[16/10] bg-gray-100 relative overflow-hidden mx-4 mt-3 rounded-xl">
-                        {post.featuredImage ? (
-                          <img
-                            src={post.featuredImage}
-                            alt={title}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#CCE3C3] to-[#013036]/20">
-                            <span className="text-5xl">🥗</span>
-                          </div>
-                        )}
-                      </div>
-                    </Link>
-
-                    <div className="p-6 pt-4">
-                      {/* Title */}
-                      <Link href={`/${locale}/blog/${post.slug}`}>
-                        <h2 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-[#013036] transition-colors line-clamp-2">
-                          {title}
-                        </h2>
-                      </Link>
-
-                      {/* Excerpt */}
-                      <p className="text-gray-600 text-sm mb-4 line-clamp-3">{excerpt}</p>
-
-                      {/* Meta */}
-                      <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                        <div className="flex items-center gap-4 text-sm text-gray-500">
-                          {post.publishedAt && (
-                            <div className="flex items-center gap-1.5">
-                              <Calendar className="w-4 h-4" />
-                              <span>
-                                {new Date(post.publishedAt).toLocaleDateString(locale, {
-                                  year: 'numeric',
-                                  month: 'short',
-                                  day: 'numeric',
-                                })}
-                              </span>
-                            </div>
-                          )}
-                          <div className="flex items-center gap-1.5">
-                            <Clock className="w-4 h-4" />
-                            <span>{readTime} {t.minRead}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Read More */}
-                      <Link
-                        href={`/${locale}/blog/${post.slug}`}
-                        className="inline-flex items-center gap-2 mt-4 text-sm font-semibold text-[#013036] hover:text-[#F9AF17] transition-colors"
-                      >
-                        {t.readMore}
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
+      {/* Filter Bar + Posts — client component handles filtering */}
+      <BlogFilters
+        posts={posts}
+        tags={tags}
+        locale={locale}
+        translations={t}
+      />
     </main>
   );
 }

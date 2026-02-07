@@ -152,21 +152,29 @@
     "phone": "Telefono",
     "email": "Email",
     "directions": "Ottieni Indicazioni",
+    "address_label": "Indirizzo",
+    "email_label": "Email",
+    "hours_label": "Orari",
     "form": {
-      "title": "Invia un Messaggio",
-      "description": "Compila il modulo qui sotto e ti risponderemo entro 24-48 ore.",
+      "title": "Inviaci un Messaggio",
       "name": "Nome",
-      "namePlaceholder": "Il tuo nome",
+      "namePlaceholder": "Il tuo nome completo",
       "email": "Email",
       "emailPlaceholder": "tua@email.com",
+      "phone": "Telefono",
+      "phonePlaceholder": "+351 912 345 678",
       "subject": "Oggetto",
-      "subjectPlaceholder": "Come possiamo aiutarti?",
+      "subjectPlaceholder": "Di cosa si tratta?",
       "message": "Messaggio",
-      "messagePlaceholder": "Il tuo messaggio...",
+      "messagePlaceholder": "Dicci come possiamo aiutarti...",
       "submit": "Invia Messaggio",
+      "send": "Invia Messaggio",
       "submitting": "Invio in corso...",
-      "success": "Grazie! Il tuo messaggio è stato inviato con successo.",
-      "error": "Ops! Qualcosa è andato storto. Per favore riprova."
+      "successTitle": "Messaggio Inviato!",
+      "successMessage": "Grazie per averci contattato! Ti risponderemo entro 24-48 ore.",
+      "errorMessage": "Qualcosa è andato storto. Per favore riprova.",
+      "sending": "Invio in corso...",
+      "sendAnother": "Invia un altro messaggio"
     },
     "faq": {
       "title": "Domande Frequenti",
@@ -177,14 +185,27 @@
     "tagline": "Desideralo, Amalo, Senza Sensi di Colpa",
     "navigate": "Naviga",
     "discover": "Scopri",
-    "hours": "Orari",
     "contact": "Contatti",
+    "eatHappy": "Eat Happy",
+    "dineIn": "Sul posto",
+    "delivery": "Consegna",
+    "open": "Aperto",
+    "closed": "Chiuso",
+    "closesAt": "Chiude alle",
+    "opensAt": "Apre alle",
+    "today": "OGGI",
+    "day": "Giorno",
+    "weeklyHours": "Orari Settimanali",
+    "seeFullSchedule": "Vedi orario completo",
+    "hoursNote": "Gli orari possono variare nei giorni festivi · Fuso orario di Lisbona (WET/WEST)",
+    "hours": "Orari",
     "monSun": "Lunedì - Domenica",
     "ourSalads": "Le Nostre Insalate",
     "ourWraps": "I Nostri Wrap",
     "orderOnline": "Ordina Online",
     "getDirections": "Ottieni Indicazioni",
-    "allRightsReserved": "Tutti i diritti riservati."
+    "allRightsReserved": "Tutti i diritti riservati.",
+    "privacyPolicy": "Informativa sulla Privacy"
   },
   "errors": {
     "notFound": {
@@ -192,5 +213,31 @@
       "description": "La pagina che stai cercando non esiste o è stata spostata.",
       "backHome": "Torna alla Home"
     }
+  },
+  
+"cookies": {
+  "title": "Preferenze Cookie",
+  "description": "Utilizziamo cookie per migliorare la vostra esperienza. I cookie analitici e di marketing vengono attivati solo con il vostro consenso. Leggete la nostra",
+  "privacyLink": "Informativa sulla Privacy",
+  "acceptAll": "Accetta Tutti",
+  "rejectAll": "Rifiuta Tutti",
+  "managePreferences": "Gestisci Preferenze",
+  "savePreferences": "Salva Preferenze",
+  "settingsLink": "Impostazioni Cookie",
+  "alwaysOn": "Sempre Attivo",
+  "categories": {
+    "necessary": {
+      "title": "Necessari",
+      "description": "Essenziali per il funzionamento del sito"
+    },
+    "analytics": {
+      "title": "Analitici",
+      "description": "Ci aiutano a capire come i visitatori utilizzano il nostro sito"
+    },
+    "marketing": {
+      "title": "Marketing",
+      "description": "Utilizzati per pubblicità pertinente"
+    }
   }
+}
 }

@@ -1,45 +1,36 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 
-// Public endpoint - no auth required
-// GET /api/pages/sections?page=homepage&section=delivery
-
-export async function GET(request: Request) {
+// GET /api/pages/sections?page=concept
+// GET /api/pages/sections?page=concept&section=hero
+// Public read-only endpoint for page sections
+export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
-    const page = searchParams.get('page');
-    const section = searchParams.get('section');
+    const page = req.nextUrl.searchParams.get('page');
+    const section = req.nextUrl.searchParams.get('section');
 
-    if (!page || !section) {
-      return NextResponse.json(
-        { error: 'page and section parameters are required' },
-        { status: 400 }
-      );
+    if (!page) {
+      return NextResponse.json({ error: 'page param required' }, { status: 400 });
     }
 
-    // Try to find the section in the database
-    const data = await prisma.pageSection.findFirst({
-      where: {
-        page,
-        section,
-      },
+    // If specific section requested, return single object
+    if (section) {
+      const data = await prisma.pageSection.findUnique({
+        where: { page_section: { page, section } },
+      });
+      if (!data) return NextResponse.json(null);
+      return NextResponse.json(data);
+    }
+
+    // Otherwise return all sections for the page
+    const sections = await prisma.pageSection.findMany({
+      where: { page },
+      orderBy: { section: 'asc' },
     });
 
-    if (!data) {
-      // Return empty object with defaults if not found
-      return NextResponse.json({
-        page,
-        section,
-        active: true,
-      });
-    }
-
-    return NextResponse.json(data);
+    return NextResponse.json(sections);
   } catch (error) {
-    console.error('Error fetching page section:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch section' },
-      { status: 500 }
-    );
+    console.error('Failed to fetch page sections:', error);
+    return NextResponse.json({ error: 'Failed to fetch sections' }, { status: 500 });
   }
 }

@@ -9,6 +9,11 @@ interface CurrentStatus {
   isOpen: boolean;
   status: string;
   message: string;
+  closeTime: string | null;
+  openTime: string | null;
+  showCloseWarning: boolean;
+  nextOpenDay: string | null;
+  nextOpenTime: string | null;
 }
 
 interface TodayHoliday {
@@ -27,6 +32,8 @@ interface HoursData {
   dineIn: ServiceStatus;
   delivery: ServiceStatus;
   currentTime: string;
+  currentDay: number;
+  currentDayName: string;
 }
 
 interface Settings {
@@ -45,19 +52,45 @@ const defaultSettings: Settings = {
   googleMapsEmbed: '',
 };
 
+// Day name translations
+const dayTranslations: Record<string, Record<string, string>> = {
+  pt: {
+    Sunday: 'Domingo', Monday: 'Segunda', Tuesday: 'Terça',
+    Wednesday: 'Quarta', Thursday: 'Quinta', Friday: 'Sexta', Saturday: 'Sábado',
+  },
+  fr: {
+    Sunday: 'Dimanche', Monday: 'Lundi', Tuesday: 'Mardi',
+    Wednesday: 'Mercredi', Thursday: 'Jeudi', Friday: 'Vendredi', Saturday: 'Samedi',
+  },
+  it: {
+    Sunday: 'Domenica', Monday: 'Lunedì', Tuesday: 'Martedì',
+    Wednesday: 'Mercoledì', Thursday: 'Giovedì', Friday: 'Venerdì', Saturday: 'Sabato',
+  },
+};
+
 const parseNewlines = (text: string): string => {
   if (!text) return '';
   return text.replace(/\\n/g, '\n');
 };
 
-export default function FindUsSection() {
+interface FindUsSectionProps {
+  initialSettings?: Record<string, string>;
+  initialHours?: any;
+}
+
+export default function FindUsSection({ initialSettings, initialHours }: FindUsSectionProps) {
   const t = useTranslations('home.findUs');
   const locale = useLocale();
-  const [settings, setSettings] = useState<Settings>(defaultSettings);
-  const [hoursData, setHoursData] = useState<HoursData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [settings, setSettings] = useState<Settings>(
+    initialSettings && Object.keys(initialSettings).length > 0
+      ? { ...defaultSettings, ...initialSettings } as Settings
+      : defaultSettings
+  );
+  const [hoursData, setHoursData] = useState<HoursData | null>(initialHours || null);
+  const [isLoading, setIsLoading] = useState(!(initialSettings && initialHours));
 
   useEffect(() => {
+    if (initialSettings && initialHours) { setIsLoading(false); return; }
     const fetchData = async () => {
       try {
         const settingsRes = await fetch('/api/settings/public');
@@ -96,15 +129,50 @@ export default function FindUsSection() {
     return () => clearInterval(interval);
   }, []);
 
-  const getLocalizedStatus = (message: string) => {
-    if (locale === 'pt') {
-      if (message === 'Open now') return 'Aberto';
-      if (message.includes('Closes at')) return message.replace('Open · Closes at', 'Aberto · Fecha às');
-      if (message.includes('Opens at')) return message.replace('Closed · Opens at', 'Fechado · Abre às');
-      if (message === 'Closed today') return 'Fechado hoje';
-      if (message === 'Closed') return 'Fechado';
+  // Build localized status from structured data — no string parsing
+  const getLocalizedStatus = (status: CurrentStatus): string => {
+    const translateDay = (day: string | null): string => {
+      if (!day) return '';
+      if (locale !== 'en' && dayTranslations[locale]?.[day]) {
+        return dayTranslations[locale][day];
+      }
+      return day;
+    };
+
+    if (status.isOpen) {
+      if (status.showCloseWarning && status.closeTime) {
+        if (locale === 'pt') return `Aberto · Fecha às ${status.closeTime}`;
+        if (locale === 'fr') return `Ouvert · Ferme à ${status.closeTime}`;
+        if (locale === 'it') return `Aperto · Chiude alle ${status.closeTime}`;
+        return `Open · Closes at ${status.closeTime}`;
+      }
+      if (locale === 'pt') return 'Aberto';
+      if (locale === 'fr') return 'Ouvert';
+      if (locale === 'it') return 'Aperto';
+      return 'Open';
     }
-    return message;
+
+    // Closed states
+    if (status.nextOpenDay && status.nextOpenTime) {
+      const day = translateDay(status.nextOpenDay);
+      // If next open is today, don't show day name
+      const isToday = status.nextOpenDay === hoursData?.currentDayName;
+      if (isToday) {
+        if (locale === 'pt') return `Fechado · Abre às ${status.nextOpenTime}`;
+        if (locale === 'fr') return `Fermé · Ouvre à ${status.nextOpenTime}`;
+        if (locale === 'it') return `Chiuso · Apre alle ${status.nextOpenTime}`;
+        return `Closed · Opens at ${status.nextOpenTime}`;
+      }
+      if (locale === 'pt') return `Fechado · Abre ${day} às ${status.nextOpenTime}`;
+      if (locale === 'fr') return `Fermé · Ouvre ${day} à ${status.nextOpenTime}`;
+      if (locale === 'it') return `Chiuso · Apre ${day} alle ${status.nextOpenTime}`;
+      return `Closed · Opens ${day} at ${status.nextOpenTime}`;
+    }
+
+    if (locale === 'pt') return 'Fechado';
+    if (locale === 'fr') return 'Fermé';
+    if (locale === 'it') return 'Chiuso';
+    return 'Closed';
   };
 
   const hasValidEmbed =
@@ -117,7 +185,7 @@ export default function FindUsSection() {
   const displayHours = parseNewlines(settings.businessHours);
 
   return (
-    <section className="page-section bg-brand-secondary">
+    <section className="page-section bg-brand-secondary pt-16 sm:pt-20 lg:pt-24">
       <div className="section-container">
         <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-16">
           {/* Map */}
@@ -156,7 +224,7 @@ export default function FindUsSection() {
             )}
           </motion.div>
 
-          {/* Info - FIX #10: clean centered mobile layout */}
+          {/* Info */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -182,7 +250,7 @@ export default function FindUsSection() {
                       dineInStatus.isOpen ? 'bg-green-500' : 'bg-gray-400'
                     }`}
                   />
-                  {getLocalizedStatus(dineInStatus.message)}
+                  {getLocalizedStatus(dineInStatus)}
                 </span>
               )}
             </div>
@@ -213,22 +281,22 @@ export default function FindUsSection() {
               </div>
             )}
 
-            {/* FIX #4: Contact Info - left-aligned on mobile, icons inline */}
+            {/* Contact Info */}
             <div className="space-y-4 sm:space-y-5">
               {/* Address */}
               <div className="flex items-start gap-2 sm:gap-3">
                 <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-brand-accent mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="text-gray-700 text-sm sm:text-base">{settings.address}</p>
+                <p className="text-gray-700 text-sm sm:text-base">
+                  {settings.address}{' '}
                   <a
                     href={settings.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-brand-accent hover:text-brand-accent-dark text-xs sm:text-sm font-medium mt-1"
+                    className="inline-flex items-center gap-1 text-brand-accent hover:text-brand-accent-dark text-xs sm:text-sm font-medium"
                   >
                     Get directions <ExternalLink className="w-3 h-3" />
                   </a>
-                </div>
+                </p>
               </div>
 
               {/* Hours */}
@@ -239,16 +307,14 @@ export default function FindUsSection() {
                 </p>
               </div>
 
-              {/* Email - icon aligned center with text */}
-              <div className="flex items-center gap-2 sm:gap-3">
+              {/* Email */}
+              <a
+                href={`mailto:${settings.email}`}
+                className="flex items-center gap-2 sm:gap-3 text-gray-700 hover:text-brand-accent transition-colors text-sm sm:text-base w-fit"
+              >
                 <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-brand-accent flex-shrink-0" />
-                <a
-                  href={`mailto:${settings.email}`}
-                  className="text-gray-700 hover:text-brand-accent transition-colors text-sm sm:text-base"
-                >
-                  {settings.email}
-                </a>
-              </div>
+                {settings.email}
+              </a>
             </div>
           </motion.div>
         </div>
