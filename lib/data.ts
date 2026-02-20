@@ -1,4 +1,5 @@
 import prisma from './db';
+import { processHoursData, getDefaultHoursResponse, type HoursResponse } from './hours-utils';
 
 // ============================================
 // SHARED HELPERS
@@ -90,16 +91,41 @@ export async function getPublicSettings() {
   }
 }
 
-/** Business hours rows */
-export async function getBusinessHours() {
+/**
+ * Business hours — processed into the same format as /api/hours
+ * so components receive consistent data whether from SSR or client fetch.
+ */
+export async function getProcessedHours(): Promise<HoursResponse> {
   try {
+    // Get today's date in Lisbon timezone for holiday lookup
+    const now = new Date();
+    const lisbonTime = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Lisbon' }));
+    const todayStr = lisbonTime.toISOString().split('T')[0];
+
+    // Fetch closing warning threshold
+    let closingWarningHours = 2;
+    try {
+      const setting = await prisma.setting.findUnique({
+        where: { key: 'hours_closing_warning_hours' },
+      });
+      if (setting?.value) {
+        const parsed = parseFloat(setting.value);
+        if (!isNaN(parsed) && parsed > 0) {
+          closingWarningHours = parsed;
+        }
+      }
+    } catch {
+      // Use default
+    }
+
     const [hours, holidays] = await Promise.all([
-      prisma.businessHours.findMany({ orderBy: [{ service: 'asc' }, { dayOfWeek: 'asc' }] }),
-      prisma.holidayHours.findMany(),
+      prisma.businessHours.findMany(),
+      prisma.holidayHours.findMany({ where: { date: todayStr } }),
     ]);
-    return { hours, holidays };
+
+    return processHoursData(hours, holidays, closingWarningHours);
   } catch {
-    return { hours: [], holidays: [] };
+    return getDefaultHoursResponse();
   }
 }
 
@@ -193,7 +219,7 @@ export async function getCateringPageData() {
 export async function getContactPageData() {
   const [settings, hoursData, faqs] = await Promise.all([
     getPublicSettings(),
-    getBusinessHours(),
+    getProcessedHours(),
     getFAQs(),
   ]);
   return { settings, hoursData, faqs };
@@ -224,7 +250,7 @@ export async function getHomepageData() {
     getDeliverySection(),
     getFeatureCards('delivery'),
     getPublicSettings(),
-    getBusinessHours(),
+    getProcessedHours(),
   ]);
 
   return {
@@ -248,7 +274,7 @@ export async function getHomepageData() {
 export async function getLayoutData() {
   const [settings, hoursData] = await Promise.all([
     getPublicSettings(),
-    getBusinessHours(),
+    getProcessedHours(),
   ]);
   return { settings, hoursData };
 }

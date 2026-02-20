@@ -4,7 +4,7 @@ import { existsSync } from 'fs';
 import path from 'path';
 import sharp from 'sharp';
 import { getServerSession } from 'next-auth';
-import { authOptions } from '../auth/[...nextauth]/route';
+import { authOptions } from '@/lib/auth';
 import { checkRateLimit, getClientIP, RATE_LIMITS } from '@/lib/rate-limit';
 
 // Maximum file size: 10MB

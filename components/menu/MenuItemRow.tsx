@@ -81,8 +81,8 @@ export default function MenuItemRow({
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
-  const name = getLocalizedValue(item, 'name', locale);
-  const description = getLocalizedValue(item, 'description', locale);
+  const name = getLocalizedValue(item as unknown as Record<string, unknown>, 'name', locale);
+  const description = getLocalizedValue(item as unknown as Record<string, unknown>, 'description', locale);
 
   // Safe translation getter with fallback
   const getText = (key: string, fallback: string) => {
@@ -167,7 +167,7 @@ export default function MenuItemRow({
                   >
                     <IconDisplay
                       icon={allergen.icon}
-                      alt={getLocalizedValue(allergen, 'name', locale)}
+                      alt={getLocalizedValue(allergen as unknown as Record<string, unknown>, 'name', locale)}
                       size={20}
                     />
                   </div>
@@ -192,7 +192,7 @@ export default function MenuItemRow({
                   {tag.icon && !tag.icon.startsWith('/') && !tag.icon.startsWith('http') && (
                     <span>{tag.icon}</span>
                   )}
-                  {getLocalizedValue(tag, 'name', locale)}
+                  {getLocalizedValue(tag as unknown as Record<string, unknown>, 'name', locale)}
                 </span>
               ))}
             </div>

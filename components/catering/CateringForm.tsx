@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import HoneypotField from '@/components/shared/HoneypotField';
+import { useRecaptcha } from '@/lib/useRecaptcha';
 
 // Guest count options
 const guestCountOptions = ['0-10', '10-20', '20-30', '30-50', '50+'];
@@ -40,15 +42,28 @@ export default function CateringForm({ eventTypes }: CateringFormProps) {
   });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
+  // Anti-spam
+  const [honeypot, setHoneypot] = useState('');
+  const formLoadTime = useRef(Date.now());
+  const { executeRecaptcha } = useRecaptcha();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus('loading');
 
     try {
+      // Get reCAPTCHA token
+      const recaptchaToken = await executeRecaptcha('catering');
+
       const response = await fetch('/api/catering', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          recaptchaToken,
+          _hp: honeypot,
+          _timestamp: formLoadTime.current,
+        }),
       });
 
       if (response.ok) {
@@ -61,6 +76,7 @@ export default function CateringForm({ eventTypes }: CateringFormProps) {
           guestCount: '',
           message: '',
         });
+        formLoadTime.current = Date.now();
       } else {
         setStatus('error');
       }
@@ -109,6 +125,9 @@ export default function CateringForm({ eventTypes }: CateringFormProps) {
       </h3>
 
       <div className="space-y-5">
+        {/* Honeypot — invisible to users */}
+        <HoneypotField value={honeypot} onChange={setHoneypot} />
+
         {/* Name - Required */}
         <div>
           <label htmlFor="name" className="form-label">

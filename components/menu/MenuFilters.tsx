@@ -99,11 +99,11 @@ export default function MenuFilters({
                 <div className={cn(isSelected && 'brightness-0 invert')}>
                   <IconDisplay
                     icon={tag.icon}
-                    alt={getLocalizedValue(tag, 'name', locale)}
+                    alt={getLocalizedValue(tag as unknown as Record<string, unknown>, 'name', locale)}
                     size={20}
                   />
                 </div>
-                {getLocalizedValue(tag, 'name', locale)}
+                {getLocalizedValue(tag as unknown as Record<string, unknown>, 'name', locale)}
               </button>
             );
           })}
@@ -162,10 +162,10 @@ export default function MenuFilters({
                           />
                           <IconDisplay
                             icon={allergen.icon}
-                            alt={getLocalizedValue(allergen, 'name', locale)}
+                            alt={getLocalizedValue(allergen as unknown as Record<string, unknown>, 'name', locale)}
                             size={20}
                           />
-                          <span className="text-sm">{getLocalizedValue(allergen, 'name', locale)}</span>
+                          <span className="text-sm">{getLocalizedValue(allergen as unknown as Record<string, unknown>, 'name', locale)}</span>
                         </label>
                       );
                     })}
@@ -252,11 +252,11 @@ export default function MenuFilters({
                           <div className={cn(isSelected && 'brightness-0 invert')}>
                             <IconDisplay
                               icon={tag.icon}
-                              alt={getLocalizedValue(tag, 'name', locale)}
+                              alt={getLocalizedValue(tag as unknown as Record<string, unknown>, 'name', locale)}
                               size={20}
                             />
                           </div>
-                          {getLocalizedValue(tag, 'name', locale)}
+                          {getLocalizedValue(tag as unknown as Record<string, unknown>, 'name', locale)}
                         </button>
                       );
                     })}
@@ -283,10 +283,10 @@ export default function MenuFilters({
                         >
                           <IconDisplay
                             icon={allergen.icon}
-                            alt={getLocalizedValue(allergen, 'name', locale)}
+                            alt={getLocalizedValue(allergen as unknown as Record<string, unknown>, 'name', locale)}
                             size={20}
                           />
-                          {getLocalizedValue(allergen, 'name', locale)}
+                          {getLocalizedValue(allergen as unknown as Record<string, unknown>, 'name', locale)}
                         </button>
                       );
                     })}

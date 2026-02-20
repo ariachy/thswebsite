@@ -81,15 +81,8 @@ export default function CategoryNav({
 
   // Get icon path - icons are in /images/menu/categories/
   const getIconPath = (icon: string | null) => {
-    if (!icon) return null;
-    
-    // If already correct path, use it
-    if (icon.startsWith('/images/menu/categories/')) return icon;
-    
-    // Extract filename from any path format
-    const filename = icon.includes('/') ? icon.split('/').pop() : icon;
-    
-    return `/images/menu/categories/${filename}`;
+      if (!icon) return null;
+      return icon;
   };
 
   return (
@@ -162,7 +155,7 @@ export default function CategoryNav({
                   'text-xs md:text-sm font-medium',
                   isActive ? 'font-bold' : ''
                 )}>
-                  {getLocalizedValue(category, 'name', locale)}
+                  {getLocalizedValue(category as unknown as Record<string, unknown>, 'name', locale)}
                 </span>
               </button>
             );

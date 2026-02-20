@@ -324,9 +324,9 @@ export async function getImageUsageCount(imagePath: string): Promise<number> {
   count += pageSections.length;
   
   // Check GalleryImage
-  count += await prisma.galleryImage.count({
-    where: { image: imagePath },
-  });
+  //count += await prisma.galleryImage.count({
+  //  where: { image: imagePath },
+  //});
   
   // Check Partner logos
   count += await prisma.partner.count({

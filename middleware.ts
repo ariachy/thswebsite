@@ -19,7 +19,9 @@ export async function middleware(request: NextRequest) {
     const token = await getToken({
       req: request,
       secret: process.env.NEXTAUTH_SECRET,
-      cookieName: 'next-auth.session-token',
+      cookieName: request.cookies.has('__Secure-next-auth.session-token')
+  ? '__Secure-next-auth.session-token'
+  : 'next-auth.session-token',
     });
 
     // If not authenticated, redirect to login
@@ -35,7 +37,9 @@ export async function middleware(request: NextRequest) {
     const token = await getToken({
       req: request,
       secret: process.env.NEXTAUTH_SECRET,
-      cookieName: 'next-auth.session-token',
+      cookieName: request.cookies.has('__Secure-next-auth.session-token')
+  ? '__Secure-next-auth.session-token'
+  : 'next-auth.session-token',
     });
 
     if (token) {

@@ -265,8 +265,10 @@ export async function sendContactEmails(data: {
 export async function sendCateringEmails(data: {
   name: string;
   email: string;
+  phone?: string;
   company?: string;
   eventType?: string;
+  eventDate?: string;
   guestCount?: string;
   message?: string;
 }) {
@@ -292,8 +294,10 @@ export async function sendCateringEmails(data: {
           <td style="font-weight:bold;color:#013036;border-bottom:1px solid #eee;">Email</td>
           <td style="border-bottom:1px solid #eee;"><a href="mailto:${data.email}" style="color:#F9AF17;">${data.email}</a></td>
         </tr>
-        ${data.company ? `<tr style="background:#f9f9f9;"><td style="font-weight:bold;color:#013036;border-bottom:1px solid #eee;">Company</td><td style="border-bottom:1px solid #eee;">${data.company}</td></tr>` : ''}
-        ${data.eventType ? `<tr><td style="font-weight:bold;color:#013036;border-bottom:1px solid #eee;">Event Type</td><td style="border-bottom:1px solid #eee;">${data.eventType}</td></tr>` : ''}
+        ${data.phone ? `<tr style="background:#f9f9f9;"><td style="font-weight:bold;color:#013036;border-bottom:1px solid #eee;">Phone</td><td style="border-bottom:1px solid #eee;">${data.phone}</td></tr>` : ''}
+        ${data.company ? `<tr><td style="font-weight:bold;color:#013036;border-bottom:1px solid #eee;">Company</td><td style="border-bottom:1px solid #eee;">${data.company}</td></tr>` : ''}
+        ${data.eventType ? `<tr style="background:#f9f9f9;"><td style="font-weight:bold;color:#013036;border-bottom:1px solid #eee;">Event Type</td><td style="border-bottom:1px solid #eee;">${data.eventType}</td></tr>` : ''}
+        ${data.eventDate ? `<tr><td style="font-weight:bold;color:#013036;border-bottom:1px solid #eee;">Event Date</td><td style="border-bottom:1px solid #eee;">${data.eventDate}</td></tr>` : ''}
         ${data.guestCount ? `<tr style="background:#f9f9f9;"><td style="font-weight:bold;color:#013036;border-bottom:1px solid #eee;">Guests</td><td style="border-bottom:1px solid #eee;">${data.guestCount}</td></tr>` : ''}
         ${data.message ? `<tr><td style="font-weight:bold;color:#013036;vertical-align:top;">Message</td><td style="white-space:pre-wrap;">${data.message}</td></tr>` : ''}
       </table>
@@ -313,10 +317,11 @@ export async function sendCateringEmails(data: {
         <p style="color:#333;line-height:1.6;margin:0 0 16px;">
           We're excited about your event! Our catering team will review your request and get back to you within <strong>24–48 hours</strong> with options and pricing.
         </p>
-        ${data.eventType || data.guestCount ? `
+        ${data.eventType || data.guestCount || data.eventDate ? `
         <div style="background:#f9f9f9;border-radius:8px;padding:16px;margin:0 0 16px;">
           <p style="margin:0;color:#013036;font-weight:bold;font-size:14px;">Your Request Summary:</p>
           ${data.eventType ? `<p style="margin:4px 0 0;color:#666;font-size:14px;">Event: ${data.eventType}</p>` : ''}
+          ${data.eventDate ? `<p style="margin:4px 0 0;color:#666;font-size:14px;">Date: ${data.eventDate}</p>` : ''}
           ${data.guestCount ? `<p style="margin:4px 0 0;color:#666;font-size:14px;">Guests: ${data.guestCount}</p>` : ''}
         </div>` : ''}
         <p style="color:#999;font-size:13px;margin:0;">

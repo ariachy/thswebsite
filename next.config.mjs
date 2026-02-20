@@ -55,8 +55,13 @@ const nextConfig = {
   },
 
   images: {
-    // Enable image optimization
-    formats: ['image/avif', 'image/webp'],
+    // WebP only — skip AVIF which is 5-10x slower to encode on shared hosting
+    formats: ['image/webp'],
+    // Cache processed images for 30 days (Sharp runs once, then serves from cache)
+    minimumCacheTTL: 2592000,
+    // Fewer breakpoints = fewer variants to process, 1920 kept for full-width hero
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [128, 256],
     // Allow images from these domains
     remotePatterns: [
       {
@@ -70,9 +75,6 @@ const nextConfig = {
         pathname: '/images/**',
       },
     ],
-    // Device sizes for responsive images
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
 
   // Experimental features

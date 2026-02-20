@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       where.section = section;
     }
 
-    const features = await prisma.feature.findMany({
+    const features = await prisma.featureCard.findMany({
       where,
       orderBy: { order: 'asc' },
     });

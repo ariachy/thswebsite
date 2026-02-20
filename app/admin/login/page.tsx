@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { Loader2, Lock, Mail } from 'lucide-react';
 
-export default function AdminLoginPage() {
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/admin';
@@ -34,7 +34,6 @@ export default function AdminLoginPage() {
         setError('Invalid email or password');
         setLoading(false);
       } else if (result?.ok) {
-        // Success! Use router.push + refresh
         router.push(callbackUrl);
         router.refresh();
       } else {
@@ -54,7 +53,7 @@ export default function AdminLoginPage() {
         {/* Logo */}
         <div className="text-center mb-8">
           <Image
-            src="/images/brand/logo-light.png"
+            src="/images/brand/logos/logo-light.png"
             alt="The Happy Salad"
             width={200}
             height={60}
@@ -135,5 +134,17 @@ export default function AdminLoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-brand-primary flex items-center justify-center">
+        <div className="animate-spin h-8 w-8 border-4 border-[#F9AF17] border-t-transparent rounded-full" />
+      </div>
+    }>
+      <LoginForm />
+    </Suspense>
   );
 }

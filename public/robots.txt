@@ -1,20 +1,132 @@
+# ============================================================
 # The Happy Salad - robots.txt
 # https://thehappysalad.com/robots.txt
+# Last Updated: February 17, 2026
+# ============================================================
 
+# Default: Allow all well-behaved crawlers
 User-agent: *
-Allow: /
 
-# Block admin panel from search engines
+# Allow public pages
+Allow: /
+Allow: /menu
+Allow: /concept
+Allow: /contact
+Allow: /catering
+Allow: /en/
+Allow: /pt/
+Allow: /fr/
+Allow: /it/
+
+# Allow static assets (CSS, JS, fonts) for page rendering
+Allow: /_next/static/
+
+# Block admin panel
 Disallow: /admin
 Disallow: /admin/
 
-# Block API routes from search engines
-Disallow: /api
+# Block API routes
+Disallow: /api/
+Disallow: /api/admin/
+
+# Block Next.js internal data routes (but not static assets)
+Disallow: /_next/data/
+
+# Block PHP apps (internal employee tools)
+Disallow: /cost-tracker/
+Disallow: /thehappylinks/
+Disallow: /employees_area/
+
+# Block common non-public paths
+Disallow: /prisma/
+Disallow: /scripts/
+Disallow: /node_modules/
+Disallow: /.env
+Disallow: /*.json$
+Disallow: /*.db$
+
+# ============================================================
+# Specific Bot Rules
+# ============================================================
+
+# Google (allow everything public)
+User-agent: Googlebot
+Allow: /
+Allow: /_next/static/
+Disallow: /_next/data/
+Disallow: /admin
+Disallow: /api/
+Disallow: /cost-tracker/
+Disallow: /thehappylinks/
+Disallow: /employees_area/
+
+# Google Images (allow menu images)
+User-agent: Googlebot-Image
+Allow: /images/
+Allow: /uploads/
+Disallow: /admin
 Disallow: /api/
 
-# Block internal Next.js routes
-Disallow: /_next/
-Disallow: /_vercel/
+# Bing
+User-agent: Bingbot
+Allow: /
+Allow: /_next/static/
+Disallow: /_next/data/
+Disallow: /admin
+Disallow: /api/
+Disallow: /cost-tracker/
+Disallow: /thehappylinks/
+Disallow: /employees_area/
 
-# Sitemap location
+# Block AI training crawlers
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+# Block aggressive/bad bots
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: BLEXBot
+Disallow: /
+
+User-agent: SearchmetricsBot
+Disallow: /
+
+# ============================================================
+# Sitemaps
+# ============================================================
+
 Sitemap: https://thehappysalad.com/sitemap.xml

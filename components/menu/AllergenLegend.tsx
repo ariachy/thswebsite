@@ -41,7 +41,7 @@ export default function AllergenLegend({
                   ? 'text-brand-accent'
                   : 'text-gray-300'
               )}
-              title={getLocalizedValue(allergen, 'name', locale)}
+              title={getLocalizedValue(allergen as unknown as Record<string, unknown>, 'name', locale)}
             >
               <div className={cn(
                 'transition-opacity',
@@ -49,7 +49,7 @@ export default function AllergenLegend({
               )}>
                 <IconDisplay
                   icon={allergen.icon}
-                  alt={getLocalizedValue(allergen, 'name', locale)}
+                  alt={getLocalizedValue(allergen as unknown as Record<string, unknown>, 'name', locale)}
                   size={20}
                 />
               </div>
@@ -57,7 +57,7 @@ export default function AllergenLegend({
                 'font-medium',
                 isInCategory && 'text-brand-accent'
               )}>
-                {getLocalizedValue(allergen, 'name', locale)}
+                {getLocalizedValue(allergen as unknown as Record<string, unknown>, 'name', locale)}
               </span>
             </div>
           );
