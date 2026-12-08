@@ -7,7 +7,8 @@
     "submit": "Enviar",
     "readMore": "Ler Mais",
     "backToHome": "Voltar ao Início",
-    "comingSoon": "Em Breve"
+    "comingSoon": "Em Breve",
+    "findUs": "Encontre-nos"
   },
   "nav": {
     "home": "Início",
@@ -23,7 +24,7 @@
     },
     "concept": {
       "title": "Satisfaça os Seus Desejos, Não a Sua Culpa",
-      "description": "Acreditamos que comer bem nunca deve parecer um compromisso. As nossas refeições são criadas para satisfazer a fome real com sabor real — sem restrições, sem culpa, apenas comida que faz você se sentir incrível.",
+      "description": "Acreditamos que comer bem nunca deve parecer um compromisso. As nossas refeições são criadas para satisfazer a fome real com sabor real: sem restrições, sem culpa, apenas comida que faz você se sentir incrível.",
       "learnMore": "Descubra a Nossa História"
     },
     "featured": {
@@ -32,7 +33,7 @@
     },
     "whyUs": {
       "title": "Porquê The Happy Salad?",
-      "subtitle": "Ingredientes frescos, sabores marcantes e refeições que fazem você se sentir bem — essa é a nossa promessa."
+      "subtitle": "Ingredientes frescos, sabores marcantes e refeições que fazem você se sentir bem. Essa é a nossa promessa."
     },
     "delivery": {
       "badge": "Entrega Disponível",
@@ -42,7 +43,9 @@
       "freshBadge": "Fresco Diariamente",
       "yourWay": "Do Seu Jeito",
       "ratingLabel": "Avaliação",
-      "openNow": "Aberto Agora"
+      "openNow": "Aberto Agora",
+      "alsoTitle": "Também no Uber Eats",
+      "reviewsOn": "avaliações no Uber Eats"
     },
     "findUs": {
       "dineIn": "Refeição no Local",
@@ -52,7 +55,8 @@
       "hours": "Horário",
       "email": "Email",
       "monSun": "Seg - Dom",
-      "getDirections": "Obter Direções"
+      "getDirections": "Obter Direções",
+      "onGoogle": "no Google"
     }
   },
   "menu": {
@@ -89,10 +93,10 @@
   },
   "catering": {
     "title": "Catering",
-    "subtitle": "Em Breve",
+    "subtitle": "Já Disponível",
     "heroTitle": "Serviços de Catering",
     "heroSubtitle": "Levando refeições felizes e saudáveis aos seus eventos",
-    "description": "Estamos entusiasmados em anunciar que os serviços de catering estarão disponíveis em breve! Seja um evento corporativo, festa privada ou almoço de escritório, traremos os mesmos sabores frescos e deliciosos que você adora.",
+    "description": "Está a planear um evento empresarial, uma festa privada ou um almoço no escritório? Fazemos o catering com a mesma comida fresca e deliciosa de que gosta. Fale-nos do seu evento e respondemos com uma proposta.",
     "features": {
       "fresh": {
         "title": "Fresco e Saudável",
@@ -108,7 +112,7 @@
       }
     },
     "form": {
-      "title": "Seja Notificado",
+      "title": "Peça um Orçamento",
       "name": "Nome",
       "namePlaceholder": "O seu nome completo",
       "email": "Email",
@@ -122,12 +126,13 @@
       "guests": "convidados",
       "message": "Mensagem",
       "messagePlaceholder": "Conte-nos sobre o seu evento (opcional)",
-      "submit": "Notifique-me",
+      "submit": "Enviar Pedido",
       "submitting": "Enviando...",
       "successTitle": "Obrigado!",
-      "successMessage": "Nós o notificaremos assim que os nossos serviços de catering forem lançados. Mal podemos esperar para servi-lo!",
+      "successMessage": "Recebemos o seu pedido e respondemos dentro de 24 a 48 horas.",
       "errorMessage": "Algo deu errado. Por favor, tente novamente."
-    }
+    },
+    "bottomText": "Com fome agora? Venha comer connosco."
   },
   "blog": {
     "title": "Blog",
@@ -181,6 +186,30 @@
       "subtitle": "Encontre respostas rápidas para perguntas comuns"
     }
   },
+  "visit": {
+    "metaTitle": "The Happy Salad Lisboa | Coma cá ou leve consigo",
+    "metaDescription": "Saladas, wraps e bowls frescos na R. São Sebastião da Pedreira 51C, a 5 minutos do El Corte Inglés. Coma cá ou leve consigo.",
+    "headline": "Coma cá ou leve consigo",
+    "heroAddress": "Rua de São Sebastião da Pedreira 51C, a 5 minutos do El Corte Inglés e do metro São Sebastião / Parque.",
+    "pickup": "Encomendar para levantar",
+    "offerBadge": "Oferta no restaurante",
+    "offerNote": "Mostre este código ao balcão. Válido só no restaurante.",
+    "offerNoteNoCode": "Válido só no restaurante.",
+    "badge": "Restaurante e takeaway",
+    "findTitle": "Como nos encontrar",
+    "walkHint": "5 min a pé do El Corte Inglés · Metro São Sebastião ou Parque",
+    "getDirections": "Como chegar",
+    "closed": "Fechado",
+    "openNow": "Aberto agora",
+    "closedNow": "Fechado",
+    "closesAt": "fecha às {time}",
+    "opensAt": "abre às {time}",
+    "opensDayAt": "abre {day} às {time}",
+    "mapTitle": "Mapa com a localização do The Happy Salad",
+    "entranceAlt": "Entrada da rua do The Happy Salad, n.º 51C",
+    "topSellers": "Os mais pedidos",
+    "inStorePrices": "Preços no restaurante"
+  },
   "footer": {
     "tagline": "Deseje, Ame, Sem Culpa",
     "navigate": "Navegar",
@@ -205,7 +234,9 @@
     "orderOnline": "Pedir Online",
     "getDirections": "Obter Direções",
     "allRightsReserved": "Todos os direitos reservados.",
-    "privacyPolicy": "Política de Privacidade"
+    "privacyPolicy": "Política de Privacidade",
+    "visitUs": "Visite-nos",
+    "reviewUs": "Avalie-nos no Google"
   },
   "errors": {
     "notFound": {
@@ -215,28 +246,28 @@
     }
   },
   "cookies": {
-  "title": "Preferências de Cookies",
-  "description": "Utilizamos cookies para melhorar a sua experiência. Os cookies analíticos e de marketing são ativados apenas com o seu consentimento. Leia a nossa",
-  "privacyLink": "Política de Privacidade",
-  "acceptAll": "Aceitar Todos",
-  "rejectAll": "Rejeitar Todos",
-  "managePreferences": "Gerir Preferências",
-  "savePreferences": "Guardar Preferências",
-  "settingsLink": "Definições de Cookies",
-  "alwaysOn": "Sempre Ativo",
-  "categories": {
-    "necessary": {
-      "title": "Necessários",
-      "description": "Essenciais para o funcionamento do site"
-    },
-    "analytics": {
-      "title": "Analíticos",
-      "description": "Ajudam-nos a compreender como os visitantes utilizam o nosso site"
-    },
-    "marketing": {
-      "title": "Marketing",
-      "description": "Utilizados para publicidade relevante"
+    "title": "Preferências de Cookies",
+    "description": "Utilizamos cookies para melhorar a sua experiência. Os cookies analíticos e de marketing são ativados apenas com o seu consentimento. Leia a nossa",
+    "privacyLink": "Política de Privacidade",
+    "acceptAll": "Aceitar Todos",
+    "rejectAll": "Rejeitar Todos",
+    "managePreferences": "Gerir Preferências",
+    "savePreferences": "Guardar Preferências",
+    "settingsLink": "Definições de Cookies",
+    "alwaysOn": "Sempre Ativo",
+    "categories": {
+      "necessary": {
+        "title": "Necessários",
+        "description": "Essenciais para o funcionamento do site"
+      },
+      "analytics": {
+        "title": "Analíticos",
+        "description": "Ajudam-nos a compreender como os visitantes utilizam o nosso site"
+      },
+      "marketing": {
+        "title": "Marketing",
+        "description": "Utilizados para publicidade relevante"
+      }
     }
   }
-}
 }

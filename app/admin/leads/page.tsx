@@ -937,7 +937,7 @@ export default function LeadsPage() {
                 leadType="catering"
                 leadName={selectedCatering.name}
                 leadEmail={selectedCatering.email}
-                defaultSubject={`Re: Catering Inquiry — The Happy Salad`}
+                defaultSubject={`Re: Catering Inquiry | The Happy Salad`}
                 onReplySent={handleCateringReplySent}
               />
             </div>

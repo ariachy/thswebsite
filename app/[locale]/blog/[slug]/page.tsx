@@ -10,6 +10,8 @@ const translations = {
     relatedPosts: 'Related Articles',
     readMore: 'Read article',
     previewBanner: '⚠️ Preview Mode - This post is not published yet',
+    home: 'Home',
+    blog: 'Blog',
   },
   pt: {
     backToBlog: 'Voltar ao Blog',
@@ -17,6 +19,8 @@ const translations = {
     relatedPosts: 'Artigos Relacionados',
     readMore: 'Ler artigo',
     previewBanner: '⚠️ Modo de Pré-visualização - Este post ainda não foi publicado',
+    home: 'Início',
+    blog: 'Blog',
   },
   fr: {
     backToBlog: 'Retour au Blog',
@@ -24,6 +28,8 @@ const translations = {
     relatedPosts: 'Articles Connexes',
     readMore: "Lire l'article",
     previewBanner: "⚠️ Mode Aperçu - Cet article n'est pas encore publié",
+    home: 'Accueil',
+    blog: 'Blog',
   },
   it: {
     backToBlog: 'Torna al Blog',
@@ -31,6 +37,8 @@ const translations = {
     relatedPosts: 'Articoli Correlati',
     readMore: "Leggi l'articolo",
     previewBanner: '⚠️ Modalità Anteprima - Questo post non è ancora pubblicato',
+    home: 'Home',
+    blog: 'Blog',
   },
 };
 
@@ -48,7 +56,9 @@ interface BlogPost {
   slug: string;
   published: boolean;
   publishedAt: string | null;
+  updatedAt?: string | null;
   featuredImage: string | null;
+  imageAlt?: string | null;
   title_en: string;
   title_pt: string;
   title_fr: string;
@@ -61,10 +71,18 @@ interface BlogPost {
   content_pt: string;
   content_fr: string;
   content_it: string;
+  author_en?: string;
+  author_pt?: string;
+  author_fr?: string;
+  author_it?: string;
   metaTitle_en?: string;
   metaTitle_pt?: string;
+  metaTitle_fr?: string;
+  metaTitle_it?: string;
   metaDescription_en?: string;
   metaDescription_pt?: string;
+  metaDescription_fr?: string;
+  metaDescription_it?: string;
   tags: BlogTag[];
 }
 
@@ -72,6 +90,12 @@ function getReadingTime(content: string): number {
   const text = content.replace(/<[^>]*>/g, '');
   const wordCount = text.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(wordCount / 200));
+}
+
+function getFullImageUrl(image: string | null): string | null {
+  if (!image) return null;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com';
+  return image.startsWith('http') ? image : `${baseUrl}${image}`;
 }
 
 async function getPostData(slug: string, preview: boolean) {
@@ -88,6 +112,9 @@ async function getPostData(slug: string, preview: boolean) {
   }
 }
 
+// ============================================
+// SEO Metadata — canonical, hreflang, OG, Twitter
+// ============================================
 export async function generateMetadata({
   params,
   searchParams,
@@ -100,24 +127,61 @@ export async function generateMetadata({
 
   const post = data.post;
   const locale = params.locale || 'en';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com';
   const getField = (field: string) => post[`${field}_${locale}`] || post[`${field}_en`] || '';
 
   const title = getField('metaTitle') || getField('title');
   const description = getField('metaDescription') || getField('excerpt');
+  const fullImage = getFullImageUrl(post.featuredImage);
+  const imageAlt = post.imageAlt || getField('title');
 
   return {
-    title: `${title} | The Happy Salad Blog`,
+    // absolute: the layout would otherwise add the brand a second time
+    title: { absolute: `${title} | The Happy Salad Blog` },
     description,
+    alternates: {
+      canonical: `${baseUrl}/${locale}/blog/${post.slug}`,
+      languages: {
+        en: `${baseUrl}/en/blog/${post.slug}`,
+        pt: `${baseUrl}/pt/blog/${post.slug}`,
+        fr: `${baseUrl}/fr/blog/${post.slug}`,
+        it: `${baseUrl}/it/blog/${post.slug}`,
+        'x-default': `${baseUrl}/en/blog/${post.slug}`,
+      },
+    },
     openGraph: {
       title,
       description,
-      images: post.featuredImage ? [post.featuredImage] : [],
+      url: `${baseUrl}/${locale}/blog/${post.slug}`,
+      siteName: 'The Happy Salad',
       type: 'article',
       publishedTime: post.publishedAt || undefined,
+      modifiedTime: post.updatedAt || undefined,
+      locale: locale === 'pt' ? 'pt_PT' : locale === 'fr' ? 'fr_FR' : locale === 'it' ? 'it_IT' : 'en_US',
+      ...(fullImage && {
+        images: [
+          {
+            url: fullImage,
+            width: 1200,
+            height: 630,
+            alt: imageAlt,
+          },
+        ],
+      }),
     },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      ...(fullImage && { images: [fullImage] }),
+    },
+    robots: post.published ? undefined : { index: false, follow: false },
   };
 }
 
+// ============================================
+// Page Component
+// ============================================
 export default async function BlogPostPage({
   params,
   searchParams,
@@ -133,14 +197,100 @@ export default async function BlogPostPage({
   if (!data?.post) notFound();
 
   const { post, relatedPosts } = data;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com';
   const getField = (item: any, field: string) => item[`${field}_${locale}`] || item[`${field}_en`] || '';
 
   const title = getField(post, 'title');
   const content = getField(post, 'content');
+  const excerpt = getField(post, 'excerpt');
+  const author = getField(post, 'author') || 'The Happy Salad';
   const readTime = getReadingTime(content);
+  const fullImage = getFullImageUrl(post.featuredImage);
+  const imageAlt = post.imageAlt || title;
+
+  // ============================================
+  // JSON-LD: BlogPosting schema
+  // ============================================
+  const blogPostingJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    description: excerpt,
+    url: `${baseUrl}/${locale}/blog/${post.slug}`,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `${baseUrl}/${locale}/blog/${post.slug}`,
+    },
+    datePublished: post.publishedAt,
+    ...(post.updatedAt && { dateModified: post.updatedAt }),
+    author: {
+      '@type': 'Organization',
+      name: author,
+      url: baseUrl,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'The Happy Salad',
+      url: baseUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${baseUrl}/images/brand/logos/trademark-dark-transparent.png`,
+      },
+    },
+    ...(fullImage && {
+      image: {
+        '@type': 'ImageObject',
+        url: fullImage,
+        ...(imageAlt && { name: imageAlt }),
+      },
+    }),
+    inLanguage: locale === 'pt' ? 'pt-PT' : locale === 'fr' ? 'fr-FR' : locale === 'it' ? 'it-IT' : 'en',
+    wordCount: content.replace(/<[^>]*>/g, '').split(/\s+/).filter(Boolean).length,
+    ...(post.tags?.length > 0 && {
+      keywords: post.tags.map((tag: BlogTag) => getField(tag, 'name')).join(', '),
+    }),
+  };
+
+  // ============================================
+  // JSON-LD: BreadcrumbList schema
+  // ============================================
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: t.home,
+        item: `${baseUrl}/${locale}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: t.blog,
+        item: `${baseUrl}/${locale}/blog`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: title,
+        item: `${baseUrl}/${locale}/blog/${post.slug}`,
+      },
+    ],
+  };
 
   return (
     <main className="min-h-screen bg-white">
+      {/* JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+
       {/* Preview Banner */}
       {preview && !post.published && (
         <div className="bg-amber-400 text-amber-900 px-4 py-3 text-center text-sm font-medium">
@@ -151,13 +301,26 @@ export default async function BlogPostPage({
       {/* Header */}
       <section className="bg-[#013036] text-white pt-8 pb-16">
         <div className="container mx-auto px-4 max-w-4xl">
-          <Link
-            href={`/${locale}/blog`}
-            className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-8 transition-colors text-sm"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {t.backToBlog}
-          </Link>
+          {/* Breadcrumb navigation (visible + semantic) */}
+          <nav aria-label="Breadcrumb" className="mb-6">
+            <ol className="flex items-center gap-2 text-sm text-white/60">
+              <li>
+                <Link href={`/${locale}`} className="hover:text-white transition-colors">
+                  {t.home}
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link href={`/${locale}/blog`} className="hover:text-white transition-colors">
+                  {t.blog}
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li className="text-white/90 truncate max-w-[200px] md:max-w-none" aria-current="page">
+                {title}
+              </li>
+            </ol>
+          </nav>
 
           {/* Tags */}
           {post.tags?.length > 0 && (
@@ -174,7 +337,7 @@ export default async function BlogPostPage({
             </div>
           )}
 
-          {/* Title - FIXED: explicit white color */}
+          {/* Title */}
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight text-white">
             {title}
           </h1>
@@ -184,13 +347,13 @@ export default async function BlogPostPage({
             {post.publishedAt && (
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4" />
-                <span>
+                <time dateTime={post.publishedAt}>
                   {new Date(post.publishedAt).toLocaleDateString(locale, {
                     year: 'numeric',
                     month: 'long',
                     day: 'numeric',
                   })}
-                </span>
+                </time>
               </div>
             )}
             <div className="flex items-center gap-2">
@@ -201,13 +364,13 @@ export default async function BlogPostPage({
         </div>
       </section>
 
-      {/* Featured Image - LAZY LOADED */}
+      {/* Featured Image with proper alt text */}
       {post.featuredImage && (
         <section className="container mx-auto px-4 max-w-4xl -mt-8">
           <div className="aspect-video rounded-2xl overflow-hidden shadow-xl">
             <img
               src={post.featuredImage}
-              alt={title}
+              alt={imageAlt}
               loading="lazy"
               decoding="async"
               className="w-full h-full object-cover"
@@ -238,13 +401,14 @@ export default async function BlogPostPage({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm text-gray-500 mr-2">Tags:</span>
                 {post.tags.map((tag: BlogTag) => (
-                  <span
+                  <Link
                     key={tag.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#CCE3C3]/40 text-[#013036] text-sm font-medium rounded-full"
+                    href={`/${locale}/blog?tag=${tag.slug}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#CCE3C3]/40 text-[#013036] text-sm font-medium rounded-full hover:bg-[#CCE3C3]/60 transition-colors"
                   >
                     <Tag className="w-3.5 h-3.5" />
                     {getField(tag, 'name')}
-                  </span>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -252,7 +416,7 @@ export default async function BlogPostPage({
         </div>
       </section>
 
-      {/* Related Posts - Shows when there are other posts */}
+      {/* Related Posts */}
       {relatedPosts && relatedPosts.length > 0 && (
         <section className="py-16 bg-[#FAFAFA]">
           <div className="container mx-auto px-4">
@@ -265,6 +429,7 @@ export default async function BlogPostPage({
                 const relatedTitle = getField(related, 'title');
                 const relatedExcerpt = getField(related, 'excerpt');
                 const relatedReadTime = getReadingTime(getField(related, 'content'));
+                const relatedImageAlt = related.imageAlt || relatedTitle;
 
                 return (
                   <article
@@ -276,7 +441,7 @@ export default async function BlogPostPage({
                         {related.featuredImage ? (
                           <img
                             src={related.featuredImage}
-                            alt={relatedTitle}
+                            alt={relatedImageAlt}
                             loading="lazy"
                             decoding="async"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

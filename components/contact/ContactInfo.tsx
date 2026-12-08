@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
-import { MapPin, Mail, Clock } from 'lucide-react';
+import { MapPin, Clock } from 'lucide-react';
 import { useEffect, useState, useMemo } from 'react';
 import {
   HoursData,
@@ -10,15 +10,13 @@ import {
 } from '@/components/shared/hours';
 
 interface ContactSettings {
-  email: string;
   address: string;
   googleMapsUrl: string;
 }
 
 const defaultSettings: ContactSettings = {
-  email: 'info@thehappysalad.com',
   address: 'R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa, Portugal',
-  googleMapsUrl: 'https://maps.google.com/?q=R.+São+Sebastião+da+Pedreira+51+C+1050-208+Lisboa',
+  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=The%20Happy%20Salad&query_place_id=ChIJfet2fj4GfYURsj_EmRHAK6w',
 };
 
 // Fallback hours matching real DB values (Mon–Fri 12:00, Sat–Sun 13:00)
@@ -54,7 +52,6 @@ export default function ContactInfo({ initialSettings, initialHours }: ContactIn
         if (res.ok) {
           const data = await res.json();
           setSettings({
-            email: data.email || defaultSettings.email,
             address: data.address || defaultSettings.address,
             googleMapsUrl: data.googleMapsLink || data.googleMapsUrl || defaultSettings.googleMapsUrl,
           });
@@ -130,24 +127,6 @@ export default function ContactInfo({ initialSettings, initialHours }: ContactIn
                 className="inline-flex items-center gap-1 text-[#F9AF17] hover:text-[#013036] text-sm font-medium mt-1 transition-colors"
               >
                 {t('directions') || 'Get Directions'} →
-              </a>
-            </div>
-          </div>
-
-          {/* Email */}
-          <div className="flex items-start gap-3 md:gap-4">
-            <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#CCE3C3]/30 border border-[#CCE3C3] flex items-center justify-center">
-              <Mail className="w-4 h-4 md:w-5 md:h-5 text-[#013036]" />
-            </div>
-            <div className="pt-0.5">
-              <p className="font-bold text-[#013036] text-sm md:text-base">
-                {t('email_label') || 'Email'}
-              </p>
-              <a
-                href={`mailto:${settings.email}`}
-                className="text-gray-600 hover:text-[#F9AF17] text-sm md:text-base mt-0.5 block transition-colors"
-              >
-                {settings.email}
               </a>
             </div>
           </div>

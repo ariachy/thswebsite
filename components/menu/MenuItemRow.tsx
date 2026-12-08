@@ -68,6 +68,8 @@ interface MenuItemRowProps {
   index: number;
   menuSettings: MenuSettings;
   orderingSettings: OrderingSettings;
+  /** Icon of the item's category, shown when the item has no photo */
+  fallbackIcon?: string | null;
 }
 
 export default function MenuItemRow({
@@ -76,6 +78,7 @@ export default function MenuItemRow({
   index,
   menuSettings,
   orderingSettings,
+  fallbackIcon,
 }: MenuItemRowProps) {
   const t = useTranslations('menu');
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -117,12 +120,14 @@ export default function MenuItemRow({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      className="bg-white rounded-xl border border-gray-100 overflow-hidden"
+      className="bg-white rounded-xl border border-gray-100 overflow-hidden md:h-full"
     >
-      <div className="flex flex-col md:flex-row">
+      {/* From tablet width up, every card in a category has the height of the tallest one
+          (the list is a grid with equal rows) and the photo fills the card top to bottom */}
+      <div className="flex flex-col md:flex-row md:h-full">
         {/* Image */}
-        <div className="relative w-full md:w-64 lg:w-72 flex-shrink-0">
-          <div className="aspect-[4/3] relative overflow-hidden bg-gray-50">
+        <div className="relative w-full md:w-64 lg:w-72 flex-shrink-0 md:flex">
+          <div className="aspect-[4/3] md:aspect-auto md:flex-1 md:min-h-[12rem] lg:min-h-[13.5rem] relative overflow-hidden bg-gray-50">
             {item.image && !imageError ? (
               <>
                 {!imageLoaded && (
@@ -142,8 +147,22 @@ export default function MenuItemRow({
                 />
               </>
             ) : (
-              <div className="w-full h-full bg-gradient-to-br from-brand-secondary/30 to-brand-secondary/10 flex items-center justify-center">
-                <span className="text-5xl">🥗</span>
+              // No photo: show the category's icon (a cup for hot drinks, a glass
+              // for wines...) over a faint salad bowl, instead of an empty box
+              <div className="relative w-full h-full bg-gradient-to-br from-brand-secondary/30 to-brand-secondary/10 flex items-center justify-center overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/menu/Categories/salad-icon.svg"
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute -right-8 -bottom-8 w-44 h-44 opacity-[0.08] pointer-events-none select-none"
+                />
+                {fallbackIcon ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={fallbackIcon} alt="" aria-hidden="true" className="relative w-20 h-20 md:w-24 md:h-24 opacity-80" />
+                ) : (
+                  <span className="relative text-5xl">🥗</span>
+                )}
               </div>
             )}
           </div>

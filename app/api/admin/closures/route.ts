@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
+import { getSessionFromRequest } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 
 // Helper: Normalize date to midnight UTC
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
 // POST - Add closure
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession();
+    const session = await getSessionFromRequest(request);
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
 // PUT - Update closure
 export async function PUT(request: NextRequest) {
   try {
-    const session = await getServerSession();
+    const session = await getSessionFromRequest(request);
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -103,7 +103,7 @@ export async function PUT(request: NextRequest) {
 // DELETE - Remove closure
 export async function DELETE(request: NextRequest) {
   try {
-    const session = await getServerSession();
+    const session = await getSessionFromRequest(request);
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

@@ -97,6 +97,7 @@ interface ImageUploadProps {
 
 export function ImageUpload({ label, value, onChange, onClear }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
+  const [broken, setBroken] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
 
   const handleUpload = async (file: File) => {
@@ -106,7 +107,7 @@ export function ImageUpload({ label, value, onChange, onClear }: ImageUploadProp
       fd.append('file', file);
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
       const data = await res.json();
-      if (data.url) onChange(data.url);
+      if (data.url || data.path) onChange(data.url || data.path);
     } catch (e) {
       console.error('Upload failed:', e);
     }
@@ -116,9 +117,12 @@ export function ImageUpload({ label, value, onChange, onClear }: ImageUploadProp
   return (
     <div className="space-y-2">
       <label className="block text-sm font-medium text-gray-700">{label}</label>
+      {value && broken && (
+        <p className="text-sm text-red-600">This image could not be displayed. Check the file or address before saving.</p>
+      )}
       {value && (
         <div className="relative inline-block">
-          <img src={value} alt="" className="h-24 w-auto rounded-lg border object-cover" />
+          <img src={value} alt="" className="h-24 w-auto rounded-lg border object-cover" onLoad={() => setBroken(false)} onError={() => setBroken(true)} />
           {onClear && (
             <button onClick={onClear} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
               <X className="w-3 h-3" />

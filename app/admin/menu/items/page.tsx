@@ -88,6 +88,7 @@ export default function MenuItemsPage() {
   const [saving, setSaving] = useState(false);
   const [imageMode, setImageMode] = useState<'upload' | 'url'>('upload');
   const [uploading, setUploading] = useState(false);
+  const [imageBroken, setImageBroken] = useState(false);
 
   const [formData, setFormData] = useState({
     slug: '',
@@ -262,9 +263,14 @@ export default function MenuItemsPage() {
 
     setUploading(true);
     try {
+      const selectedCat = categories.find(c => c.id === formData.categoryId);
       const uploadFormData = new FormData();
       uploadFormData.append('file', file);
-      uploadFormData.append('folder', 'menu');
+      uploadFormData.append('page', 'menu');
+      uploadFormData.append('section', 'items');
+      if (selectedCat?.slug) {
+        uploadFormData.append('category', selectedCat.slug);
+      }
 
       const res = await fetch('/api/admin/upload', {
         method: 'POST',
@@ -679,7 +685,10 @@ export default function MenuItemsPage() {
                       setFormData({
                         ...formData,
                         name_en: e.target.value,
-                        slug: formData.slug || generateSlug(e.target.value),
+                        slug:
+                          !editingItem && (!formData.slug || formData.slug === generateSlug(formData.name_en))
+                            ? generateSlug(e.target.value)
+                            : formData.slug,
                       });
                     }}
                     required
@@ -922,6 +931,10 @@ export default function MenuItemsPage() {
                   />
                 )}
 
+                {formData.image && imageBroken && (
+                  <p className="mt-2 text-sm text-red-600">This image could not be displayed. Check the file or address before saving.</p>
+                )}
+
                 {/* Preview */}
                 {formData.image && (
                   <div className="mt-2 relative inline-block">
@@ -931,6 +944,8 @@ export default function MenuItemsPage() {
                         alt="Preview"
                         fill
                         className="object-cover"
+                        onLoad={() => setImageBroken(false)}
+                        onError={() => setImageBroken(true)}
                       />
                     </div>
                     <button

@@ -3,8 +3,7 @@ import { writeFile, mkdir } from 'fs/promises';
 import { existsSync } from 'fs';
 import path from 'path';
 import sharp from 'sharp';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getSessionFromRequest } from '@/lib/auth';
 import { checkRateLimit, getClientIP, RATE_LIMITS } from '@/lib/rate-limit';
 
 // Maximum file size: 10MB
@@ -50,7 +49,7 @@ export async function POST(request: NextRequest) {
     // ========================================
     // 1. AUTHENTICATION CHECK
     // ========================================
-    const session = await getServerSession(authOptions);
+    const session = await getSessionFromRequest(request);
     if (!session) {
       return NextResponse.json(
         { error: 'Unauthorized' },

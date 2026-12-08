@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Send the email
-    const emailSubject = subject || `Re: ${type === 'contact' ? (lead.subject || 'Your message') : 'Your catering inquiry'} — The Happy Salad`;
+    const emailSubject = subject || `Re: ${type === 'contact' ? (lead.subject || 'Your message') : 'Your catering inquiry'} | The Happy Salad`;
     const sentVia = type === 'catering' ? 'catering' : 'info';
 
     const sent = await sendAdminReply({

@@ -112,3 +112,12 @@ credentials/
 # package-lock.json
 # yarn.lock
 # pnpm-lock.yaml
+
+# Production settings copy (CRITICAL - NEVER COMMIT): holds passwords and keys
+-THS.env
+*.env
+*.env.*
+!.env.example
+
+# Screenshots saved by Claude
+Claude outputs/

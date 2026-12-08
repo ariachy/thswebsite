@@ -3,12 +3,44 @@
 import { useEffect, useState } from 'react';
 import Script from 'next/script';
 import { getConsent } from '@/lib/cookies';
+import { trackEvent, eventForHref } from '@/lib/track';
 
 // ============================================
 // TrackingScripts
 // Conditionally loads GTM, GA4, Meta Pixel
-// based on cookie consent + admin settings
+// based on cookie consent + admin settings.
+//
+// - Nothing loads until the visitor has answered the cookie banner.
+// - Google Consent Mode v2 signals are set from that answer before any
+//   Google tag runs (analytics -> analytics_storage, marketing ->
+//   ad_storage / ad_user_data / ad_personalization).
+// - Clicks on directions, pickup and Uber Eats links are reported as
+//   click_directions, click_pickup_app and click_uber_eats.
 // ============================================
+
+/** Consent Mode v2: default everything to denied, then apply the visitor's choice. */
+function consentModeSnippet(analytics: boolean, marketing: boolean, mode: 'gtm' | 'ga4'): string {
+  const a = analytics ? 'granted' : 'denied';
+  const m = marketing ? 'granted' : 'denied';
+  return `
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    window.gtag = window.gtag || gtag;
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied'
+    });
+    gtag('consent', 'update', {
+      ad_storage: '${m}',
+      ad_user_data: '${m}',
+      ad_personalization: '${m}',
+      analytics_storage: '${a}'
+    });
+    window.__thsTracking = '${mode}';
+  `;
+}
 
 interface TrackingSettings {
   gtmId: string;
@@ -52,6 +84,25 @@ export default function TrackingScripts() {
     }
   }, []);
 
+  // Report clicks on the links that matter for the campaign. One listener
+  // covers every such link on the page, including buttons edited in the admin.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const link = target?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!link) return;
+      const eventName = eventForHref(link.href);
+      if (!eventName) return;
+      trackEvent(eventName, {
+        link_url: link.href,
+        link_text: (link.textContent || '').trim().slice(0, 60),
+        page_path: window.location.pathname,
+      });
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
+
   // No settings loaded yet or no consent
   if (!settings || !consent) return null;
 
@@ -60,14 +111,17 @@ export default function TrackingScripts() {
 
   return (
     <>
-      {/* ===== Google Tag Manager (Analytics) ===== */}
-      {hasAnalytics && settings.gtmId && (
+      {/* ===== Google Tag Manager =====
+          Loads when the visitor accepted analytics or marketing; the consent
+          signals above tell each tag inside GTM what it may do. */}
+      {(hasAnalytics || hasMarketing) && settings.gtmId && (
         <>
           <Script
             id="gtm-script"
             strategy="afterInteractive"
             dangerouslySetInnerHTML={{
               __html: `
+                ${consentModeSnippet(hasAnalytics, hasMarketing, 'gtm')}
                 (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
                 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
                 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -99,8 +153,7 @@ export default function TrackingScripts() {
             strategy="afterInteractive"
             dangerouslySetInnerHTML={{
               __html: `
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
+                ${consentModeSnippet(hasAnalytics, hasMarketing, 'ga4')}
                 gtag('js', new Date());
                 gtag('config', '${settings.ga4Id}', {
                   anonymize_ip: true,

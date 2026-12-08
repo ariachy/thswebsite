@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { X, Shield, ChevronDown, ChevronUp } from 'lucide-react';
 import Link from 'next/link';
-import { getConsent, setConsent } from '@/lib/cookies';
+import { getConsent, setConsent, clearTrackingCookies, revokeConsent } from '@/lib/cookies';
 
 // ============================================
 // Types
@@ -51,11 +51,16 @@ export default function CookieConsent() {
 
   const handleRejectAll = useCallback(() => {
     setConsent({ analytics: false, marketing: false });
+    clearTrackingCookies();
     setVisible(false);
   }, []);
 
   const handleSavePrefs = useCallback(() => {
     setConsent(prefs);
+    const refused: Array<'analytics' | 'marketing'> = [];
+    if (!prefs.analytics) refused.push('analytics');
+    if (!prefs.marketing) refused.push('marketing');
+    clearTrackingCookies(refused);
     setVisible(false);
     if (prefs.analytics || prefs.marketing) {
       window.location.reload();
@@ -202,8 +207,8 @@ export function CookieSettingsButton() {
   const t = useTranslations('cookies');
 
   const handleClick = () => {
-    // Remove existing consent to re-show banner
-    document.cookie = 'ths_cookie_consent=; path=/; max-age=0';
+    // Remove existing consent (and tracking cookies) to re-show banner
+    revokeConsent();
     window.location.reload();
   };
 

@@ -181,11 +181,14 @@ export default function DeliverySection({
 }: DeliverySectionProps) {
   const t = useTranslations('home.delivery');
   const locale = useLocale();
-  const [settings, setSettings] = useState<Settings>(
-    initialSettings && Object.keys(initialSettings).length > 0
-      ? { ...defaultSettings, ...initialSettings } as Settings
-      : defaultSettings
-  );
+  const [settings, setSettings] = useState<Settings>(() => {
+    if (!initialSettings || Object.keys(initialSettings).length === 0) return defaultSettings;
+    return {
+      uberEatsUrl: initialSettings.uberEatsUrl || initialSettings.ubereats_url || initialSettings.uber_eats_url || defaultSettings.uberEatsUrl,
+      uberEatsRating: initialSettings.uberEatsRating || initialSettings.ubereats_rating || defaultSettings.uberEatsRating,
+      uberEatsReviews: initialSettings.uberEatsReviews || initialSettings.ubereats_reviews || defaultSettings.uberEatsReviews,
+    };
+  });
   const [hoursData, setHoursData] = useState<HoursData | null>(
     initialHours?.delivery?.currentStatus ? initialHours : null
   );

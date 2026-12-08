@@ -2,7 +2,7 @@
 
 import { useTranslations, useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
-import { MapPin, Mail, Clock, ExternalLink, AlertTriangle, UtensilsCrossed } from 'lucide-react';
+import { MapPin, Clock, ExternalLink, AlertTriangle, UtensilsCrossed } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface CurrentStatus {
@@ -37,19 +37,27 @@ interface HoursData {
 }
 
 interface Settings {
-  email: string;
   address: string;
   businessHours: string;
   googleMapsUrl: string;
   googleMapsEmbed: string;
+  googleReviewUrl: string;
+  googleRating: string;
+  uberEatsUrl: string;
+  uberEatsRating: string;
+  uberEatsReviews: string;
 }
 
 const defaultSettings: Settings = {
-  email: 'info@thehappysalad.com',
   address: 'R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa',
   businessHours: 'Monday - Sunday\n12:00 - 22:00',
-  googleMapsUrl: 'https://goo.gl/maps/dWWxBivaEnkbBoEe8',
+  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=The%20Happy%20Salad&query_place_id=ChIJfet2fj4GfYURsj_EmRHAK6w',
   googleMapsEmbed: '',
+  googleReviewUrl: '',
+  googleRating: '',
+  uberEatsUrl: 'https://www.ubereats.com/store/the-happy-salad/WBxVjj6yV1mNjGPf9YglZw',
+  uberEatsRating: '',
+  uberEatsReviews: '',
 };
 
 // Day name translations
@@ -76,16 +84,28 @@ const parseNewlines = (text: string): string => {
 interface FindUsSectionProps {
   initialSettings?: Record<string, string>;
   initialHours?: any;
+  /** Show the small "Also on Uber Eats" card under the map (default: true) */
+  showDelivery?: boolean;
 }
 
-export default function FindUsSection({ initialSettings, initialHours }: FindUsSectionProps) {
+export default function FindUsSection({ initialSettings, initialHours, showDelivery = true }: FindUsSectionProps) {
   const t = useTranslations('home.findUs');
+  const tDelivery = useTranslations('home.delivery');
   const locale = useLocale();
-  const [settings, setSettings] = useState<Settings>(
-    initialSettings && Object.keys(initialSettings).length > 0
-      ? { ...defaultSettings, ...initialSettings } as Settings
-      : defaultSettings
-  );
+  const [settings, setSettings] = useState<Settings>(() => {
+    if (!initialSettings || Object.keys(initialSettings).length === 0) return defaultSettings;
+    return {
+      address: initialSettings.address || initialSettings.business_address || defaultSettings.address,
+      businessHours: initialSettings.businessHours || initialSettings.business_hours || defaultSettings.businessHours,
+      googleMapsUrl: initialSettings.googleMapsUrl || initialSettings.google_maps_link || initialSettings.google_maps_url || defaultSettings.googleMapsUrl,
+      googleMapsEmbed: initialSettings.googleMapsEmbed || initialSettings.google_maps_embed || defaultSettings.googleMapsEmbed,
+      googleReviewUrl: initialSettings.googleReviewUrl || initialSettings.google_review_url || defaultSettings.googleReviewUrl,
+      googleRating: initialSettings.googleRating || initialSettings.google_rating || defaultSettings.googleRating,
+      uberEatsUrl: initialSettings.uberEatsUrl || initialSettings.ubereats_url || defaultSettings.uberEatsUrl,
+      uberEatsRating: initialSettings.uberEatsRating || initialSettings.ubereats_rating || defaultSettings.uberEatsRating,
+      uberEatsReviews: initialSettings.uberEatsReviews || initialSettings.ubereats_reviews || defaultSettings.uberEatsReviews,
+    };
+  });
   const [hoursData, setHoursData] = useState<HoursData | null>(initialHours || null);
   const [isLoading, setIsLoading] = useState(!(initialSettings && initialHours));
 
@@ -97,11 +117,15 @@ export default function FindUsSection({ initialSettings, initialHours }: FindUsS
         if (settingsRes.ok) {
           const data = await settingsRes.json();
           setSettings({
-            email: data.email || data.business_email || defaultSettings.email,
             address: data.address || data.business_address || defaultSettings.address,
             businessHours: data.businessHours || data.business_hours || defaultSettings.businessHours,
             googleMapsUrl: data.googleMapsLink || data.google_maps_link || data.googleMapsUrl || defaultSettings.googleMapsUrl,
             googleMapsEmbed: data.googleMapsEmbed || data.google_maps_embed || '',
+            googleReviewUrl: data.googleReviewUrl || data.google_review_url || '',
+            googleRating: data.googleRating || data.google_rating || '',
+            uberEatsUrl: data.uberEatsUrl || data.ubereats_url || defaultSettings.uberEatsUrl,
+            uberEatsRating: data.uberEatsRating || data.ubereats_rating || '',
+            uberEatsReviews: data.uberEatsReviews || data.ubereats_reviews || '',
           });
         }
 
@@ -253,6 +277,14 @@ export default function FindUsSection({ initialSettings, initialHours }: FindUsS
                   {getLocalizedStatus(dineInStatus)}
                 </span>
               )}
+
+              {/* Google rating: only shown when a value is saved in the admin settings */}
+              {settings.googleRating && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-semibold bg-white text-brand-primary">
+                  <span>⭐</span>
+                  {settings.googleRating}/5 {t('onGoogle')}
+                </span>
+              )}
             </div>
 
             {/* Title & Description - centered on mobile */}
@@ -294,7 +326,7 @@ export default function FindUsSection({ initialSettings, initialHours }: FindUsS
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-brand-accent hover:text-brand-accent-dark text-xs sm:text-sm font-medium"
                   >
-                    Get directions <ExternalLink className="w-3 h-3" />
+                    {t('getDirections')} <ExternalLink className="w-3 h-3" />
                   </a>
                 </p>
               </div>
@@ -307,17 +339,71 @@ export default function FindUsSection({ initialSettings, initialHours }: FindUsS
                 </p>
               </div>
 
-              {/* Email */}
+              {/* Google Review */}
+              {settings.googleReviewUrl && (
+                <a
+                  href={settings.googleReviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 sm:gap-3 text-gray-700 hover:text-brand-accent transition-colors text-sm sm:text-base w-fit"
+                >
+                  <span className="text-brand-accent text-base sm:text-lg">⭐</span>
+                  {locale === 'pt' ? 'Avalie-nos no Google' : locale === 'fr' ? 'Donnez-nous votre avis' : locale === 'it' ? 'Recensiscici su Google' : 'Review us on Google'}
+                  <ExternalLink className="w-3 h-3 text-brand-accent" />
+                </a>
+              )}
+
+            </div>
+
+            {/* Main action: get people to the door */}
+            <div className="mt-6 sm:mt-8 flex justify-center lg:justify-start">
               <a
-                href={`mailto:${settings.email}`}
-                className="flex items-center gap-2 sm:gap-3 text-gray-700 hover:text-brand-accent transition-colors text-sm sm:text-base w-fit"
+                href={settings.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary text-sm sm:text-base px-6 py-3"
               >
-                <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-brand-accent flex-shrink-0" />
-                {settings.email}
+                {t('getDirections')}
               </a>
             </div>
           </motion.div>
         </div>
+
+        {/* Delivery, kept deliberately small: the restaurant comes first */}
+        {showDelivery && settings.uberEatsUrl && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.15 }}
+            className="mt-8 sm:mt-10 lg:mt-12 rounded-xl sm:rounded-2xl bg-white/60 px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-6"
+          >
+            <div className="text-center sm:text-left">
+              <span className="badge badge-primary w-fit mb-1.5">{tDelivery('badge')}</span>
+              <h3 className="text-base sm:text-lg font-bold text-brand-primary">
+                {tDelivery('alsoTitle')}
+              </h3>
+              {settings.uberEatsRating && (
+                <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
+                  <span>⭐</span>{' '}
+                  <span className="font-semibold text-brand-primary">{settings.uberEatsRating}</span>
+                  {settings.uberEatsReviews
+                    ? ` · ${settings.uberEatsReviews} ${tDelivery('reviewsOn')}`
+                    : ` · Uber Eats`}
+                </p>
+              )}
+            </div>
+            <a
+              href={settings.uberEatsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 self-center px-5 py-2.5 border-2 border-brand-primary text-brand-primary text-xs sm:text-sm font-bold rounded-full hover:bg-brand-primary hover:text-white transition-colors duration-200"
+            >
+              {tDelivery('orderButton')}
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </motion.div>
+        )}
       </div>
     </section>
   );

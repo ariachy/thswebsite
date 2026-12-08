@@ -30,6 +30,8 @@ export default function TaglineBar({ initialData }: TaglineBarProps) {
   const textRef = useRef<HTMLParagraphElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [fontSize, setFontSize] = useState(16);
+  // True when the text is too long for one line even at the smallest size (phones)
+  const [wrap, setWrap] = useState(false);
 
   useEffect(() => {
     if (initialData) return;
@@ -56,19 +58,28 @@ export default function TaglineBar({ initialData }: TaglineBarProps) {
   useEffect(() => {
     const fitText = () => {
       if (!textRef.current || !containerRef.current) return;
-      const containerWidth = containerRef.current.offsetWidth;
+      // Room the text really has: the line itself, not the container with its side padding
+      const containerWidth = textRef.current.clientWidth;
       
       // Start from a large size and reduce until it fits in one line
       let size = 38; // start at max - bigger default
       const minSize = 13;
       
+      // Always measure on one line
+      textRef.current.style.whiteSpace = 'nowrap';
       textRef.current.style.fontSize = `${size}px`;
       
       while (textRef.current.scrollWidth > containerWidth && size > minSize) {
         size -= 0.5;
         textRef.current.style.fontSize = `${size}px`;
       }
+
+      // Still too long at the smallest size: use two lines instead of cutting the text off
+      const needsWrap = textRef.current.scrollWidth > containerWidth;
+      if (needsWrap) size = 15;
+      textRef.current.style.whiteSpace = '';
       
+      setWrap(needsWrap);
       setFontSize(size);
     };
 
@@ -77,25 +88,11 @@ export default function TaglineBar({ initialData }: TaglineBarProps) {
     return () => window.removeEventListener('resize', fitText);
   }, [text]);
 
-  // Parse text to add accent colors
-  const renderColoredText = (text: string) => {
-    const parts = text.split(/(\*[^*]+\*)/g);
-    
-    return parts.map((part, index) => {
-      if (part.startsWith('*') && part.endsWith('*')) {
-        return (
-          <span key={index} className="text-brand-accent">
-            {part.slice(1, -1)}
-          </span>
-        );
-      }
-      return (
-        <span key={index} className="text-brand-primary">
-          {part}
-        </span>
-      );
-    });
-  };
+  // The whole sentence is shown in one colour. The * marks around words in the
+  // text used to switch those words to the accent colour; now they are only removed.
+  const renderColoredText = (text: string) => (
+    <span className="text-brand-primary">{text.replace(/\*/g, '')}</span>
+  );
 
   return (
     <section className="py-2.5 sm:py-4 md:py-8 bg-brand-secondary">
@@ -109,7 +106,7 @@ export default function TaglineBar({ initialData }: TaglineBarProps) {
         >
           <p
             ref={textRef}
-            className="font-bold leading-snug whitespace-nowrap overflow-hidden"
+            className={`font-bold leading-snug ${wrap ? 'whitespace-normal' : 'whitespace-nowrap overflow-hidden'}`}
             style={{ fontSize: `${fontSize}px` }}
           >
             {renderColoredText(text)}

@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import HoneypotField from '@/components/shared/HoneypotField';
 import { useRecaptcha } from '@/lib/useRecaptcha';
+import { trackEvent } from '@/lib/track';
 
 // Guest count options
 const guestCountOptions = ['0-10', '10-20', '20-30', '30-50', '50+'];
@@ -68,6 +69,7 @@ export default function CateringForm({ eventTypes }: CateringFormProps) {
 
       if (response.ok) {
         setStatus('success');
+        trackEvent('generate_lead', { form_type: 'catering' });
         setFormData({
           name: '',
           email: '',

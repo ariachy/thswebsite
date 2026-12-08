@@ -32,11 +32,11 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['Avenir', 'Roboto', 'system-ui', 'sans-serif'],
-        avenir: ['Avenir', 'Roboto', 'sans-serif'],
-        roboto: ['Roboto', 'sans-serif'],
-        heading: ['Avenir', 'Roboto', 'sans-serif'],
-        body: ['Avenir', 'Roboto', 'sans-serif'],
+        sans: ['Avenir', 'var(--font-roboto)', 'Roboto', 'system-ui', 'sans-serif'],
+        avenir: ['Avenir', 'var(--font-roboto)', 'Roboto', 'sans-serif'],
+        roboto: ['var(--font-roboto)', 'Roboto', 'sans-serif'],
+        heading: ['Avenir', 'var(--font-roboto)', 'Roboto', 'sans-serif'],
+        body: ['Avenir', 'var(--font-roboto)', 'Roboto', 'sans-serif'],
       },
       animation: {
         'float': 'float 3s ease-in-out infinite',

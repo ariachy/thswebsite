@@ -96,7 +96,6 @@ export function generateRestaurantStructuredData() {
     name: 'The Happy Salad',
     image: 'https://thehappysalad.com/images/logo.png',
     url: 'https://thehappysalad.com',
-    telephone: '+351961111383',
     email: 'info@thehappysalad.com',
     address: {
       '@type': 'PostalAddress',
@@ -107,8 +106,8 @@ export function generateRestaurantStructuredData() {
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 38.7267,
-      longitude: -9.1403,
+      latitude: 38.7303,
+      longitude: -9.1497,
     },
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',

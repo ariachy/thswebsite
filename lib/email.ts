@@ -234,7 +234,7 @@ export async function sendContactEmails(data: {
   if (await isAutoReplyEnabled()) {
     await sendEmail('noreply', {
       to: data.email,
-      subject: `We received your message — ${businessName}`,
+      subject: `We received your message | ${businessName}`,
       html: wrapInTemplate(businessName, `
         <h2 style="margin:0 0 16px;color:#013036;font-size:20px;">Thank you, ${data.name}! 🌿</h2>
         <p style="color:#333;line-height:1.6;margin:0 0 16px;">
@@ -311,7 +311,7 @@ export async function sendCateringEmails(data: {
   if (await isAutoReplyEnabled()) {
     await sendEmail('noreply', {
       to: data.email,
-      subject: `Catering inquiry received — ${businessName}`,
+      subject: `Catering inquiry received | ${businessName}`,
       html: wrapInTemplate(businessName, `
         <h2 style="margin:0 0 16px;color:#013036;font-size:20px;">Thank you for your catering inquiry, ${data.name}! 🎉</h2>
         <p style="color:#333;line-height:1.6;margin:0 0 16px;">

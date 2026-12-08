@@ -1,43 +1,36 @@
 # ============================================================
 # The Happy Salad - robots.txt
 # https://thehappysalad.com/robots.txt
-# Last Updated: February 17, 2026
+# Last Updated: March 1, 2026
 # ============================================================
 
 # Default: Allow all well-behaved crawlers
 User-agent: *
 
-# Allow public pages
+# Allow everything public
 Allow: /
-Allow: /menu
-Allow: /concept
-Allow: /contact
-Allow: /catering
-Allow: /en/
-Allow: /pt/
-Allow: /fr/
-Allow: /it/
 
-# Allow static assets (CSS, JS, fonts) for page rendering
+# Allow Next.js static assets (CSS, JS, fonts — needed for rendering)
 Allow: /_next/static/
 
 # Block admin panel
-Disallow: /admin
 Disallow: /admin/
 
 # Block API routes
 Disallow: /api/
-Disallow: /api/admin/
 
-# Block Next.js internal data routes (but not static assets)
+# Block Next.js internal data routes
 Disallow: /_next/data/
 
-# Block PHP apps (internal employee tools)
+# Block internal employee tools
 Disallow: /cost-tracker/
-Disallow: /thehappylinks/
 Disallow: /employees_area/
+Disallow: /thehappylinks/
 
-# Block common non-public paths
+# Block old PHP pages (redirects handle these, but belt-and-suspenders)
+Disallow: /*.php$
+
+# Block sensitive files
 Disallow: /prisma/
 Disallow: /scripts/
 Disallow: /node_modules/
@@ -46,72 +39,42 @@ Disallow: /*.json$
 Disallow: /*.db$
 
 # ============================================================
-# Specific Bot Rules
+# Google
 # ============================================================
 
-# Google (allow everything public)
 User-agent: Googlebot
 Allow: /
 Allow: /_next/static/
-Disallow: /_next/data/
-Disallow: /admin
+Disallow: /admin/
 Disallow: /api/
+Disallow: /_next/data/
 Disallow: /cost-tracker/
-Disallow: /thehappylinks/
 Disallow: /employees_area/
+Disallow: /thehappylinks/
 
-# Google Images (allow menu images)
 User-agent: Googlebot-Image
 Allow: /images/
 Allow: /uploads/
-Disallow: /admin
+Disallow: /admin/
 Disallow: /api/
 
+# ============================================================
 # Bing
+# ============================================================
+
 User-agent: Bingbot
 Allow: /
 Allow: /_next/static/
-Disallow: /_next/data/
-Disallow: /admin
+Disallow: /admin/
 Disallow: /api/
+Disallow: /_next/data/
 Disallow: /cost-tracker/
-Disallow: /thehappylinks/
 Disallow: /employees_area/
+Disallow: /thehappylinks/
 
-# Block AI training crawlers
-User-agent: GPTBot
-Disallow: /
-
-User-agent: ChatGPT-User
-Disallow: /
-
-User-agent: CCBot
-Disallow: /
-
-User-agent: anthropic-ai
-Disallow: /
-
-User-agent: Google-Extended
-Disallow: /
-
-User-agent: FacebookBot
-Disallow: /
-
-User-agent: Bytespider
-Disallow: /
-
-User-agent: ClaudeBot
-Disallow: /
-
-User-agent: cohere-ai
-Disallow: /
-
-# Block aggressive/bad bots
-User-agent: AhrefsBot
-Disallow: /
-
-User-agent: SemrushBot
-Disallow: /
+# ============================================================
+# Block aggressive/scraper bots
+# ============================================================
 
 User-agent: DotBot
 Disallow: /
@@ -120,9 +83,6 @@ User-agent: MJ12bot
 Disallow: /
 
 User-agent: BLEXBot
-Disallow: /
-
-User-agent: SearchmetricsBot
 Disallow: /
 
 # ============================================================

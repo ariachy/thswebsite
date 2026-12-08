@@ -7,7 +7,8 @@
     "submit": "Envoyer",
     "readMore": "Lire Plus",
     "backToHome": "Retour à l'Accueil",
-    "comingSoon": "Bientôt Disponible"
+    "comingSoon": "Bientôt Disponible",
+    "findUs": "Nous trouver"
   },
   "nav": {
     "home": "Accueil",
@@ -23,7 +24,7 @@
     },
     "concept": {
       "title": "Satisfaites Vos Envies, Pas Votre Culpabilité",
-      "description": "Nous croyons que bien manger ne devrait jamais ressembler à un compromis. Nos repas sont conçus pour satisfaire une vraie faim avec de vraies saveurs — sans restrictions, sans culpabilité, juste de la nourriture qui vous fait sentir incroyable.",
+      "description": "Nous croyons que bien manger ne devrait jamais ressembler à un compromis. Nos repas sont conçus pour satisfaire une vraie faim avec de vraies saveurs : sans restrictions, sans culpabilité, juste de la nourriture qui vous fait sentir incroyable.",
       "learnMore": "Découvrez Notre Histoire"
     },
     "featured": {
@@ -32,7 +33,7 @@
     },
     "whyUs": {
       "title": "Pourquoi The Happy Salad?",
-      "subtitle": "Des ingrédients frais, des saveurs audacieuses et des repas qui vous font du bien — c'est notre promesse."
+      "subtitle": "Des ingrédients frais, des saveurs audacieuses et des repas qui vous font du bien. C'est notre promesse."
     },
     "delivery": {
       "badge": "Livraison Disponible",
@@ -42,7 +43,9 @@
       "freshBadge": "Frais Chaque Jour",
       "yourWay": "À Votre Façon",
       "ratingLabel": "Note",
-      "openNow": "Ouvert Maintenant"
+      "openNow": "Ouvert Maintenant",
+      "alsoTitle": "Aussi sur Uber Eats",
+      "reviewsOn": "avis sur Uber Eats"
     },
     "findUs": {
       "dineIn": "Sur Place",
@@ -52,7 +55,8 @@
       "hours": "Horaires",
       "email": "Email",
       "monSun": "Lun - Dim",
-      "getDirections": "Obtenir l'Itinéraire"
+      "getDirections": "Obtenir l'Itinéraire",
+      "onGoogle": "sur Google"
     }
   },
   "menu": {
@@ -89,10 +93,10 @@
   },
   "catering": {
     "title": "Traiteur",
-    "subtitle": "Bientôt Disponible",
+    "subtitle": "Disponible",
     "heroTitle": "Services de Traiteur",
     "heroSubtitle": "Apporter des repas heureux et sains à vos événements",
-    "description": "Nous sommes ravis d'annoncer que les services de traiteur seront bientôt disponibles! Que vous planifiez un événement d'entreprise, une fête privée ou un déjeuner de bureau, nous apporterons les mêmes saveurs fraîches et délicieuses que vous aimez.",
+    "description": "Vous préparez un événement d'entreprise, une fête privée ou un déjeuner au bureau ? Nous assurons le service traiteur avec la même cuisine fraîche et délicieuse que vous aimez. Parlez-nous de votre événement et nous vous répondrons avec une proposition.",
     "features": {
       "fresh": {
         "title": "Frais et Sain",
@@ -108,7 +112,7 @@
       }
     },
     "form": {
-      "title": "Être Notifié",
+      "title": "Demander un Devis",
       "name": "Nom",
       "namePlaceholder": "Votre nom complet",
       "email": "Email",
@@ -122,12 +126,13 @@
       "guests": "invités",
       "message": "Message",
       "messagePlaceholder": "Parlez-nous de votre événement (optionnel)",
-      "submit": "Me Notifier",
+      "submit": "Envoyer la Demande",
       "submitting": "Envoi en cours...",
       "successTitle": "Merci!",
-      "successMessage": "Nous vous informerons dès que nos services de traiteur seront lancés. Nous avons hâte de vous servir!",
+      "successMessage": "Nous avons bien reçu votre demande et vous répondrons sous 24 à 48 heures.",
       "errorMessage": "Une erreur s'est produite. Veuillez réessayer."
-    }
+    },
+    "bottomText": "Une petite faim tout de suite ? Venez manger chez nous."
   },
   "blog": {
     "title": "Blog",
@@ -205,7 +210,9 @@
     "orderOnline": "Commander en Ligne",
     "getDirections": "Obtenir l'Itinéraire",
     "allRightsReserved": "Tous droits réservés.",
-    "privacyPolicy": "Politique de Confidentialité"
+    "privacyPolicy": "Politique de Confidentialité",
+    "visitUs": "Visitez-nous",
+    "reviewUs": "Donnez votre avis sur Google"
   },
   "errors": {
     "notFound": {
@@ -214,30 +221,29 @@
       "backHome": "Retour à l'Accueil"
     }
   },
-  
-"cookies": {
-  "title": "Préférences de Cookies",
-  "description": "Nous utilisons des cookies pour améliorer votre expérience. Les cookies analytiques et marketing ne sont activés qu'avec votre consentement. Lisez notre",
-  "privacyLink": "Politique de Confidentialité",
-  "acceptAll": "Tout Accepter",
-  "rejectAll": "Tout Refuser",
-  "managePreferences": "Gérer les Préférences",
-  "savePreferences": "Enregistrer les Préférences",
-  "settingsLink": "Paramètres des Cookies",
-  "alwaysOn": "Toujours Actif",
-  "categories": {
-    "necessary": {
-      "title": "Nécessaires",
-      "description": "Essentiels au fonctionnement du site"
-    },
-    "analytics": {
-      "title": "Analytiques",
-      "description": "Nous aident à comprendre comment les visiteurs utilisent notre site"
-    },
-    "marketing": {
-      "title": "Marketing",
-      "description": "Utilisés pour la publicité pertinente"
+  "cookies": {
+    "title": "Préférences de Cookies",
+    "description": "Nous utilisons des cookies pour améliorer votre expérience. Les cookies analytiques et marketing ne sont activés qu'avec votre consentement. Lisez notre",
+    "privacyLink": "Politique de Confidentialité",
+    "acceptAll": "Tout Accepter",
+    "rejectAll": "Tout Refuser",
+    "managePreferences": "Gérer les Préférences",
+    "savePreferences": "Enregistrer les Préférences",
+    "settingsLink": "Paramètres des Cookies",
+    "alwaysOn": "Toujours Actif",
+    "categories": {
+      "necessary": {
+        "title": "Nécessaires",
+        "description": "Essentiels au fonctionnement du site"
+      },
+      "analytics": {
+        "title": "Analytiques",
+        "description": "Nous aident à comprendre comment les visiteurs utilisent notre site"
+      },
+      "marketing": {
+        "title": "Marketing",
+        "description": "Utilisés pour la publicité pertinente"
+      }
     }
   }
-}
 }

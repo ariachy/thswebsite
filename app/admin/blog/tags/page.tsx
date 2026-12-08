@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Save, Loader2, X, Tag, Eye, EyeOff } from 'lucide-react';
+import { Plus, Edit2, Trash2, Save, Loader2, X, Tag, Eye, EyeOff, AlertTriangle } from 'lucide-react';
 
 interface BlogTag {
   id: string;
@@ -24,6 +24,10 @@ export default function BlogTagsPage() {
   const [form, setForm] = useState<any>(emptyTag);
   const [saving, setSaving] = useState(false);
 
+  // Delete confirmation state
+  const [deleteConfirm, setDeleteConfirm] = useState<BlogTag | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
     fetchItems();
   }, []);
@@ -31,7 +35,10 @@ export default function BlogTagsPage() {
   const fetchItems = async () => {
     try {
       const res = await fetch('/api/admin/blog/tags');
-      if (res.ok) setItems(await res.json());
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) setItems(data);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -52,6 +59,10 @@ export default function BlogTagsPage() {
   };
 
   const handleSave = async () => {
+    if (!form.name_en?.trim()) {
+      alert('English name is required');
+      return;
+    }
     setSaving(true);
     try {
       if (!form.slug && form.name_en) {
@@ -70,19 +81,35 @@ export default function BlogTagsPage() {
         setShowModal(false);
         fetchItems();
       } else {
-        alert('Failed to save');
+        const data = await res.json();
+        alert(data.error || 'Failed to save');
       }
     } catch (e) {
-      alert('Error');
+      alert('Error saving tag');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Delete this tag?')) return;
-    await fetch(`/api/admin/blog/tags/${id}`, { method: 'DELETE' });
-    fetchItems();
+  const handleDelete = async () => {
+    if (!deleteConfirm) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/blog/tags/${deleteConfirm.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+        setDeleteConfirm(null);
+        fetchItems();
+      } else {
+        alert(data.error || 'Failed to delete');
+        setDeleteConfirm(null);
+      }
+    } catch (e) {
+      alert('Error deleting tag');
+      setDeleteConfirm(null);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const toggleActive = async (item: BlogTag) => {
@@ -142,18 +169,21 @@ export default function BlogTagsPage() {
                 <button
                   onClick={() => toggleActive(item)}
                   className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100"
+                  title={item.active ? 'Deactivate' : 'Activate'}
                 >
                   {item.active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 </button>
                 <button
                   onClick={() => openEdit(item)}
                   className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-blue-50"
+                  title="Edit"
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
                 <button
-                  onClick={() => handleDelete(item.id)}
+                  onClick={() => setDeleteConfirm(item)}
                   className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
+                  title="Delete"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -163,6 +193,62 @@ export default function BlogTagsPage() {
         </div>
       )}
 
+      {/* ==================== Delete Confirmation Modal ==================== */}
+      {deleteConfirm && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md m-4">
+            <div className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                  <AlertTriangle className="w-5 h-5 text-red-600" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-900">Delete Tag</h3>
+              </div>
+
+              {(deleteConfirm._count?.posts ?? 0) > 0 ? (
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+                  <p className="text-sm text-amber-800 font-medium">
+                    This tag cannot be deleted — it is linked to{' '}
+                    <strong>{deleteConfirm._count?.posts} post{(deleteConfirm._count?.posts ?? 0) > 1 ? 's' : ''}</strong>.
+                  </p>
+                  <p className="text-xs text-amber-700 mt-1">
+                    Remove the tag from all posts first, then try again.
+                  </p>
+                </div>
+              ) : (
+                <p className="text-gray-600 mb-4">
+                  Are you sure you want to delete <strong>"{deleteConfirm.name_en}"</strong>?
+                  This action cannot be undone.
+                </p>
+              )}
+            </div>
+            <div className="flex justify-end gap-3 p-6 border-t">
+              <button
+                onClick={() => setDeleteConfirm(null)}
+                className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium"
+              >
+                {(deleteConfirm._count?.posts ?? 0) > 0 ? 'Close' : 'Cancel'}
+              </button>
+              {(deleteConfirm._count?.posts ?? 0) === 0 && (
+                <button
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium disabled:opacity-50"
+                >
+                  {deleting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4" />
+                  )}
+                  Delete
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== Add/Edit Modal ==================== */}
       {showModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center pt-10 overflow-y-auto">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg m-4">
@@ -190,12 +276,13 @@ export default function BlogTagsPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-gray-500">🇬🇧 English</label>
+                    <label className="text-xs text-gray-500">🇬🇧 English *</label>
                     <input
                       type="text"
                       value={form.name_en}
                       onChange={(e) => updateForm('name_en', e.target.value)}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-accent"
+                      required
                     />
                   </div>
                   <div>

@@ -29,8 +29,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getSessionFromRequest } from '@/lib/auth';
 import sharp from 'sharp';
 import {
   validateUpload,
@@ -42,7 +41,7 @@ import {
 export async function POST(request: NextRequest) {
   try {
     // 1. Check authentication
-    const session = await getServerSession(authOptions);
+    const session = await getSessionFromRequest(request);
     if (!session) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
@@ -128,7 +127,7 @@ export async function POST(request: NextRequest) {
 // GET: List images in a folder
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSessionFromRequest(request);
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -176,7 +175,7 @@ export async function GET(request: NextRequest) {
 // DELETE: Remove an image
 export async function DELETE(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getSessionFromRequest(request);
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

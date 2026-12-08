@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getToken } from 'next-auth/jwt';
+import { checkAuth } from '@/lib/auth';
 import prisma from '@/lib/db';
-
-async function checkAuth(req: NextRequest) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET, cookieName: 'next-auth.session-token' });
-  return !!token;
-}
 
 const pageDefaults: Record<string, any> = {
   home: {
-    title_en: 'The Happy Salad - Healthy Food Delivery in Lisbon',
+    title_en: 'The Happy Salad - Lifestyle Food in Lisbon',
     title_pt: 'The Happy Salad - Entrega de Comida Saudável em Lisboa',
-    description_en: 'Fresh, healthy salads, wraps, and bowls delivered to your door in Lisbon. Made with locally sourced ingredients.',
+    description_en: 'Fresh salads, wraps, and lifestyle food delivered to your door in Lisbon. Made with locally sourced ingredients.',
     description_pt: 'Saladas frescas, wraps e bowls saudáveis entregues à sua porta em Lisboa. Feitos com ingredientes locais.',
   },
   menu: {
@@ -51,7 +46,10 @@ export async function GET(request: NextRequest) {
     if (!(await checkAuth(request))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const seoEntries = await prisma.pageSEO.findMany();
     const globalOgSetting = await prisma.setting.findUnique({ where: { key: 'default_og_image' } }).catch(() => null);
-    const globalOgImage = globalOgSetting ? JSON.parse(globalOgSetting.value) : '';
+    let globalOgImage = '';
+    if (globalOgSetting) {
+      try { globalOgImage = JSON.parse(globalOgSetting.value); } catch { globalOgImage = globalOgSetting.value || ''; }
+    }
 
     const pages = Object.keys(pageDefaults).map(slug => {
       const existing = seoEntries.find(e => e.pageSlug === slug);

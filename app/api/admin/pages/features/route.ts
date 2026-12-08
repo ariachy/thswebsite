@@ -1,15 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getToken } from 'next-auth/jwt';
+import { checkAuth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
-
-async function isAuth(req: NextRequest) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET, cookieName: 'next-auth.session-token' });
-  return !!token;
-}
 
 // GET /api/admin/pages/features?section=why_us
 export async function GET(req: NextRequest) {
-  if (!(await isAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await checkAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const section = req.nextUrl.searchParams.get('section');
   const where = section ? { section } : {};
   const cards = await prisma.featureCard.findMany({ where, orderBy: { order: 'asc' } });
@@ -17,7 +12,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await isAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await checkAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
     const body = await req.json();
     if (!body.section) return NextResponse.json({ error: 'section required' }, { status: 400 });

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Calendar, Clock, Tag, Search, X } from 'lucide-react';
 
@@ -19,6 +20,7 @@ interface BlogPost {
   slug: string;
   publishedAt: string | null;
   featuredImage: string | null;
+  imageAlt?: string | null;
   title_en: string;
   title_pt: string;
   title_fr: string;
@@ -60,8 +62,17 @@ function getReadingTime(content: string): number {
 }
 
 export default function BlogFilters({ posts, tags, locale, translations: t }: Props) {
+  const searchParams = useSearchParams();
   const [search, setSearch] = useState('');
   const [activeTag, setActiveTag] = useState<string | null>(null);
+
+  // Read ?tag= from URL on mount and when URL changes
+  useEffect(() => {
+    const tagParam = searchParams.get('tag');
+    if (tagParam && tags.some((tag) => tag.slug === tagParam)) {
+      setActiveTag(tagParam);
+    }
+  }, [searchParams, tags]);
 
   const getField = (item: any, field: string) => {
     return item[`${field}_${locale}`] || item[`${field}_en`] || '';
@@ -203,6 +214,7 @@ export default function BlogFilters({ posts, tags, locale, translations: t }: Pr
                 const title = getField(post, 'title');
                 const excerpt = getField(post, 'excerpt');
                 const readTime = getReadingTime(getField(post, 'content'));
+                const imageAlt = post.imageAlt || title;
 
                 return (
                   <article
@@ -230,7 +242,7 @@ export default function BlogFilters({ posts, tags, locale, translations: t }: Pr
                         {post.featuredImage ? (
                           <img
                             src={post.featuredImage}
-                            alt={title}
+                            alt={imageAlt}
                             loading="lazy"
                             decoding="async"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -260,13 +272,13 @@ export default function BlogFilters({ posts, tags, locale, translations: t }: Pr
                           {post.publishedAt && (
                             <div className="flex items-center gap-1.5">
                               <Calendar className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                              <span>
+                              <time dateTime={post.publishedAt}>
                                 {new Date(post.publishedAt).toLocaleDateString(locale, {
                                   year: 'numeric',
                                   month: 'short',
                                   day: 'numeric',
                                 })}
-                              </span>
+                              </time>
                             </div>
                           )}
                           <div className="flex items-center gap-1.5">

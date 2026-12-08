@@ -132,7 +132,9 @@ export default function CategoryNav({
                 key={category.id}
                 onClick={() => onCategoryChange(category.slug)}
                 className={cn(
-                  'flex flex-col items-center gap-2 px-4 py-3 rounded-xl whitespace-nowrap transition-all min-w-[80px] md:min-w-[100px]',
+                  // flex-shrink-0: each tab stays as wide as its label, so long names
+                  // ("Bebidas Quentes", "Cervejas e Sidras") never spill over the edges
+                  'flex flex-col items-center gap-2 px-4 md:px-6 py-3 rounded-xl whitespace-nowrap transition-all min-w-[88px] md:min-w-[116px] flex-shrink-0',
                   isActive
                     ? 'bg-brand-accent text-brand-primary shadow-md'
                     : 'bg-gray-50 text-gray-700 hover:bg-gray-100'

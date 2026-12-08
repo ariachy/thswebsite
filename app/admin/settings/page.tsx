@@ -255,11 +255,16 @@ export default function SettingsPage() {
   // Auto-initialize SEO defaults
   // ============================================
 
-  useEffect(() => {
-    if (!loading && seoSettings.length > 0 && !seoInitialized) {
-      const needsInit = seoSettings.some(s => !s.title_en && !s.id);
-      if (needsInit) {
+    useEffect(() => {
+    if (!loading && !seoInitialized) {
+      if (seoSettings.length === 0) {
+        // No SEO records exist — create defaults
         initializeSeoDefaults();
+      } else {
+        const needsInit = seoSettings.some(s => !s.title_en && !s.id);
+        if (needsInit) {
+          initializeSeoDefaults();
+        }
       }
       setSeoInitialized(true);
     }

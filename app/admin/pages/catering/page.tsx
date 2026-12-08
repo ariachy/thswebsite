@@ -131,7 +131,8 @@ function FeaturesTab() {
 
   const load = useCallback(async () => {
     const res = await fetch('/api/admin/pages/features?section=catering_features');
-    setCards(await res.json());
+    const data = await res.json();
+    setCards(Array.isArray(data) ? data : []);
     setLoading(false);
   }, []);
 

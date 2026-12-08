@@ -160,8 +160,13 @@ export default function HeroCarousel({ initialSlides }: HeroCarouselProps) {
 
   const currentSlide = slides[currentIndex];
   const headline = getLocalizedField(currentSlide, 'headline');
-  const descriptionLine1 = getLocalizedField(currentSlide, 'descriptionLine1');
-  const descriptionLine2 = getLocalizedField(currentSlide, 'descriptionLine2');
+  // The database stores these as description1/description2; the public API
+  // renames them to descriptionLine1/2. Read both, so the lines show whether
+  // the slides came from the server render or from the API.
+  const descriptionLine1 =
+    getLocalizedField(currentSlide, 'description1') || getLocalizedField(currentSlide, 'descriptionLine1');
+  const descriptionLine2 =
+    getLocalizedField(currentSlide, 'description2') || getLocalizedField(currentSlide, 'descriptionLine2');
   const button1Label = getLocalizedField(currentSlide, 'button1Label');
   const button2Label = getLocalizedField(currentSlide, 'button2Label');
 

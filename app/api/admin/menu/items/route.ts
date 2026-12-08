@@ -22,9 +22,21 @@ export async function GET() {
   }
 }
 
+// A slug identifies the dish in links and data: lowercase letters, numbers and
+// hyphens, at least 3 characters, and not used by another dish.
+async function slugProblem(slug: unknown, ownId?: string): Promise<string | null> {
+  if (typeof slug !== 'string' || slug.length < 3 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    return 'Slug must be at least 3 characters: lowercase letters, numbers and hyphens only (for example "madre-mia").';
+  }
+  const other = await prisma.menuItem.findFirst({ where: { slug, ...(ownId ? { NOT: { id: ownId } } : {}) }, select: { id: true } });
+  return other ? `The slug "${slug}" is already used by another item.` : null;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const problem = await slugProblem(body.slug);
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
     const item = await prisma.menuItem.create({
       data: {
         slug: body.slug,

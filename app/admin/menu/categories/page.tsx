@@ -37,6 +37,9 @@ export default function CategoriesPage() {
   const [saving, setSaving] = useState(false);
   const [imageMode, setImageMode] = useState<'upload' | 'url'>('upload');
   const [uploading, setUploading] = useState(false);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const [savingOrder, setSavingOrder] = useState(false);
 
   const [formData, setFormData] = useState({
     slug: '',
@@ -111,7 +114,8 @@ export default function CategoriesPage() {
     try {
       const uploadFormData = new FormData();
       uploadFormData.append('file', file);
-      uploadFormData.append('folder', 'categories');
+      uploadFormData.append('page', 'menu');
+      uploadFormData.append('section', 'categories');
 
       const res = await fetch('/api/admin/upload', {
         method: 'POST',
@@ -207,6 +211,81 @@ export default function CategoriesPage() {
     }
   };
 
+  // --- Drag-and-drop reordering ---
+
+  const handleDragStart = (index: number) => {
+    setDraggedIndex(index);
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault(); // required to allow dropping
+    if (index !== dragOverIndex) {
+      setDragOverIndex(index);
+    }
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const handleDrop = async (dropIndex: number) => {
+    if (draggedIndex === null || draggedIndex === dropIndex) {
+      handleDragEnd();
+      return;
+    }
+
+    // Reorder the array locally for instant feedback
+    const reordered = [...categories];
+    const [moved] = reordered.splice(draggedIndex, 1);
+    reordered.splice(dropIndex, 0, moved);
+
+    // Assign sequential order values
+    const withOrder = reordered.map((cat, i) => ({ ...cat, order: i }));
+
+    setCategories(withOrder);
+    handleDragEnd();
+
+    // Persist only the categories whose order actually changed.
+    // IMPORTANT: send the FULL object (the PUT route overwrites every field),
+    // so we don't wipe icons, blank translations, or force-activate hidden rows.
+    setSavingOrder(true);
+    try {
+      const changed = withOrder.filter((cat) => {
+        const original = categories.find((c) => c.id === cat.id);
+        return original && original.order !== cat.order;
+      });
+
+      await Promise.all(
+        changed.map((cat) =>
+          fetch(`/api/admin/menu/categories/${cat.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              slug: cat.slug,
+              name_en: cat.name_en,
+              name_pt: cat.name_pt,
+              name_fr: cat.name_fr,
+              name_it: cat.name_it,
+              icon: cat.icon,
+              active: cat.active,
+              order: cat.order,
+            }),
+          })
+        )
+      );
+
+      // Re-sync from the server to confirm persisted order
+      fetchCategories();
+    } catch (error) {
+      console.error('Error saving order:', error);
+      alert('Failed to save new order. Reloading current order.');
+      fetchCategories();
+    } finally {
+      setSavingOrder(false);
+    }
+  };
+
   const generateSlug = (name: string) => {
     return name
       .toLowerCase()
@@ -228,7 +307,16 @@ export default function CategoriesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Categories</h1>
-          <p className="text-gray-500">{categories.length} categories total</p>
+          <p className="text-gray-500">
+            {categories.length} categories total
+            {savingOrder ? (
+              <span className="ml-2 inline-flex items-center gap-1 text-brand-primary">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving order…
+              </span>
+            ) : (
+              <span className="ml-2 text-gray-400">· Drag rows to reorder</span>
+            )}
+          </p>
         </div>
         <button
           onClick={() => openModal()}
@@ -255,9 +343,23 @@ export default function CategoriesPage() {
           </thead>
           <tbody className="divide-y">
             {categories.map((category, index) => (
-              <tr key={category.id} className={!category.active ? 'opacity-50' : ''}>
+              <tr
+                key={category.id}
+                draggable
+                onDragStart={() => handleDragStart(index)}
+                onDragOver={(e) => handleDragOver(e, index)}
+                onDrop={() => handleDrop(index)}
+                onDragEnd={handleDragEnd}
+                className={`${!category.active ? 'opacity-50' : ''} ${
+                  draggedIndex === index ? 'opacity-30' : ''
+                } ${
+                  dragOverIndex === index && draggedIndex !== index
+                    ? 'border-t-2 border-brand-accent'
+                    : ''
+                } transition-colors`}
+              >
                 <td className="px-4 py-3">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 cursor-grab active:cursor-grabbing">
                     <GripVertical className="w-4 h-4 text-gray-400" />
                     <span className="text-sm text-gray-500">{index + 1}</span>
                   </div>
@@ -269,7 +371,7 @@ export default function CategoriesPage() {
                         src={category.icon}
                         alt={category.name_en}
                         fill
-                        className="object-contain p-1"
+                        className="object-contain p-1" unoptimized
                       />
                     </div>
                   ) : (
@@ -476,7 +578,7 @@ export default function CategoriesPage() {
                     >
                       <input
                         type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
                         onChange={handleImageUpload}
                         disabled={uploading}
                         className="hidden"
@@ -512,7 +614,7 @@ export default function CategoriesPage() {
                         src={formData.icon}
                         alt="Preview"
                         fill
-                        className="object-contain p-1"
+                        className="object-contain p-1" unoptimized
                       />
                     </div>
                     <button

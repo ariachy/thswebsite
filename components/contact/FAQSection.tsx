@@ -69,10 +69,10 @@ const defaultFAQs = [
     question_pt: 'Como posso entrar em contato para parceria ou consulta comercial?',
     question_fr: 'Comment puis-je vous contacter pour un partenariat ou une demande commerciale?',
     question_it: 'Come posso contattarvi per una partnership o una richiesta commerciale?',
-    answer_en: 'For business inquiries, please email us at info@thehappysalad.com or use the contact form on this page. We typically respond within 24-48 hours.',
-    answer_pt: 'Para consultas comerciais, envie um email para info@thehappysalad.com ou use o formulário de contato nesta página. Normalmente respondemos em 24-48 horas.',
-    answer_fr: 'Pour les demandes commerciales, veuillez nous envoyer un email à info@thehappysalad.com ou utiliser le formulaire de contact sur cette page. Nous répondons généralement sous 24-48 heures.',
-    answer_it: 'Per richieste commerciali, inviaci un\'email a info@thehappysalad.com o usa il modulo di contatto in questa pagina. Di solito rispondiamo entro 24-48 ore.',
+    answer_en: 'For business inquiries, please use the contact form on this page. We typically respond within 24-48 hours.',
+    answer_pt: 'Para consultas comerciais, utilize o formulário de contacto nesta página. Normalmente respondemos em 24-48 horas.',
+    answer_fr: 'Pour les demandes commerciales, veuillez utiliser le formulaire de contact sur cette page. Nous répondons généralement sous 24-48 heures.',
+    answer_it: 'Per richieste commerciali, utilizza il modulo di contatto in questa pagina. Di solito rispondiamo entro 24-48 ore.',
   },
 ];
 

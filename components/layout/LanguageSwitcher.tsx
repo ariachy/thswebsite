@@ -38,8 +38,9 @@ export default function LanguageSwitcher() {
     const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}(\/|$)/, '/');
     // Build new path with new locale
     const newPath = `/${langCode}${pathWithoutLocale === '/' ? '' : pathWithoutLocale}`;
-    // Use window.location for reliable navigation
-    window.location.href = newPath;
+    // Use window.location for reliable navigation.
+    // Keep the query string so campaign (UTM) parameters survive a language switch.
+    window.location.href = newPath + window.location.search;
   };
 
   return (

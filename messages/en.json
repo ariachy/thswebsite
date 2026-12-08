@@ -7,7 +7,8 @@
     "submit": "Submit",
     "readMore": "Read More",
     "backToHome": "Back to Home",
-    "comingSoon": "Coming Soon"
+    "comingSoon": "Coming Soon",
+    "findUs": "Find us"
   },
   "nav": {
     "home": "Home",
@@ -23,7 +24,7 @@
     },
     "concept": {
       "title": "Satisfy Your Cravings, Not Your Guilt",
-      "description": "We believe eating well should never feel like a compromise. Our meals are crafted to satisfy real hunger with real flavor — no restrictions, no guilt, just food that makes you feel amazing.",
+      "description": "We believe eating well should never feel like a compromise. Our meals are crafted to satisfy real hunger with real flavor: no restrictions, no guilt, just food that makes you feel amazing.",
       "learnMore": "Discover Our Story"
     },
     "featured": {
@@ -32,7 +33,7 @@
     },
     "whyUs": {
       "title": "Why The Happy Salad?",
-      "subtitle": "Fresh ingredients, bold flavors, and meals that make you feel good — that's our promise."
+      "subtitle": "Fresh ingredients, bold flavors, and meals that make you feel good. That's our promise."
     },
     "delivery": {
       "badge": "Delivery Available",
@@ -42,7 +43,9 @@
       "freshBadge": "Fresh Daily",
       "yourWay": "Your Way",
       "ratingLabel": "Rating",
-      "openNow": "Open Now"
+      "openNow": "Open Now",
+      "alsoTitle": "Also on Uber Eats",
+      "reviewsOn": "reviews on Uber Eats"
     },
     "findUs": {
       "dineIn": "Dine-in",
@@ -52,7 +55,8 @@
       "hours": "Hours",
       "email": "Email",
       "monSun": "Mon - Sun",
-      "getDirections": "Get Directions"
+      "getDirections": "Get Directions",
+      "onGoogle": "on Google"
     }
   },
   "menu": {
@@ -89,10 +93,10 @@
   },
   "catering": {
     "title": "Catering",
-    "subtitle": "Coming Soon",
+    "subtitle": "Now Available",
     "heroTitle": "Catering Services",
     "heroSubtitle": "Bringing happy, healthy meals to your events",
-    "description": "We're excited to announce that catering services are coming soon! Whether you're planning a corporate event, private party, or office lunch, we'll bring the same fresh, delicious flavors you love.",
+    "description": "Planning a corporate event, private party or office lunch? We cater it with the same fresh, delicious food you love. Tell us about your event and we'll get back to you with a proposal.",
     "features": {
       "fresh": {
         "title": "Fresh & Healthy",
@@ -108,7 +112,7 @@
       }
     },
     "form": {
-      "title": "Get Notified",
+      "title": "Request a Quote",
       "name": "Name",
       "namePlaceholder": "Your full name",
       "email": "Email",
@@ -122,12 +126,13 @@
       "guests": "guests",
       "message": "Message",
       "messagePlaceholder": "Tell us about your event (optional)",
-      "submit": "Notify Me",
+      "submit": "Send Request",
       "submitting": "Submitting...",
       "successTitle": "Thank You!",
-      "successMessage": "We'll notify you as soon as our catering services launch. We can't wait to serve you!",
+      "successMessage": "We've received your request and will get back to you within 24 to 48 hours.",
       "errorMessage": "Something went wrong. Please try again."
-    }
+    },
+    "bottomText": "Hungry right now? Come and eat with us."
   },
   "blog": {
     "title": "Blog",
@@ -181,6 +186,30 @@
       "subtitle": "Find quick answers to common questions"
     }
   },
+  "visit": {
+    "metaTitle": "The Happy Salad Lisbon | Eat in or grab it to go",
+    "metaDescription": "Fresh salads, wraps and bowls at R. São Sebastião da Pedreira 51C, 5 minutes from El Corte Inglés. Eat in or take away.",
+    "headline": "Eat in or grab it to go",
+    "heroAddress": "Rua de São Sebastião da Pedreira 51C, 5 minutes from El Corte Inglés and São Sebastião / Parque metro.",
+    "pickup": "Order for pickup",
+    "offerBadge": "In-store offer",
+    "offerNote": "Show this code at the counter. Valid in the restaurant only.",
+    "offerNoteNoCode": "Valid in the restaurant only.",
+    "badge": "Dine-in and takeaway",
+    "findTitle": "Find Us",
+    "walkHint": "5 min walk from El Corte Inglés · Metro São Sebastião or Parque",
+    "getDirections": "Get directions",
+    "closed": "Closed",
+    "openNow": "Open now",
+    "closedNow": "Closed",
+    "closesAt": "closes at {time}",
+    "opensAt": "opens at {time}",
+    "opensDayAt": "opens {day} at {time}",
+    "mapTitle": "Map showing The Happy Salad",
+    "entranceAlt": "Street entrance of The Happy Salad at no. 51C",
+    "topSellers": "Top sellers",
+    "inStorePrices": "In-store prices"
+  },
   "footer": {
     "tagline": "Crave it, Love it, Guilt-free",
     "navigate": "Navigate",
@@ -205,7 +234,9 @@
     "orderOnline": "Order Online",
     "getDirections": "Get Directions",
     "allRightsReserved": "All rights reserved.",
-    "privacyPolicy": "Privacy Policy"
+    "privacyPolicy": "Privacy Policy",
+    "visitUs": "Visit Us",
+    "reviewUs": "Review us on Google"
   },
   "errors": {
     "notFound": {
@@ -215,28 +246,28 @@
     }
   },
   "cookies": {
-  "title": "Cookie Preferences",
-  "description": "We use cookies to enhance your experience. Analytics and marketing cookies are only activated with your consent. Read our",
-  "privacyLink": "Privacy Policy",
-  "acceptAll": "Accept All",
-  "rejectAll": "Reject All",
-  "managePreferences": "Manage Preferences",
-  "savePreferences": "Save Preferences",
-  "settingsLink": "Cookie Settings",
-  "alwaysOn": "Always On",
-  "categories": {
-    "necessary": {
-      "title": "Necessary",
-      "description": "Essential for the website to function properly"
-    },
-    "analytics": {
-      "title": "Analytics",
-      "description": "Help us understand how visitors use our website"
-    },
-    "marketing": {
-      "title": "Marketing",
-      "description": "Used to deliver relevant advertising"
+    "title": "Cookie Preferences",
+    "description": "We use cookies to enhance your experience. Analytics and marketing cookies are only activated with your consent. Read our",
+    "privacyLink": "Privacy Policy",
+    "acceptAll": "Accept All",
+    "rejectAll": "Reject All",
+    "managePreferences": "Manage Preferences",
+    "savePreferences": "Save Preferences",
+    "settingsLink": "Cookie Settings",
+    "alwaysOn": "Always On",
+    "categories": {
+      "necessary": {
+        "title": "Necessary",
+        "description": "Essential for the website to function properly"
+      },
+      "analytics": {
+        "title": "Analytics",
+        "description": "Help us understand how visitors use our website"
+      },
+      "marketing": {
+        "title": "Marketing",
+        "description": "Used to deliver relevant advertising"
+      }
     }
   }
-}
 }

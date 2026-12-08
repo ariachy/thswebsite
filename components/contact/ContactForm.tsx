@@ -1,9 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import HoneypotField from '@/components/shared/HoneypotField';
+import { useRecaptcha } from '@/lib/useRecaptcha';
+import { trackEvent } from '@/lib/track';
 
 type FormStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -19,6 +22,11 @@ export default function ContactForm() {
     message: '',
   });
 
+  // Anti-spam
+  const [honeypot, setHoneypot] = useState('');
+  const formLoadTime = useRef(Date.now());
+  const { executeRecaptcha } = useRecaptcha();
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -31,10 +39,18 @@ export default function ContactForm() {
     setErrorMessage('');
 
     try {
+      // Get reCAPTCHA token
+      const recaptchaToken = await executeRecaptcha('contact');
+
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          recaptchaToken,
+          _hp: honeypot,
+          _timestamp: formLoadTime.current,
+        }),
       });
 
       if (!res.ok) {
@@ -43,7 +59,9 @@ export default function ContactForm() {
       }
 
       setStatus('success');
+      trackEvent('generate_lead', { form_type: 'contact' });
       setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+      formLoadTime.current = Date.now();
     } catch (err) {
       setStatus('error');
       setErrorMessage(
@@ -83,6 +101,9 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {/* Honeypot — invisible to users */}
+      <HoneypotField value={honeypot} onChange={setHoneypot} />
+
       {/* Name */}
       <div>
         <label htmlFor="name" className="form-label">

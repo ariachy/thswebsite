@@ -1,20 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getToken } from 'next-auth/jwt';
+import { checkAuth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 
-async function isAuth(req: NextRequest) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET, cookieName: 'next-auth.session-token' });
-  return !!token;
-}
-
 export async function GET(req: NextRequest) {
-  if (!(await isAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await checkAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const faqs = await prisma.fAQ.findMany({ orderBy: { order: 'asc' } });
   return NextResponse.json(faqs);
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await isAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await checkAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
     const body = await req.json();
     const count = await prisma.fAQ.count();

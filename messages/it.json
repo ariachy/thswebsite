@@ -7,7 +7,8 @@
     "submit": "Invia",
     "readMore": "Leggi di Più",
     "backToHome": "Torna alla Home",
-    "comingSoon": "Prossimamente"
+    "comingSoon": "Prossimamente",
+    "findUs": "Trovaci"
   },
   "nav": {
     "home": "Home",
@@ -23,7 +24,7 @@
     },
     "concept": {
       "title": "Soddisfa le Tue Voglie, Non il Tuo Senso di Colpa",
-      "description": "Crediamo che mangiare bene non dovrebbe mai sembrare un compromesso. I nostri pasti sono creati per soddisfare la vera fame con vero sapore — senza restrizioni, senza sensi di colpa, solo cibo che ti fa sentire fantastico.",
+      "description": "Crediamo che mangiare bene non dovrebbe mai sembrare un compromesso. I nostri pasti sono creati per soddisfare la vera fame con vero sapore: senza restrizioni, senza sensi di colpa, solo cibo che ti fa sentire fantastico.",
       "learnMore": "Scopri la Nostra Storia"
     },
     "featured": {
@@ -32,7 +33,7 @@
     },
     "whyUs": {
       "title": "Perché The Happy Salad?",
-      "subtitle": "Ingredienti freschi, sapori audaci e pasti che ti fanno sentire bene — questa è la nostra promessa."
+      "subtitle": "Ingredienti freschi, sapori audaci e pasti che ti fanno sentire bene. Questa è la nostra promessa."
     },
     "delivery": {
       "badge": "Consegna Disponibile",
@@ -42,7 +43,9 @@
       "freshBadge": "Fresco Ogni Giorno",
       "yourWay": "A Modo Tuo",
       "ratingLabel": "Valutazione",
-      "openNow": "Aperto Ora"
+      "openNow": "Aperto Ora",
+      "alsoTitle": "Anche su Uber Eats",
+      "reviewsOn": "recensioni su Uber Eats"
     },
     "findUs": {
       "dineIn": "Mangiare sul Posto",
@@ -52,7 +55,8 @@
       "hours": "Orari",
       "email": "Email",
       "monSun": "Lun - Dom",
-      "getDirections": "Ottieni Indicazioni"
+      "getDirections": "Ottieni Indicazioni",
+      "onGoogle": "su Google"
     }
   },
   "menu": {
@@ -89,10 +93,10 @@
   },
   "catering": {
     "title": "Catering",
-    "subtitle": "Prossimamente",
+    "subtitle": "Disponibile",
     "heroTitle": "Servizi di Catering",
     "heroSubtitle": "Portando pasti felici e sani ai tuoi eventi",
-    "description": "Siamo entusiasti di annunciare che i servizi di catering saranno presto disponibili! Che tu stia pianificando un evento aziendale, una festa privata o un pranzo in ufficio, porteremo gli stessi sapori freschi e deliziosi che ami.",
+    "description": "Stai organizzando un evento aziendale, una festa privata o un pranzo in ufficio? Ci occupiamo del catering con lo stesso cibo fresco e delizioso che ami. Raccontaci del tuo evento e ti risponderemo con una proposta.",
     "features": {
       "fresh": {
         "title": "Fresco e Sano",
@@ -108,7 +112,7 @@
       }
     },
     "form": {
-      "title": "Ricevi Notifica",
+      "title": "Richiedi un Preventivo",
       "name": "Nome",
       "namePlaceholder": "Il tuo nome completo",
       "email": "Email",
@@ -122,12 +126,13 @@
       "guests": "ospiti",
       "message": "Messaggio",
       "messagePlaceholder": "Raccontaci del tuo evento (opzionale)",
-      "submit": "Avvisami",
+      "submit": "Invia Richiesta",
       "submitting": "Invio in corso...",
       "successTitle": "Grazie!",
-      "successMessage": "Ti avviseremo non appena i nostri servizi di catering saranno lanciati. Non vediamo l'ora di servirti!",
+      "successMessage": "Abbiamo ricevuto la tua richiesta e ti risponderemo entro 24-48 ore.",
       "errorMessage": "Qualcosa è andato storto. Per favore riprova."
-    }
+    },
+    "bottomText": "Fame adesso? Vieni a mangiare da noi."
   },
   "blog": {
     "title": "Blog",
@@ -205,7 +210,9 @@
     "orderOnline": "Ordina Online",
     "getDirections": "Ottieni Indicazioni",
     "allRightsReserved": "Tutti i diritti riservati.",
-    "privacyPolicy": "Informativa sulla Privacy"
+    "privacyPolicy": "Informativa sulla Privacy",
+    "visitUs": "Visitaci",
+    "reviewUs": "Recensiscici su Google"
   },
   "errors": {
     "notFound": {
@@ -214,30 +221,29 @@
       "backHome": "Torna alla Home"
     }
   },
-  
-"cookies": {
-  "title": "Preferenze Cookie",
-  "description": "Utilizziamo cookie per migliorare la vostra esperienza. I cookie analitici e di marketing vengono attivati solo con il vostro consenso. Leggete la nostra",
-  "privacyLink": "Informativa sulla Privacy",
-  "acceptAll": "Accetta Tutti",
-  "rejectAll": "Rifiuta Tutti",
-  "managePreferences": "Gestisci Preferenze",
-  "savePreferences": "Salva Preferenze",
-  "settingsLink": "Impostazioni Cookie",
-  "alwaysOn": "Sempre Attivo",
-  "categories": {
-    "necessary": {
-      "title": "Necessari",
-      "description": "Essenziali per il funzionamento del sito"
-    },
-    "analytics": {
-      "title": "Analitici",
-      "description": "Ci aiutano a capire come i visitatori utilizzano il nostro sito"
-    },
-    "marketing": {
-      "title": "Marketing",
-      "description": "Utilizzati per pubblicità pertinente"
+  "cookies": {
+    "title": "Preferenze Cookie",
+    "description": "Utilizziamo cookie per migliorare la vostra esperienza. I cookie analitici e di marketing vengono attivati solo con il vostro consenso. Leggete la nostra",
+    "privacyLink": "Informativa sulla Privacy",
+    "acceptAll": "Accetta Tutti",
+    "rejectAll": "Rifiuta Tutti",
+    "managePreferences": "Gestisci Preferenze",
+    "savePreferences": "Salva Preferenze",
+    "settingsLink": "Impostazioni Cookie",
+    "alwaysOn": "Sempre Attivo",
+    "categories": {
+      "necessary": {
+        "title": "Necessari",
+        "description": "Essenziali per il funzionamento del sito"
+      },
+      "analytics": {
+        "title": "Analitici",
+        "description": "Ci aiutano a capire come i visitatori utilizzano il nostro sito"
+      },
+      "marketing": {
+        "title": "Marketing",
+        "description": "Utilizzati per pubblicità pertinente"
+      }
     }
   }
-}
 }

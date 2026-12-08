@@ -20,6 +20,8 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   return {
     locale,
+    // Dates and "open now" must follow Lisbon time, not the server's clock
+    timeZone: 'Europe/Lisbon',
     messages: (await import(`../messages/${locale}.json`)).default,
   };
 });

@@ -17,6 +17,7 @@ import {
   Search,
   Sparkles,
   ExternalLink,
+  AlertTriangle,
 } from 'lucide-react';
 
 const RichTextEditor = dynamic(() => import('@/components/blog/RichTextEditor'), {
@@ -40,6 +41,7 @@ interface BlogPost {
   published: boolean;
   publishedAt: string | null;
   featuredImage: string | null;
+  imageAlt?: string | null;
   title_en: string;
   title_pt: string;
   title_fr: string;
@@ -52,6 +54,14 @@ interface BlogPost {
   content_pt: string;
   content_fr: string;
   content_it: string;
+  metaTitle_en?: string;
+  metaTitle_pt?: string;
+  metaTitle_fr?: string;
+  metaTitle_it?: string;
+  metaDescription_en?: string;
+  metaDescription_pt?: string;
+  metaDescription_fr?: string;
+  metaDescription_it?: string;
   tags: BlogTag[];
   createdAt: string;
   updatedAt: string;
@@ -61,6 +71,7 @@ const emptyPost = {
   slug: '',
   published: false,
   featuredImage: '',
+  imageAlt: '',
   title_en: '',
   title_pt: '',
   title_fr: '',
@@ -73,6 +84,14 @@ const emptyPost = {
   content_pt: '',
   content_fr: '',
   content_it: '',
+  metaTitle_en: '',
+  metaTitle_pt: '',
+  metaTitle_fr: '',
+  metaTitle_it: '',
+  metaDescription_en: '',
+  metaDescription_pt: '',
+  metaDescription_fr: '',
+  metaDescription_it: '',
   tagIds: [] as string[],
 };
 
@@ -90,6 +109,10 @@ export default function BlogPostsPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'draft' | 'published'>('all');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Delete confirmation state
+  const [deleteConfirm, setDeleteConfirm] = useState<BlogPost | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
     fetchItems();
     fetchTags();
@@ -98,7 +121,10 @@ export default function BlogPostsPage() {
   const fetchItems = async () => {
     try {
       const res = await fetch('/api/admin/blog/posts');
-      if (res.ok) setItems(await res.json());
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) setItems(data);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -109,7 +135,10 @@ export default function BlogPostsPage() {
   const fetchTags = async () => {
     try {
       const res = await fetch('/api/admin/blog/tags');
-      if (res.ok) setTags(await res.json());
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) setTags(data);
+      }
     } catch (e) {
       console.error(e);
     }
@@ -127,6 +156,7 @@ export default function BlogPostsPage() {
       slug: item.slug,
       published: item.published,
       featuredImage: item.featuredImage || '',
+      imageAlt: item.imageAlt || '',
       title_en: item.title_en || '',
       title_pt: item.title_pt || '',
       title_fr: item.title_fr || '',
@@ -139,6 +169,14 @@ export default function BlogPostsPage() {
       content_pt: item.content_pt || '',
       content_fr: item.content_fr || '',
       content_it: item.content_it || '',
+      metaTitle_en: item.metaTitle_en || '',
+      metaTitle_pt: item.metaTitle_pt || '',
+      metaTitle_fr: item.metaTitle_fr || '',
+      metaTitle_it: item.metaTitle_it || '',
+      metaDescription_en: item.metaDescription_en || '',
+      metaDescription_pt: item.metaDescription_pt || '',
+      metaDescription_fr: item.metaDescription_fr || '',
+      metaDescription_it: item.metaDescription_it || '',
       tagIds: item.tags?.map((t) => t.id) || [],
     });
     setEditing(item);
@@ -173,7 +211,7 @@ export default function BlogPostsPage() {
 
       if (res.ok) {
         const data = await res.json();
-        updateForm('featuredImage', data.url);
+        updateForm('featuredImage', data.url || data.path);
       } else {
         const error = await res.json();
         alert(error.error || 'Upload failed');
@@ -190,6 +228,10 @@ export default function BlogPostsPage() {
   };
 
   const handleSave = async () => {
+    if (!form.title_en?.trim()) {
+      alert('English title is required');
+      return;
+    }
     setSaving(true);
     try {
       const slug =
@@ -203,6 +245,7 @@ export default function BlogPostsPage() {
         slug,
         published: form.published,
         featuredImage: form.featuredImage || null,
+        imageAlt: form.imageAlt || '',
         title_en: form.title_en,
         title_pt: form.title_pt,
         title_fr: form.title_fr,
@@ -215,6 +258,14 @@ export default function BlogPostsPage() {
         content_pt: form.content_pt,
         content_fr: form.content_fr,
         content_it: form.content_it,
+        metaTitle_en: form.metaTitle_en,
+        metaTitle_pt: form.metaTitle_pt,
+        metaTitle_fr: form.metaTitle_fr,
+        metaTitle_it: form.metaTitle_it,
+        metaDescription_en: form.metaDescription_en,
+        metaDescription_pt: form.metaDescription_pt,
+        metaDescription_fr: form.metaDescription_fr,
+        metaDescription_it: form.metaDescription_it,
         tagIds: form.tagIds,
       };
 
@@ -239,10 +290,25 @@ export default function BlogPostsPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Delete this post?')) return;
-    await fetch(`/api/admin/blog/posts/${id}`, { method: 'DELETE' });
-    fetchItems();
+  const handleDelete = async () => {
+    if (!deleteConfirm) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/blog/posts/${deleteConfirm.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+        setDeleteConfirm(null);
+        fetchItems();
+      } else {
+        alert(data.error || 'Failed to delete');
+        setDeleteConfirm(null);
+      }
+    } catch (e) {
+      alert('Error deleting post');
+      setDeleteConfirm(null);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const togglePublished = async (item: BlogPost) => {
@@ -354,7 +420,7 @@ export default function BlogPostsPage() {
             <div key={item.id} className="flex items-center gap-4 p-4 hover:bg-gray-50">
               <div className="w-16 h-16 rounded-lg bg-gray-100 flex-shrink-0 overflow-hidden">
                 {item.featuredImage ? (
-                  <img src={item.featuredImage} alt={item.title_en} className="w-full h-full object-cover" />
+                  <img src={item.featuredImage} alt={item.imageAlt || item.title_en} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
                     <ImageIcon className="w-6 h-6 text-gray-300" />
@@ -412,7 +478,7 @@ export default function BlogPostsPage() {
                   <Edit2 className="w-4 h-4" />
                 </button>
                 <button
-                  onClick={() => handleDelete(item.id)}
+                  onClick={() => setDeleteConfirm(item)}
                   className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
                   title="Delete"
                 >
@@ -447,14 +513,56 @@ export default function BlogPostsPage() {
           <div>
             <h4 className="font-medium text-blue-900">Tip: Use Claude to write blog posts!</h4>
             <p className="text-sm text-blue-700 mt-1">
-              Ask Claude: "Write a blog post about [topic] for The Happy Salad. Format it with HTML tags including
-              headings, paragraphs, lists, and emphasis. Make it 500 words."
+              Ask Claude: &quot;Write a blog post about [topic] for The Happy Salad. Format it with HTML tags including
+              headings, paragraphs, lists, and emphasis. Make it 500 words.&quot;
             </p>
           </div>
         </div>
       </div>
 
-      {/* Modal */}
+      {/* ==================== Delete Confirmation Modal ==================== */}
+      {deleteConfirm && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md m-4">
+            <div className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                  <AlertTriangle className="w-5 h-5 text-red-600" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-900">Delete Post</h3>
+              </div>
+              <p className="text-gray-600 mb-2">
+                Are you sure you want to delete <strong>&quot;{deleteConfirm.title_en || 'Untitled'}&quot;</strong>?
+              </p>
+              <p className="text-sm text-gray-500">
+                This action cannot be undone. The post will be permanently removed.
+              </p>
+            </div>
+            <div className="flex justify-end gap-3 p-6 border-t">
+              <button
+                onClick={() => setDeleteConfirm(null)}
+                className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium disabled:opacity-50"
+              >
+                {deleting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Trash2 className="w-4 h-4" />
+                )}
+                Delete Post
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== Add/Edit Modal ==================== */}
       {showModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center pt-6 overflow-y-auto">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl m-4 mb-10">
@@ -550,6 +658,22 @@ export default function BlogPostsPage() {
                     />
                   </div>
                 </div>
+
+                {/* Image Alt Text */}
+                <div className="mt-3">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Image Alt Text <span className="text-gray-400 font-normal">(SEO — defaults to title if empty)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={form.imageAlt}
+                    onChange={(e) => updateForm('imageAlt', e.target.value)}
+                    placeholder="Describe the image for search engines and accessibility"
+                    maxLength={125}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#013036]"
+                  />
+                  <p className="text-xs text-gray-400 mt-1">{form.imageAlt.length}/125 characters</p>
+                </div>
               </div>
 
               {tags.length > 0 && (
@@ -575,6 +699,7 @@ export default function BlogPostsPage() {
                 </div>
               )}
 
+              {/* Language tabs for content */}
               <div>
                 <div className="flex border-b mb-4">
                   {(['en', 'pt', 'fr', 'it'] as const).map((lang) => (
@@ -617,13 +742,54 @@ export default function BlogPostsPage() {
                   />
                 </div>
 
-                <div>
+                <div className="mb-4">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Content</label>
                   <RichTextEditor
+                    key={activeTab}
                     content={form[`content_${activeTab}` as keyof typeof form] as string}
                     onChange={(html) => updateForm(`content_${activeTab}`, html)}
                     placeholder={`Write your blog post in ${activeTab.toUpperCase()}...`}
                   />
+                </div>
+
+                {/* SEO fields per language */}
+                <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+                  <h4 className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                    <Search className="w-4 h-4" />
+                    SEO Settings ({activeTab.toUpperCase()})
+                  </h4>
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">
+                      Meta Title <span className="text-gray-400">(max 60 chars — defaults to title)</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={form[`metaTitle_${activeTab}` as keyof typeof form] as string}
+                      onChange={(e) => updateForm(`metaTitle_${activeTab}`, e.target.value)}
+                      maxLength={60}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#013036]"
+                      placeholder={`SEO title in ${activeTab.toUpperCase()}`}
+                    />
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      {(form[`metaTitle_${activeTab}` as keyof typeof form] as string).length}/60
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">
+                      Meta Description <span className="text-gray-400">(max 155 chars — defaults to excerpt)</span>
+                    </label>
+                    <textarea
+                      value={form[`metaDescription_${activeTab}` as keyof typeof form] as string}
+                      onChange={(e) => updateForm(`metaDescription_${activeTab}`, e.target.value)}
+                      maxLength={155}
+                      rows={2}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#013036]"
+                      placeholder={`SEO description in ${activeTab.toUpperCase()}`}
+                    />
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      {(form[`metaDescription_${activeTab}` as keyof typeof form] as string).length}/155
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

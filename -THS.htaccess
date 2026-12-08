@@ -1,0 +1,334 @@
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION BEGIN
+PassengerAppRoot "/home/thehlxvx/thehappysalad.com"
+PassengerBaseURI "/"
+PassengerNodejs "/home/thehlxvx/nodevenv/thehappysalad.com/20/bin/node"
+PassengerAppType node
+PassengerStartupFile server.js
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION END
+
+# ============================================================
+# The Happy Salad - .htaccess Configuration
+# Last Updated: February 23, 2026
+#
+# This file goes in public_html/
+#
+# Each PHP app directory (cost-tracker, thehappylinks,
+# employees_area) MUST have its own .htaccess with
+# "PassengerEnabled off" to bypass Node.js/Passenger.
+#
+# API Methods in use: GET, POST, PUT, DELETE
+# (Admin CRUD for menu, categories, leads, settings, hours,
+#  content, features, FAQ, gallery, partners)
+# ============================================================
+
+RewriteEngine On
+
+# ============================================================
+# 1. PHP APP EXCLUSIONS
+# Bypass Node.js/Passenger for these directories.
+# The actual bypass is "PassengerEnabled off" in each app's
+# own .htaccess — these rules are a safety net.
+# ============================================================
+
+Options -Indexes
+
+# Force trailing slash on PHP app directories (must come first)
+RewriteRule ^(cost-tracker|employees_area)$ /$1/ [L,R=301]
+
+# Then pass through to Apache (bypass Node.js)
+RewriteCond %{REQUEST_URI} ^/cost-tracker/ [OR]
+RewriteCond %{REQUEST_URI} ^/employees_area/
+RewriteRule .* - [L]
+
+# ============================================================
+# 2. BLOCK MALICIOUS REQUESTS
+# ============================================================
+
+# Block dangerous HTTP methods only.
+# GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS are all needed
+# for Next.js API routes and CORS preflight requests.
+RewriteCond %{REQUEST_METHOD} ^(TRACE|CONNECT|DEBUG|TRACK) [NC]
+RewriteRule .* - [F,L]
+
+# Block SQL injection / XSS in query strings
+RewriteCond %{QUERY_STRING} (\<|%3C).*script.*(\>|%3E) [NC,OR]
+RewriteCond %{QUERY_STRING} GLOBALS(=|\[|\%[0-9A-Z]{0,2}) [OR]
+RewriteCond %{QUERY_STRING} _REQUEST(=|\[|\%[0-9A-Z]{0,2}) [OR]
+RewriteCond %{QUERY_STRING} (union)(.*)(select) [NC,OR]
+RewriteCond %{QUERY_STRING} (insert)(.*)(into) [NC,OR]
+RewriteCond %{QUERY_STRING} (drop)(.*)(table) [NC,OR]
+RewriteCond %{QUERY_STRING} (\/\*|\*\/) [NC,OR]
+RewriteCond %{QUERY_STRING} (;|'|"|%27|%22).*(union|select|insert|drop|update|delete|concat|char|hex) [NC,OR]
+RewriteCond %{QUERY_STRING} (\.\./){2,} [NC,OR]
+RewriteCond %{QUERY_STRING} (etc/passwd|boot\.ini|win\.ini) [NC,OR]
+RewriteCond %{QUERY_STRING} (base64_encode|base64_decode)(.*)(\() [NC,OR]
+RewriteCond %{QUERY_STRING} (localhost|loopback|127\.0\.0\.1) [NC,OR]
+RewriteCond %{QUERY_STRING} (%0A|%0D|%00) [NC]
+RewriteRule .* - [F,L]
+
+# Block known attack tools and vulnerability scanners
+<IfModule mod_rewrite.c>
+    RewriteCond %{HTTP_USER_AGENT} (havij|sqlmap|nikto|nmap|masscan|nessus|acunetix|w3af|openvas) [NC,OR]
+    RewriteCond %{HTTP_USER_AGENT} (zgrab|censys|shodan) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+# Block WordPress / phpMyAdmin probes (you don't run these)
+RewriteRule ^(wp-admin|wp-login|wp-content|wp-includes|xmlrpc\.php) - [F,L]
+RewriteRule ^(phpmyadmin|pma|myadmin|admin/sql) - [F,L]
+
+# Block version control and dependency directories
+RewriteRule ^(\.git|\.svn|\.hg|vendor/|node_modules/) - [F,L]
+
+# ============================================================
+# 3. FORCE HTTPS
+# ============================================================
+
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# ============================================================
+# 4. WWW REDIRECT
+# Option A: www → non-www (ACTIVE)
+# Option B: non-www → www (commented out)
+# ============================================================
+
+# Option A: non-www (active)
+RewriteCond %{HTTP_HOST} ^www\.thehappysalad\.com [NC]
+RewriteRule ^(.*)$ https://thehappysalad.com/$1 [L,R=301]
+
+# Option B: www (uncomment if preferred, comment out Option A)
+# RewriteCond %{HTTP_HOST} ^thehappysalad\.com [NC]
+# RewriteRule ^(.*)$ https://www.thehappysalad.com/$1 [L,R=301]
+
+# ============================================================
+# 5. SECURITY HEADERS
+# ============================================================
+
+<IfModule mod_headers.c>
+    # Prevent clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Prevent MIME type sniffing
+    Header always set X-Content-Type-Options "nosniff"
+
+    # XSS Protection (legacy browsers)
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # Control referrer information
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Force HTTPS for 2 years
+    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+
+    # Disable unnecessary browser features
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+
+    # Content Security Policy
+    # Covers: Next.js, Google Analytics/GTM, Facebook Pixel,
+    #         Google Fonts, Google Maps, Stripe (future-proofed)
+    # If you add new third-party scripts, add their domains here.
+    Header always set Content-Security-Policy "\
+        default-src 'self'; \
+        script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://js.stripe.com https://maps.googleapis.com; \
+        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; \
+        font-src 'self' https://fonts.gstatic.com data:; \
+        img-src 'self' data: https: blob:; \
+        connect-src 'self' https://www.google-analytics.com https://www.googletagmanager.com https://analytics.google.com https://vitals.vercel-insights.com; \
+        frame-src 'self' https://www.google.com https://maps.google.com https://js.stripe.com; \
+        frame-ancestors 'self'; \
+        base-uri 'self'; \
+        form-action 'self'; \
+        object-src 'none'; \
+        upgrade-insecure-requests"
+
+    # Allow popups for OAuth / payment providers
+    Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+
+    # Allow cross-origin resource loading (fonts, images from CDNs)
+    Header always set Cross-Origin-Resource-Policy "cross-origin"
+
+    # Remove server signature
+    Header always unset X-Powered-By
+    Header always unset Server
+</IfModule>
+
+# ============================================================
+# 6. GZIP COMPRESSION
+# ============================================================
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/atom+xml
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE font/ttf
+    AddOutputFilterByType DEFLATE font/otf
+    AddOutputFilterByType DEFLATE font/woff
+    AddOutputFilterByType DEFLATE font/woff2
+
+    # Don't compress images (already compressed)
+    SetEnvIfNoCase Request_URI \.(?:gif|jpe?g|png|webp|ico)$ no-gzip dont-vary
+
+    BrowserMatch ^Mozilla/4 gzip-only-text/html
+    BrowserMatch ^Mozilla/4\.0[678] no-gzip
+    BrowserMatch \bMSIE !no-gzip !gzip-only-text/html
+    Header append Vary User-Agent env=!dont-vary
+</IfModule>
+
+# ============================================================
+# 7. BROWSER CACHING
+# ============================================================
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+
+    # HTML - no cache (dynamic content)
+    ExpiresByType text/html "access plus 0 seconds"
+
+    # Data / JSON / XML - no cache
+    ExpiresByType application/json "access plus 0 seconds"
+    ExpiresByType application/xml "access plus 0 seconds"
+    ExpiresByType text/xml "access plus 0 seconds"
+
+    # CSS & JavaScript - long cache (Next.js uses hashed filenames)
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+
+    # Images
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+
+    # Fonts
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/otf "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+
+    # Favicon
+    ExpiresByType image/vnd.microsoft.icon "access plus 1 year"
+</IfModule>
+
+# Cache-Control headers
+<IfModule mod_headers.c>
+    # Static assets - aggressive caching (Next.js hashed filenames)
+    <FilesMatch "\.(css|js|ico|gif|jpe?g|png|webp|svg|woff|woff2|ttf|otf|eot)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    # HTML - never cache
+    <FilesMatch "\.(html|htm)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+</IfModule>
+
+# ============================================================
+# 8. FILE ACCESS PROTECTION
+# ============================================================
+
+# Block hidden files/dirs (except .well-known for SSL verification)
+<IfModule mod_rewrite.c>
+    RewriteCond %{REQUEST_URI} "!(^|/)\.well-known/([^./]+./?)+$" [NC]
+    RewriteCond %{SCRIPT_FILENAME} -d [OR]
+    RewriteCond %{SCRIPT_FILENAME} -f
+    RewriteRule "(^|/)\." - [F]
+</IfModule>
+
+# Block sensitive project files
+<FilesMatch "(^\.env|\.db|\.sqlite|\.log|\.bak|\.sql|\.sh|package\.json|package-lock\.json|yarn\.lock|composer\.json|composer\.lock|prisma|tsconfig|next\.config|\.htpasswd)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Block backup, source, and config files
+# NOTE: .xml is NOT blocked (sitemap.xml must be accessible)
+<FilesMatch "\.(bak|config|dist|fla|inc|ini|log|psd|sh|sql|swp|old|orig|save|yml|yaml|toml|lock)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Block PHP execution in upload/media directories (shell upload prevention)
+<IfModule mod_rewrite.c>
+    RewriteRule ^uploads/.*\.php$ - [F,L]
+    RewriteRule ^storage/.*\.php$ - [F,L]
+    RewriteRule ^media/.*\.php$ - [F,L]
+    RewriteRule ^images/.*\.php$ - [F,L]
+</IfModule>
+
+# Prevent directory listing
+Options -Indexes
+
+# Disable server signature
+ServerSignature Off
+
+# ============================================================
+# 9. HOTLINK PROTECTION
+# ============================================================
+
+<IfModule mod_rewrite.c>
+    RewriteCond %{HTTP_REFERER} !^$
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?thehappysalad\.com [NC]
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?google\. [NC]
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?facebook\.com [NC]
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?instagram\.com [NC]
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?pinterest\.com [NC]
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?ubereats\.com [NC]
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?glovoapp\.com [NC]
+    RewriteRule \.(jpg|jpeg|png|gif|webp|svg)$ - [F,NC,L]
+</IfModule>
+
+# ============================================================
+# 10. ERROR DOCUMENTS
+# ============================================================
+
+ErrorDocument 403 /403.html
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html
+ErrorDocument 502 /500.html
+ErrorDocument 503 /500.html
+
+# ============================================================
+# 11. PERFORMANCE
+# ============================================================
+
+# Disable ETags (Cache-Control handles caching)
+<IfModule mod_headers.c>
+    Header unset ETag
+</IfModule>
+FileETag None
+
+# Keep-Alive connections
+<IfModule mod_headers.c>
+    Header set Connection keep-alive
+</IfModule>
+
+# Limit request body to 10MB (matches your upload limit in Next.js)
+LimitRequestBody 10485760

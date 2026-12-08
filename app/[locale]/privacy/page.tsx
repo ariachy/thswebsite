@@ -55,7 +55,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '5. Your Rights (GDPR)',
         content: [
           'Under the General Data Protection Regulation (GDPR), you have the right to access your personal data, request correction of inaccurate data, request deletion of your data, object to or restrict processing of your data, request data portability, and withdraw consent at any time.',
-          'To exercise any of these rights, please contact us at info@thehappysalad.com.',
+          'To exercise any of these rights, please use our contact form or reach us via the details in Section 9 below.',
         ],
       },
       {
@@ -81,7 +81,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '9. Contact Us',
         content: [
           'If you have any questions about this privacy policy or our data practices, please contact us at:',
-          'The Happy Salad · R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa · info@thehappysalad.com',
+          'The Happy Salad · R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa · info [at] thehappysalad [dot] com',
         ],
       },
     ],
@@ -127,7 +127,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '5. Os Seus Direitos (RGPD)',
         content: [
           'Ao abrigo do Regulamento Geral sobre a Proteção de Dados (RGPD), tem o direito de aceder aos seus dados pessoais, solicitar a correção de dados inexatos, solicitar a eliminação dos seus dados, opor-se ou restringir o tratamento dos seus dados, solicitar a portabilidade dos dados e retirar o consentimento a qualquer momento.',
-          'Para exercer qualquer um destes direitos, contacte-nos em info@thehappysalad.com.',
+          'Para exercer qualquer um destes direitos, utilize o nosso formulário de contacto ou contacte-nos através dos dados indicados na Secção 9 abaixo.',
         ],
       },
       {
@@ -153,7 +153,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '9. Contacte-nos',
         content: [
           'Se tiver alguma questão sobre esta política de privacidade ou as nossas práticas de dados, contacte-nos em:',
-          'The Happy Salad · R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa · info@thehappysalad.com',
+          'The Happy Salad · R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa · info [at] thehappysalad [dot] com',
         ],
       },
     ],
@@ -199,7 +199,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '5. Vos Droits (RGPD)',
         content: [
           'En vertu du Règlement Général sur la Protection des Données (RGPD), vous avez le droit d\'accéder à vos données personnelles, de demander la correction de données inexactes, de demander la suppression de vos données, de vous opposer ou de limiter le traitement de vos données, de demander la portabilité des données et de retirer votre consentement à tout moment.',
-          'Pour exercer l\'un de ces droits, contactez-nous à info@thehappysalad.com.',
+          'Pour exercer l\'un de ces droits, veuillez utiliser notre formulaire de contact ou nous contacter via les coordonnées indiquées à la Section 9 ci-dessous.',
         ],
       },
       {
@@ -225,7 +225,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '9. Contactez-nous',
         content: [
           'Si vous avez des questions concernant cette politique de confidentialité ou nos pratiques en matière de données, contactez-nous à :',
-          'The Happy Salad · R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa · info@thehappysalad.com',
+          'The Happy Salad · R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa · info [at] thehappysalad [dot] com',
         ],
       },
     ],
@@ -271,7 +271,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '5. I Vostri Diritti (GDPR)',
         content: [
           'Ai sensi del Regolamento Generale sulla Protezione dei Dati (GDPR), avete il diritto di accedere ai vostri dati personali, richiedere la correzione di dati inesatti, richiedere la cancellazione dei vostri dati, opporvi o limitare il trattamento dei vostri dati, richiedere la portabilità dei dati e revocare il consenso in qualsiasi momento.',
-          'Per esercitare uno di questi diritti, contattateci a info@thehappysalad.com.',
+          'Per esercitare uno di questi diritti, utilizzate il nostro modulo di contatto o contattateci tramite i dati indicati nella Sezione 9 qui sotto.',
         ],
       },
       {
@@ -297,7 +297,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '9. Contattaci',
         content: [
           'Per qualsiasi domanda su questa informativa sulla privacy o sulle nostre pratiche relative ai dati, contattateci a:',
-          'The Happy Salad · R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa · info@thehappysalad.com',
+          'The Happy Salad · R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa · info [at] thehappysalad [dot] com',
         ],
       },
     ],

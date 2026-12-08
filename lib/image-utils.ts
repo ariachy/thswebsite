@@ -32,7 +32,9 @@ export const IMAGE_CONFIG = {
     gallery: { maxWidth: 1200, quality: 85 },
     icon: { maxWidth: 200, quality: 90 },
     logo: { maxWidth: 400, quality: 90 },
-    default: { maxWidth: 1200, quality: 85 },
+    // 1920 so that hero and banner photos stored in a general folder stay wide
+    // enough for a full-width desktop banner (smaller photos are never enlarged)
+    default: { maxWidth: 1920, quality: 85 },
   },
   
   // Thumbnail settings

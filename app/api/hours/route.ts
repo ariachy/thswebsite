@@ -8,6 +8,10 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { processHoursData, getDefaultHoursResponse } from '@/lib/hours-utils';
 
+// Always answer with live data. Without this line Next.js saves the response
+// once, at build time, and keeps serving that copy until the next build.
+export const dynamic = 'force-dynamic';
+
 // GET - Fetch current hours status (no auth required)
 export async function GET() {
   try {

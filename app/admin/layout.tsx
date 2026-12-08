@@ -19,6 +19,8 @@ import {
   Users,
   ExternalLink,
   Clock,
+  Link2,
+  Star,
 } from 'lucide-react';
 
 interface NavItem {
@@ -48,6 +50,7 @@ const navItems: NavItem[] = [
       { label: 'Concept', href: '/admin/pages/concept' },
       { label: 'Contact', href: '/admin/pages/contact' },
       { label: 'Catering', href: '/admin/pages/catering' },
+      { label: 'Ad landing page', href: '/admin/pages/landing' },
     ],
   },
   {
@@ -65,6 +68,8 @@ const navItems: NavItem[] = [
   },
   { label: 'Users', href: '/admin/users', icon: Users },
   { label: 'Hours', href: '/admin/hours', icon: Clock },
+  { label: 'Happy Links', href: '/admin/links', icon: Link2 },
+  { label: 'Reviews', href: '/admin/reviews', icon: Star },
   { label: 'Settings', href: '/admin/settings', icon: Settings },
 ];
 
@@ -215,7 +220,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <ExternalLink className="w-4 h-4" />
             View Site
           </a>
-          
+
           <div className="flex items-center gap-3 mb-3">
             <div className="w-8 h-8 rounded-full bg-[#F9AF17] flex items-center justify-center text-[#013036] font-bold text-sm">
               {session.user?.name?.[0] || 'A'}

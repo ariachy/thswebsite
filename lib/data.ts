@@ -5,10 +5,10 @@ import { processHoursData, getDefaultHoursResponse, type HoursResponse } from '.
 // SHARED HELPERS
 // ============================================
 
-/** Convert settings rows to a key-value map */
+/** Convert settings rows to a key-value map (parse JSON-encoded values) */
 function settingsToMap(settings: { key: string; value: string }[]): Record<string, string> {
   return settings.reduce((acc, s) => {
-    acc[s.key] = s.value;
+    try { acc[s.key] = JSON.parse(s.value); } catch { acc[s.key] = s.value; }
     return acc;
   }, {} as Record<string, string>);
 }
@@ -129,6 +129,18 @@ export async function getProcessedHours(): Promise<HoursResponse> {
   }
 }
 
+/** Raw weekly opening hours for one service (used for structured data) */
+export async function getWeeklyHours(service: 'dine_in' | 'delivery' = 'dine_in') {
+  try {
+    return await prisma.businessHours.findMany({
+      where: { service },
+      orderBy: { dayOfWeek: 'asc' },
+    });
+  } catch {
+    return [];
+  }
+}
+
 /** Page section by page+section key */
 export async function getPageSection(page: string, section: string) {
   try {
@@ -217,12 +229,17 @@ export async function getCateringPageData() {
 
 /** Fetch everything the contact page needs */
 export async function getContactPageData() {
-  const [settings, hoursData, faqs] = await Promise.all([
-    getPublicSettings(),
-    getProcessedHours(),
-    getFAQs(),
-  ]);
-  return { settings, hoursData, faqs };
+  try {
+    const [hero, settings, hoursData, faqs] = await Promise.all([
+      prisma.pageSection.findFirst({ where: { page: 'contact', section: 'hero' } }),
+      getPublicSettings(),
+      getProcessedHours(),
+      getFAQs(),
+    ]);
+    return { hero, settings, hoursData, faqs };
+  } catch {
+    return { hero: null, settings: {} as Record<string, string>, hoursData: getDefaultHoursResponse(), faqs: [] };
+  }
 }
 
 // ============================================
@@ -241,6 +258,7 @@ export async function getHomepageData() {
     deliveryFeatures,
     settings,
     hoursData,
+    faqs,
   ] = await Promise.all([
     getHeroSlides(),
     getTagline(),
@@ -251,6 +269,7 @@ export async function getHomepageData() {
     getFeatureCards('delivery'),
     getPublicSettings(),
     getProcessedHours(),
+    getFAQs(),
   ]);
 
   return {
@@ -263,6 +282,74 @@ export async function getHomepageData() {
     deliveryFeatures,
     settings,
     hoursData,
+    faqs,
+  };
+}
+
+// ============================================
+// AD LANDING PAGE (/visita and /en/visit)
+// ============================================
+
+/** Shown when no dishes have been picked in the admin panel */
+const DEFAULT_TOP_SELLER_SLUGS = [
+  'make-your-own-salad',
+  'kalius-caesar',
+  'kalius-caesar-wrap',
+  'make-your-own-wrap',
+];
+
+/** Up to four dishes for the landing page, in the order chosen in the admin panel */
+export async function getVisitTopSellers(ids: string[]) {
+  try {
+    if (ids.length > 0) {
+      const found = await prisma.menuItem.findMany({
+        where: { id: { in: ids }, available: true },
+      });
+      const picked = ids
+        .map((id) => found.find((item) => item.id === id))
+        .filter((item): item is (typeof found)[number] => Boolean(item));
+      if (picked.length > 0) return picked.slice(0, 4);
+    }
+
+    const defaults = await prisma.menuItem.findMany({
+      where: { slug: { in: DEFAULT_TOP_SELLER_SLUGS }, available: true },
+    });
+    const ordered = DEFAULT_TOP_SELLER_SLUGS
+      .map((slug) => defaults.find((item) => item.slug === slug))
+      .filter((item): item is (typeof defaults)[number] => Boolean(item));
+    if (ordered.length > 0) return ordered;
+
+    return await prisma.menuItem.findMany({
+      where: { featured: true, available: true },
+      orderBy: { order: 'asc' },
+      take: 4,
+    });
+  } catch {
+    return [];
+  }
+}
+
+/** Everything the ad landing page needs */
+export async function getVisitPageData() {
+  const [settings, hoursData, heroSlides, tagline] = await Promise.all([
+    getPublicSettings(),
+    getProcessedHours(),
+    getHeroSlides(),
+    getTagline(),
+  ]);
+
+  const rawIds: unknown = (settings as Record<string, unknown>).visit_top_seller_ids;
+  const ids = Array.isArray(rawIds)
+    ? rawIds.filter((id): id is string => typeof id === 'string')
+    : [];
+  const topSellers = await getVisitTopSellers(ids);
+
+  return {
+    settings,
+    hoursData,
+    heroImage: heroSlides[0]?.backgroundImage || '',
+    tagline,
+    topSellers,
   };
 }
 
@@ -277,4 +364,20 @@ export async function getLayoutData() {
     getProcessedHours(),
   ]);
   return { settings, hoursData };
+}
+
+// ============================================
+// SEO DATA
+// ============================================
+
+/** Fetch SEO data for a specific page */
+export async function getPageSEO(pageSlug: string) {
+  try {
+    const seo = await prisma.pageSEO.findUnique({
+      where: { pageSlug },
+    });
+    return seo;
+  } catch {
+    return null;
+  }
 }

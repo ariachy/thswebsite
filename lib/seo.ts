@@ -205,3 +205,43 @@ export async function generateNextMetadata(locale: string, pageSlug: string, ove
     robots: pageSlug === 'blog' ? 'index, follow' : undefined,
   };
 }
+
+// ============================================
+// Title helper
+// The [locale] layout appends " | The Happy Salad" to every page title.
+// Titles saved in the admin usually contain the brand already, which
+// produced "... | The Happy Salad | The Happy Salad". Use this for the
+// `title` field so the brand appears exactly once.
+// ============================================
+export function brandedTitle(title: string): string | { absolute: string } {
+  return /the happy salad/i.test(title) ? { absolute: title } : title;
+}
+
+// ============================================
+// Share preview helper
+// A page that sets its own `openGraph` replaces the layout's block, picture
+// included, and would inherit the homepage's Twitter title. Spread this into
+// the page metadata so every page has its own title, text and a picture when
+// it is shared on WhatsApp or social networks.
+// ============================================
+export function socialMeta(opts: { title: string; description: string; url: string; image?: string | null }) {
+  const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com';
+  const src = opts.image || '/images/og-image.jpg';
+  const image = src.startsWith('http') ? src : `${base}${src}`;
+  return {
+    openGraph: {
+      title: opts.title,
+      description: opts.description,
+      url: opts.url,
+      siteName: 'The Happy Salad',
+      type: 'website' as const,
+      images: [{ url: image, width: 1200, height: 630, alt: opts.title }],
+    },
+    twitter: {
+      card: 'summary_large_image' as const,
+      title: opts.title,
+      description: opts.description,
+      images: [image],
+    },
+  };
+}

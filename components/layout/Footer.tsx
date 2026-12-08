@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslations, useLocale } from 'next-intl';
-import { Instagram, Facebook, MapPin, Mail, Clock, ExternalLink } from 'lucide-react';
+import { Instagram, Facebook, MapPin, Clock, ExternalLink } from 'lucide-react';
 import { useEffect, useState, useMemo, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import {
   type HoursData,
   groupHours,
@@ -12,17 +13,18 @@ import {
   DetailedHoursModal,
 } from '@/components/shared/hours';
 import { CookieSettingsButton } from '@/components/shared/CookieConsent';
+import { isLandingPath } from '@/lib/landing';
 
 // ============================================
 // Footer-specific Types
 // ============================================
 
 interface Settings {
-  email: string;
   address: string;
   instagramUrl: string;
   facebookUrl: string;
   googleMapsUrl: string;
+  googleReviewUrl: string;
   uberEatsEnabled: boolean;
   uberEatsUrl: string;
   glovoEnabled: boolean;
@@ -34,11 +36,11 @@ interface Settings {
 // ============================================
 
 const defaultSettings: Settings = {
-  email: 'info@thehappysalad.com',
   address: 'R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa',
   instagramUrl: 'https://www.instagram.com/thehappysalad.pt/',
   facebookUrl: 'https://www.facebook.com/thehappysalad.pt',
-  googleMapsUrl: 'https://goo.gl/maps/dWWxBivaEnkbBoEe8',
+  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=The%20Happy%20Salad&query_place_id=ChIJfet2fj4GfYURsj_EmRHAK6w',
+  googleReviewUrl: '',
   uberEatsEnabled: true,
   uberEatsUrl: 'https://www.ubereats.com/store/the-happy-salad/WBxVjj6yV1mNjGPf9YglZw',
   glovoEnabled: true,
@@ -63,6 +65,7 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
   const t = useTranslations('footer');
   const tNav = useTranslations('nav');
   const locale = useLocale();
+  const pathname = usePathname();
   const currentYear = new Date().getFullYear();
 
   const [settings, setSettings] = useState<Settings>(
@@ -82,11 +85,11 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
         if (res.ok) {
           const data = await res.json();
           setSettings({
-            email: data.email || defaultSettings.email,
             address: data.address || defaultSettings.address,
             instagramUrl: data.instagramUrl || defaultSettings.instagramUrl,
             facebookUrl: data.facebookUrl || defaultSettings.facebookUrl,
             googleMapsUrl: data.googleMapsLink || data.googleMapsUrl || defaultSettings.googleMapsUrl,
+            googleReviewUrl: data.googleReviewUrl || data.google_review_url || '',
             uberEatsEnabled: data.uberEatsEnabled !== false && data.ubereats_enabled !== 'false',
             uberEatsUrl: data.uberEatsUrl || data.ubereats_url || defaultSettings.uberEatsUrl,
             glovoEnabled: data.glovoEnabled !== false && data.glovo_enabled !== 'false',
@@ -174,6 +177,63 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
     return platforms;
   }, [settings]);
 
+  // Copyright line, privacy link and cookie settings (same in both footers)
+  const copyrightBar = (
+    <div className="border-t border-white/10">
+      <div className="section-container py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p className="text-[10px] sm:text-xs text-white/25 text-center sm:text-left">
+          © {currentYear} The Happy Salad. {t('allRightsReserved')}
+        </p>
+        <div className="flex items-center gap-3 text-[10px] sm:text-xs text-white/25">
+          <Link
+            href={`/${locale}/privacy`}
+            className="hover:text-brand-accent transition-colors duration-200"
+          >
+            {t('privacyPolicy') || 'Privacy Policy'}
+          </Link>
+          <span>·</span>
+          <CookieSettingsButton />
+        </div>
+      </div>
+    </div>
+  );
+
+  // Ad landing pages: brand, address and hours only. No site menu, no delivery links.
+  if (isLandingPath(pathname)) {
+    return (
+      <footer className="site-footer bg-brand-primary text-white">
+        <div className="section-container py-7 sm:py-9">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-10">
+            <div className="flex items-center gap-2.5 sm:gap-4">
+              <Image
+                src="/images/brand/logos/trademark-light.png"
+                alt=""
+                width={40}
+                height={48}
+                className="w-auto h-10 sm:h-12 flex-shrink-0"
+              />
+              <div>
+                <p className="text-base sm:text-lg font-bold text-white leading-tight">The Happy Salad</p>
+                <p className="text-brand-secondary text-xs sm:text-sm italic leading-tight">{t('tagline')}</p>
+              </div>
+            </div>
+            <div className="text-xs sm:text-sm text-white/70 leading-relaxed sm:text-right">
+              <p>{settings.address}</p>
+              {groupedHours.length > 0 && (
+                <p>
+                  {groupedHours
+                    .map((g) => `${g.label} ${g.time === 'Closed' ? (t('closed') || 'Closed') : g.time}`)
+                    .join(' · ')}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+        {copyrightBar}
+      </footer>
+    );
+  }
+
   return (
     <>
       <footer className="site-footer bg-brand-primary text-white">
@@ -258,18 +318,9 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
               {/* Column 3: Contact */}
               <div className="lg:order-3">
                 <h3 className="text-brand-accent font-bold tracking-widest uppercase mb-1.5 sm:mb-3 md:mb-4 text-[11px] sm:text-[13px]">
-                  {t('contact')}
+                  {t('visitUs') || 'Visit Us'}
                 </h3>
                 <div className="space-y-1 sm:space-y-2">
-                  {/* Email */}
-                  <a
-                    href={`mailto:${settings.email}`}
-                    className="inline-flex items-center gap-1.5 sm:gap-2 text-white/55 hover:text-brand-accent transition-colors duration-200 text-xs sm:text-sm"
-                  >
-                    <Mail className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-accent flex-shrink-0" />
-                    <span className="break-all">{settings.email}</span>
-                  </a>
-
                   {/* Address */}
                   <div className="flex items-start gap-1.5 sm:gap-2">
                     <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-accent mt-0.5 flex-shrink-0" />
@@ -291,6 +342,18 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
                       >
                         {t('getDirections')} →
                       </a>
+                      {/* Google Review */}
+                      {settings.googleReviewUrl && (
+                        <a
+                          href={settings.googleReviewUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-brand-accent hover:text-brand-highlight transition-colors duration-200
+                                     text-[10px] font-semibold mt-1 inline-flex items-center gap-1"
+                        >
+                          ⭐ {t('reviewUs') || 'Review us on Google'} →
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -325,8 +388,30 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
                   {t('eatHappy') || 'Eat Happy'}
                 </h3>
 
-                {/* Delivery Platforms + Dine-in Status */}
+                {/* Dine-in status, then the delivery apps */}
                 <div className="flex flex-col gap-1 sm:gap-1.5">
+                  {/* Dine-in first: the restaurant comes before the delivery apps */}
+                  {dineInStatus && (
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-white/55">
+                        <StatusDot isOpen={dineInStatus.isOpen} />
+                        <span>{t('dineIn') || 'Dine-in'}</span>
+                        {/* Desktop: status inline */}
+                        {getDineInTimeText() && (
+                          <span className="hidden sm:inline text-white/30 text-[10px] sm:text-[11px]">
+                            {getDineInTimeText()}
+                          </span>
+                        )}
+                      </div>
+                      {/* Mobile: status on new line */}
+                      {getDineInTimeText() && (
+                        <span className="sm:hidden text-white/30 text-[10px] pl-[14px] block leading-tight">
+                          {getDineInTimeText()}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
                   {/* Uber Eats / Glovo with delivery status dots + time */}
                   {deliveryPlatforms.map((platform) => (
                     <div key={platform.name}>
@@ -355,28 +440,6 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
                       )}
                     </div>
                   ))}
-
-                  {/* Dine-in status with time */}
-                  {dineInStatus && (
-                    <div>
-                      <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-white/55">
-                        <StatusDot isOpen={dineInStatus.isOpen} />
-                        <span>{t('dineIn') || 'Dine-in'}</span>
-                        {/* Desktop: status inline */}
-                        {getDineInTimeText() && (
-                          <span className="hidden sm:inline text-white/30 text-[10px] sm:text-[11px]">
-                            {getDineInTimeText()}
-                          </span>
-                        )}
-                      </div>
-                      {/* Mobile: status on new line */}
-                      {getDineInTimeText() && (
-                        <span className="sm:hidden text-white/30 text-[10px] pl-[14px] block leading-tight">
-                          {getDineInTimeText()}
-                        </span>
-                      )}
-                    </div>
-                  )}
                 </div>
 
                 {/* Separator */}
@@ -415,24 +478,7 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
           </div>
         </div>
 
-        {/* ===== Copyright ===== */}
-        <div className="border-t border-white/10">
-          <div className="section-container py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <p className="text-[10px] sm:text-xs text-white/25 text-center sm:text-left">
-              © {currentYear} The Happy Salad. {t('allRightsReserved')}
-            </p>
-            <div className="flex items-center gap-3 text-[10px] sm:text-xs text-white/25">
-              <Link
-                href={`/${locale}/privacy`}
-                className="hover:text-brand-accent transition-colors duration-200"
-              >
-                {t('privacyPolicy') || 'Privacy Policy'}
-              </Link>
-              <span>·</span>
-              <CookieSettingsButton />
-            </div>
-          </div>
-        </div>
+        {copyrightBar}
       </footer>
 
       {/* ===== Detailed Hours Modal ===== */}

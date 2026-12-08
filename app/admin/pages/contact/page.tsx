@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, Edit2, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
-import { TabBar, LangFields, Toggle, SaveButton, Modal, SectionCard, StatusBadge, EmptyState } from '@/components/admin/shared';
+import { TabBar, LangFields, ImageUpload, Toggle, SaveButton, Modal, SectionCard, StatusBadge, EmptyState } from '@/components/admin/shared';
 
 // ============================================
 // CONTACT PAGE ADMIN
@@ -60,8 +60,11 @@ function HeroTab() {
   if (loading) return <p className="text-gray-500">Loading...</p>;
 
   return (
-    <SectionCard title="Hero Section" description="Title and subtitle (no background image — uses solid dark bg)">
+    <SectionCard title="Hero Section" description="Background image, badge, title and subtitle">
       <Toggle label="Show this section" checked={data.active ?? true} onChange={(v) => set('active', v)} />
+      <ImageUpload label="Background Image" value={data.backgroundImage} onChange={(v) => set('backgroundImage', v)} onClear={() => set('backgroundImage', null)} />
+      <p className="text-xs text-gray-500 -mt-2 ml-1">Leave empty to use the default solid dark background</p>
+      <LangFields label="Badge Text" field="badge" data={data} onChange={set} placeholder="e.g. Get in Touch" />
       <LangFields label="Title" field="title" data={data} onChange={set} />
       <LangFields label="Subtitle" field="subtitle" data={data} onChange={set} />
       <div className="flex items-center gap-3 pt-4">
@@ -87,7 +90,8 @@ function FAQTab() {
 
   const load = useCallback(async () => {
     const res = await fetch('/api/admin/pages/faq');
-    setFaqs(await res.json());
+    const data = await res.json();
+    setFaqs(Array.isArray(data) ? data : []);
     setLoading(false);
   }, []);
 

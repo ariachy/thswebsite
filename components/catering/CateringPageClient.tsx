@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { useTranslations, useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
-import { Utensils, Users, Truck, Clock, LucideIcon, Leaf, Calendar, Star, Heart, MapPin, Package } from 'lucide-react';
+import { Utensils, Users, Truck, Clock, LucideIcon, Leaf, Calendar, Star, Heart, MapPin, Package, CheckCircle } from 'lucide-react';
 import CateringForm from '@/components/catering/CateringForm';
 
 // Icon mapping for feature cards
@@ -115,6 +115,7 @@ export default function CateringPageClient({
   initialFeatures,
 }: CateringPageClientProps) {
   const t = useTranslations('catering');
+  const tCommon = useTranslations('common');
   const locale = useLocale();
 
   // Use server data as initial state, fall back to defaults
@@ -158,7 +159,7 @@ export default function CateringPageClient({
             className="text-center max-w-3xl mx-auto"
           >
             <span className="badge badge-accent mb-4">
-              <Clock className="w-4 h-4 mr-1" />
+              <CheckCircle className="w-4 h-4 mr-1" />
               {hero ? (getLocalized(hero, 'badge') || t('subtitle')) : t('subtitle')}
             </span>
             <h1 className="heading-xl text-white mb-6">
@@ -266,15 +267,15 @@ export default function CateringPageClient({
       <section className="py-12 bg-brand-secondary">
         <div className="section-container text-center">
           <p className="text-brand-primary text-lg mb-4">
-            Can't wait? Order for yourself right now!
+            {t('bottomText')}
           </p>
           <a
-            href="https://www.ubereats.com/store/the-happy-salad/WBxVjj6yV1mNjGPf9YglZw"
+            href="https://www.google.com/maps/search/?api=1&query=The%20Happy%20Salad&query_place_id=ChIJfet2fj4GfYURsj_EmRHAK6w"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary"
           >
-            Order on Uber Eats
+            {tCommon('findUs')}
           </a>
         </div>
       </section>

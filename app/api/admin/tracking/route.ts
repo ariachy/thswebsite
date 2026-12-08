@@ -1,11 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getToken } from 'next-auth/jwt';
+import { checkAuth } from '@/lib/auth';
 import prisma from '@/lib/db';
-
-async function checkAuth(req: NextRequest) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET, cookieName: 'next-auth.session-token' });
-  return !!token;
-}
 
 export async function GET(request: NextRequest) {
   try {

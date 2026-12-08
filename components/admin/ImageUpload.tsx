@@ -7,7 +7,9 @@ import { Upload, X, Link as LinkIcon, Loader2 } from 'lucide-react';
 interface ImageUploadProps {
   value: string;
   onChange: (value: string) => void;
-  folder?: string;
+  page?: string;
+  section?: string;
+  category?: string;
   label?: string;
   placeholder?: string;
 }
@@ -15,13 +17,16 @@ interface ImageUploadProps {
 export default function ImageUpload({
   value,
   onChange,
-  folder = 'menu',
+  page = 'uploads',
+  section = 'general',
+  category,
   label = 'Image',
   placeholder = '/images/menu/item.jpg',
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [mode, setMode] = useState<'upload' | 'url'>(value && !value.startsWith('/images') ? 'url' : 'upload');
   const [error, setError] = useState('');
+  const [broken, setBroken] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -34,7 +39,11 @@ export default function ImageUpload({
     try {
       const formData = new FormData();
       formData.append('file', file);
-      formData.append('folder', folder);
+      formData.append('page', page);
+      formData.append('section', section);
+      if (category) {
+        formData.append('category', category);
+      }
 
       const res = await fetch('/api/admin/upload', {
         method: 'POST',
@@ -154,6 +163,10 @@ export default function ImageUpload({
         <p className="text-sm text-red-500">{error}</p>
       )}
 
+      {value && broken && (
+        <p className="text-sm text-red-600">This image could not be displayed. Check the file or address before saving.</p>
+      )}
+
       {/* Preview */}
       {value && (
         <div className="relative inline-block">
@@ -163,10 +176,8 @@ export default function ImageUpload({
               alt="Preview"
               fill
               className="object-cover"
-              onError={(e) => {
-                // Hide broken images
-                (e.target as HTMLImageElement).style.display = 'none';
-              }}
+              onLoad={() => setBroken(false)}
+              onError={() => setBroken(true)}
             />
           </div>
           <button

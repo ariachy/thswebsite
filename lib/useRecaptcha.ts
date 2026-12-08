@@ -6,13 +6,15 @@
  *   import { useRecaptcha } from '@/lib/useRecaptcha';
  *   const { executeRecaptcha } = useRecaptcha();
  *   const token = await executeRecaptcha('contact');
+ * 
+ * Requires NEXT_PUBLIC_RECAPTCHA_SITE_KEY in .env
  */
 
 'use client';
 
 import { useEffect, useCallback, useState } from 'react';
 
-const RECAPTCHA_SITE_KEY = '6LchsPcfAAAAAKreeUK0rZoOMLadpSiT4iJn8lQ-';
+const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '6LchsPcfAAAAAKreeUK0rZoOMLadpSiT4iJn8lQ-';
 const SCRIPT_ID = 'recaptcha-v3-script';
 
 declare global {
@@ -28,6 +30,12 @@ export function useRecaptcha() {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
+    // No site key configured
+    if (!RECAPTCHA_SITE_KEY) {
+      console.warn('[reCAPTCHA] No site key configured');
+      return;
+    }
+
     // Don't load if already loaded
     if (document.getElementById(SCRIPT_ID)) {
       if (window.grecaptcha) {

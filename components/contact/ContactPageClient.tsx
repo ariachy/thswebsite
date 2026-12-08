@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import ContactForm from '@/components/contact/ContactForm';
@@ -8,17 +8,30 @@ import ContactInfo from '@/components/contact/ContactInfo';
 import FAQSection from '@/components/contact/FAQSection';
 
 interface ContactPageClientProps {
+  initialHero?: any;
   initialSettings?: Record<string, string>;
   initialHours?: any;
   initialFaqs?: any[];
 }
 
 export default function ContactPageClient({
+  initialHero,
   initialSettings,
   initialHours,
   initialFaqs,
 }: ContactPageClientProps) {
   const t = useTranslations('contact');
+  const locale = useLocale();
+
+  // Helper to get localized content
+  const getLocalized = (obj: any, field: string): string => {
+    if (!obj) return '';
+    const key = `${field}_${locale}`;
+    const fallbackKey = `${field}_en`;
+    return obj[key] || obj[fallbackKey] || '';
+  };
+
+  const hero = initialHero && initialHero.active !== false ? initialHero : null;
 
   return (
     <>
@@ -26,7 +39,7 @@ export default function ContactPageClient({
       <section className="relative min-h-[50vh] flex items-center bg-brand-primary overflow-hidden">
         <div className="absolute inset-0">
           <Image
-            src="/images/hero/hero-1.jpg"
+            src={hero?.backgroundImage || '/images/hero/hero-1.jpg'}
             alt="Contact"
             fill
             className="object-cover opacity-20"
@@ -38,11 +51,16 @@ export default function ContactPageClient({
             animate={{ opacity: 1, y: 0 }}
             className="text-center max-w-3xl mx-auto"
           >
+            {hero && getLocalized(hero, 'badge') && (
+              <span className="badge badge-accent mb-4">
+                {getLocalized(hero, 'badge')}
+              </span>
+            )}
             <h1 className="heading-xl text-white mb-4 md:mb-6">
-              {t('title')}
+              {hero ? (getLocalized(hero, 'title') || t('title')) : t('title')}
             </h1>
             <p className="text-white/70 text-lg md:text-xl">
-              {t('subtitle')}
+              {hero ? (getLocalized(hero, 'subtitle') || t('subtitle')) : t('subtitle')}
             </p>
           </motion.div>
         </div>
@@ -92,7 +110,7 @@ export default function ContactPageClient({
               {/* Map */}
               <div className="mt-6 md:mt-8 rounded-xl overflow-hidden h-48 shadow-sm">
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3112.7838851776307!2d-9.150853!3d38.7323088!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd19339cd149e9c9%3A0x5f6f4e8f6f6f6f6f!2sR.%20S%C3%A3o%20Sebasti%C3%A3o%20da%20Pedreira%2051%20C%2C%201050-208%20Lisboa!5e0!3m2!1sen!2spt!4v1640000000000!5m2!1sen!2spt"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3112.457941794134!2d-9.1497093!3d38.7302524!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x857d063e7e76eb7d%3A0xac2bc01199c43fb2!2sThe%20Happy%20Salad!5e0!3m2!1spt-PT!2spt!4v1795992273023!5m2!1spt-PT!2spt"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}

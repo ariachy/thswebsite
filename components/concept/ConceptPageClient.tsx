@@ -54,6 +54,7 @@ interface StoryContent {
   image1: string;
   image2: string;
   image3: string;
+  image4?: string | null;
 }
 
 interface CarbonContent {
@@ -188,10 +189,10 @@ const defaultStory: StoryContent = {
   extra1_pt: 'Decidimos mudar isso. Começando em Lisboa, criamos um menu que prova que comida fresca e nutritiva pode ser emocionante e saborosa.',
   extra1_fr: 'Nous avons décidé de changer cela. En commençant à Lisbonne, nous avons créé un menu qui prouve que la nourriture fraîche peut être excitante.',
   extra1_it: 'Abbiamo deciso di cambiare questo. Partendo da Lisbona, abbiamo creato un menu che dimostra che il cibo fresco può essere emozionante.',
-  extra2_en: 'Every salad, bowl, and wrap is crafted with intention — bold flavors, quality ingredients, and combinations that surprise and delight. Because you deserve food that\'s good for your body AND your soul.',
-  extra2_pt: 'Cada salada, bowl e wrap é feito com intenção — sabores ousados, ingredientes de qualidade, e combinações que surpreendem. Porque você merece comida boa para o corpo E para a alma.',
-  extra2_fr: 'Chaque salade, bowl et wrap est créé avec intention — des saveurs audacieuses, des ingrédients de qualité. Parce que vous méritez de la nourriture bonne pour le corps ET l\'âme.',
-  extra2_it: 'Ogni insalata, bowl e wrap è creato con intenzione — sapori audaci, ingredienti di qualità. Perché meriti cibo buono per il corpo E l\'anima.',
+  extra2_en: 'Every salad, bowl, and wrap is crafted with intention: bold flavors, quality ingredients, and combinations that surprise and delight. Because you deserve food that\'s good for your body AND your soul.',
+  extra2_pt: 'Cada salada, bowl e wrap é feito com intenção: sabores ousados, ingredientes de qualidade, e combinações que surpreendem. Porque você merece comida boa para o corpo E para a alma.',
+  extra2_fr: 'Chaque salade, bowl et wrap est créé avec intention : des saveurs audacieuses, des ingrédients de qualité. Parce que vous méritez de la nourriture bonne pour le corps ET l\'âme.',
+  extra2_it: 'Ogni insalata, bowl e wrap è creato con intenzione: sapori audaci, ingredienti di qualità. Perché meriti cibo buono per il corpo E l\'anima.',
   image1: '/images/concept/story-1.jpg',
   image2: '/images/concept/story-2.jpg',
   image3: '/images/concept/story-3.jpg',
@@ -351,9 +352,15 @@ export default function ConceptPageClient({
                   <div className="aspect-[4/5] relative rounded-2xl overflow-hidden shadow-brand">
                     {renderStoryImage(story.image1, 'Fresh salad', '🥗')}
                   </div>
-                  <div className="aspect-square relative rounded-2xl overflow-hidden shadow-brand bg-brand-accent flex items-center justify-center">
-                    <span className="text-6xl">🥗</span>
-                  </div>
+                  {story.image4 ? (
+                    <div className="aspect-square relative rounded-2xl overflow-hidden shadow-brand">
+                      {renderStoryImage(story.image4, 'The Happy Salad', '🥗')}
+                    </div>
+                  ) : (
+                    <div className="aspect-square relative rounded-2xl overflow-hidden shadow-brand bg-brand-accent flex items-center justify-center">
+                      <span className="text-6xl">🥗</span>
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-4 pt-8">
                   <div className="aspect-square relative rounded-2xl overflow-hidden shadow-brand">

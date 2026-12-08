@@ -363,6 +363,7 @@ model BlogPost {
   content_pt    String    @default("")
   content_fr    String    @default("")
   content_it    String    @default("")
+  imageAlt    String   @default("")
   metaTitle_en       String @default("")
   metaTitle_pt       String @default("")
   metaTitle_fr       String @default("")
@@ -564,3 +565,47 @@ model HolidayHours {
   @@unique([date, service])
   @@index([date])
 }
+
+model HappyLink {
+  id          String   @id @default(cuid())
+  type        String   @default("button") 
+  
+  title_en    String   @default("")
+  title_pt    String   @default("")
+  title_fr    String   @default("")
+  title_it    String   @default("")
+  
+  url         String   @default("")
+  icon        String?
+  color       String   @default("")  
+  textColor   String   @default("")  
+  
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  openNewTab  Boolean  @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([active, order])
+}
+
+model ReviewPlatform {
+  id             String   @id @default(cuid())
+  name           String
+  url            String
+  icon           String?  // emoji e.g. "G" or image path
+  color          String   @default("")
+  active         Boolean  @default(true)
+  order          Int      @default(0)
+  description_en String   @default("")
+  description_pt String   @default("")
+  description_fr String   @default("")
+  description_it String   @default("")
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([active, order])
+}
+	

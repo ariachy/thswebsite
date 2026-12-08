@@ -118,7 +118,7 @@ function StoryTab() {
       <LangFields label="Paragraph 2" field="extra1" data={data} onChange={set} textarea rows={3} />
       <LangFields label="Paragraph 3" field="extra2" data={data} onChange={set} textarea rows={3} />
       <div className="grid grid-cols-2 gap-4">
-        {[1, 2, 3].map((i) => (
+        {[1, 2, 3, 4].map((i) => (
           <ImageUpload key={i} label={`Story Image ${i}`} value={data[`image${i}`]} onChange={(v) => set(`image${i}`, v)} onClear={() => set(`image${i}`, null)} />
         ))}
       </div>
@@ -155,7 +155,8 @@ function ValuesTab() {
 
   const loadCards = useCallback(async () => {
     const res = await fetch('/api/admin/pages/features?section=concept_values');
-    setCards(await res.json());
+    const data = await res.json();
+    setCards(Array.isArray(data) ? data : []);
     setCardsLoading(false);
   }, []);
 

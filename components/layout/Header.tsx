@@ -1,14 +1,18 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type MouseEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
 import { cn } from '@/lib/utils';
+import { isLandingPath, VISIT_PATHS } from '@/lib/landing';
+
+// Main call to action: send visitors to the restaurant, not to a delivery app
+const FIND_US_URL = 'https://www.google.com/maps/search/?api=1&query=The%20Happy%20Salad&query_place_id=ChIJfet2fj4GfYURsj_EmRHAK6w';
 
 const navLinks = [
   { href: '/', key: 'home' },
@@ -23,6 +27,7 @@ export default function Header() {
   const t = useTranslations('nav');
   const tCommon = useTranslations('common');
   const pathname = usePathname();
+  const locale = useLocale();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -53,6 +58,69 @@ export default function Header() {
     if (href === '/') return pathname === '/' || pathname === '/en' || pathname === '/pt' || pathname === '/fr' || pathname === '/it';
     return pathname.includes(href);
   };
+
+  // Ad landing pages: logo, language choice and one button. No site menu.
+  if (isLandingPath(pathname)) {
+    const switchTo = (path: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+      e.preventDefault();
+      // Keep the ad parameters (utm_*, gclid) when changing language
+      window.location.href = path + window.location.search;
+    };
+    const langClass = (active: boolean) =>
+      cn(
+        'inline-flex items-center justify-center min-w-[34px] sm:min-w-[40px] min-h-[36px] px-2 sm:px-2.5 rounded-full text-sm font-semibold transition-colors',
+        active ? 'bg-brand-primary text-white' : 'text-brand-primary hover:text-brand-accent'
+      );
+
+    return (
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white shadow-md">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-14 sm:h-16 md:h-20">
+            <Image
+              src="/images/brand/logos/logo-dark.png"
+              alt="The Happy Salad"
+              width={130}
+              height={36}
+              className="h-5 min-[400px]:h-6 sm:h-8 md:h-9 w-auto min-w-0 flex-shrink object-contain object-left"
+              priority
+            />
+            <div className="flex items-center gap-1.5 sm:gap-4 flex-shrink-0 pl-2">
+              <div className="flex items-center gap-0.5">
+                <a
+                  href={VISIT_PATHS.pt}
+                  onClick={switchTo(VISIT_PATHS.pt)}
+                  lang="pt"
+                  aria-label="Português"
+                  aria-current={locale === 'pt' ? 'page' : undefined}
+                  className={langClass(locale === 'pt')}
+                >
+                  PT
+                </a>
+                <a
+                  href={VISIT_PATHS.en}
+                  onClick={switchTo(VISIT_PATHS.en)}
+                  lang="en"
+                  aria-label="English"
+                  aria-current={locale === 'en' ? 'page' : undefined}
+                  className={langClass(locale === 'en')}
+                >
+                  EN
+                </a>
+              </div>
+              <a
+                href={FIND_US_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary whitespace-nowrap text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-2.5"
+              >
+                {tCommon('findUs')}
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <>
@@ -104,12 +172,12 @@ export default function Header() {
             <div className="hidden lg:flex items-center gap-4">
               <LanguageSwitcher />
               <a
-                href="https://www.ubereats.com/store/the-happy-salad/WBxVjj6yV1mNjGPf9YglZw"
+                href={FIND_US_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary text-sm px-5 py-2.5"
               >
-                {tCommon('orderNow')}
+                {tCommon('findUs')}
               </a>
             </div>
 
@@ -175,12 +243,12 @@ export default function Header() {
 
           <div className="pt-5 mt-3 border-t border-gray-100">
             <a
-              href="https://www.ubereats.com/store/the-happy-salad/WBxVjj6yV1mNjGPf9YglZw"
+              href={FIND_US_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary w-full text-center justify-center text-sm py-3"
             >
-              {tCommon('orderNow')}
+              {tCommon('findUs')}
             </a>
           </div>
         </div>

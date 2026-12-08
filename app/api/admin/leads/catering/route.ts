@@ -6,7 +6,9 @@ async function checkAuth(request: NextRequest) {
   const token = await getToken({
     req: request,
     secret: process.env.NEXTAUTH_SECRET,
-    cookieName: 'next-auth.session-token',
+    cookieName: request.cookies.has('__Secure-next-auth.session-token')
+      ? '__Secure-next-auth.session-token'
+      : 'next-auth.session-token',
   });
   return !!token;
 }

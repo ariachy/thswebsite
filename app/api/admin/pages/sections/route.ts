@@ -1,15 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getToken } from 'next-auth/jwt';
+import { checkAuth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
-
-async function isAuth(req: NextRequest) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET, cookieName: 'next-auth.session-token' });
-  return !!token;
-}
 
 // GET /api/admin/pages/sections?page=homepage
 export async function GET(req: NextRequest) {
-  if (!(await isAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await checkAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const page = req.nextUrl.searchParams.get('page');
   if (!page) return NextResponse.json({ error: 'page param required' }, { status: 400 });
   const sections = await prisma.pageSection.findMany({ where: { page }, orderBy: { section: 'asc' } });
@@ -18,7 +13,7 @@ export async function GET(req: NextRequest) {
 
 // PUT /api/admin/pages/sections — upsert by page+section
 export async function PUT(req: NextRequest) {
-  if (!(await isAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await checkAuth(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
     const body = await req.json();
     const { page, section, ...data } = body;

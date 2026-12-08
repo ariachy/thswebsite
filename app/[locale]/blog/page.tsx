@@ -1,5 +1,9 @@
 import { Metadata } from 'next';
+import { getPageSEO } from '@/lib/data';
+import { brandedTitle } from '@/lib/seo';
 import BlogFilters from './BlogFilters';
+
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com';
 
 // ============================================
 // Translations
@@ -60,37 +64,46 @@ const translations = {
 };
 
 // ============================================
-// SEO Metadata
+// SEO Metadata — from database with fallback
 // ============================================
 export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
   const locale = (params.locale || 'en') as keyof typeof translations;
   const t = translations[locale] || translations.en;
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com';
+
+  const seo = await getPageSEO('blog');
+  const localeTitle = seo?.[`title_${locale}` as keyof typeof seo] as string;
+  const localeDesc = seo?.[`description_${locale}` as keyof typeof seo] as string;
+  const ogImage = seo?.ogImage || `${BASE_URL}/images/og-image.jpg`;
+
+  const pageTitle = localeTitle || `${t.title} | The Happy Salad`;
+  const pageDescription = localeDesc || t.subtitle;
 
   return {
-    title: `${t.title} | The Happy Salad`,
-    description: t.subtitle,
+    title: brandedTitle(pageTitle),
+    description: pageDescription,
     alternates: {
-      canonical: `${baseUrl}/${locale}/blog`,
+      canonical: `${BASE_URL}/${locale}/blog`,
       languages: {
-        en: `${baseUrl}/en/blog`,
-        pt: `${baseUrl}/pt/blog`,
-        fr: `${baseUrl}/fr/blog`,
-        it: `${baseUrl}/it/blog`,
+        en: `${BASE_URL}/en/blog`,
+        pt: `${BASE_URL}/pt/blog`,
+        fr: `${BASE_URL}/fr/blog`,
+        it: `${BASE_URL}/it/blog`,
+        'x-default': `${BASE_URL}/en/blog`,
       },
     },
     openGraph: {
-      title: `${t.title} | The Happy Salad`,
-      description: t.subtitle,
-      url: `${baseUrl}/${locale}/blog`,
+      title: pageTitle,
+      description: pageDescription,
+      url: `${BASE_URL}/${locale}/blog`,
       siteName: 'The Happy Salad',
       type: 'website',
       locale: locale === 'pt' ? 'pt_PT' : locale === 'fr' ? 'fr_FR' : locale === 'it' ? 'it_IT' : 'en_US',
+      images: [{ url: ogImage.startsWith('http') ? ogImage : `${BASE_URL}${ogImage}`, width: 1200, height: 630 }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${t.title} | The Happy Salad`,
-      description: t.subtitle,
+      title: pageTitle,
+      description: pageDescription,
     },
   };
 }
@@ -175,28 +188,26 @@ export default async function BlogPage({ params }: { params: { locale: string } 
     return item[`${field}_${locale}`] || item[`${field}_en`] || '';
   };
 
-  // Use CMS values if available, fall back to hardcoded translations
   const pageTitle = (header && getField(header, 'title')) || t.title;
   const pageSubtitle = (header && getField(header, 'subtitle')) || t.subtitle;
 
-  // JSON-LD structured data for blog listing
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
     name: `${t.title} - The Happy Salad`,
     description: t.subtitle,
-    url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com'}/${locale}/blog`,
+    url: `${BASE_URL}/${locale}/blog`,
     publisher: {
       '@type': 'Organization',
       name: 'The Happy Salad',
-      url: process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com',
+      url: BASE_URL,
     },
     ...(posts.length > 0 && {
       blogPost: posts.slice(0, 10).map((post: BlogPost) => ({
         '@type': 'BlogPosting',
         headline: getField(post, 'title'),
         description: getField(post, 'excerpt'),
-        url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com'}/${locale}/blog/${post.slug}`,
+        url: `${BASE_URL}/${locale}/blog/${post.slug}`,
         datePublished: post.publishedAt,
         author: {
           '@type': 'Organization',
@@ -205,7 +216,7 @@ export default async function BlogPage({ params }: { params: { locale: string } 
         ...(post.featuredImage && {
           image: post.featuredImage.startsWith('http')
             ? post.featuredImage
-            : `${process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com'}${post.featuredImage}`,
+            : `${BASE_URL}${post.featuredImage}`,
         }),
       })),
     }),
@@ -213,16 +224,13 @@ export default async function BlogPage({ params }: { params: { locale: string } 
 
   return (
     <main className="min-h-screen bg-[#FAFAFA]">
-      {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Compact Branded Header — dark bg, no dead space */}
       <section className="pt-20 md:pt-24 bg-[#013036]">
         <div className="container mx-auto px-4 py-6 md:py-8">
-          {/* Trademark + line */}
           <div className="flex items-center gap-3 mb-3 md:mb-4">
             <img
               src="/images/brand/logos/trademark-dark-transparent.png"
@@ -232,13 +240,11 @@ export default async function BlogPage({ params }: { params: { locale: string } 
             <div className="h-px flex-1 bg-gradient-to-r from-[#CCE3C3]/30 to-transparent" />
           </div>
 
-          {/* Title + subtitle */}
           <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">{pageTitle}</h1>
           <p className="text-white/40 text-xs md:text-sm max-w-md">{pageSubtitle}</p>
         </div>
       </section>
 
-      {/* Filter Bar + Posts — client component handles filtering */}
       <BlogFilters
         posts={posts}
         tags={tags}
