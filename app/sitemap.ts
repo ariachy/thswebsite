@@ -17,6 +17,7 @@ const staticPages = [
   { path: '/concept', changeFrequency: 'monthly' as const, priority: 0.7 },
   { path: '/contact', changeFrequency: 'monthly' as const, priority: 0.7 },
   { path: '/catering', changeFrequency: 'monthly' as const, priority: 0.7 },
+  { path: '/join-us', changeFrequency: 'monthly' as const, priority: 0.5 },
 ];
 
 // Standalone pages (not locale-based)

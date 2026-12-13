@@ -6,6 +6,8 @@ import { useTranslations, useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Utensils, Users, Truck, Clock, LucideIcon, Leaf, Calendar, Star, Heart, MapPin, Package, CheckCircle } from 'lucide-react';
 import CateringForm from '@/components/catering/CateringForm';
+import CateringTableOrder from '@/components/catering/CateringTableOrder';
+import type { CateringOffer } from '@/lib/catering-offer';
 
 // Icon mapping for feature cards
 const iconMap: Record<string, LucideIcon> = {
@@ -64,6 +66,7 @@ interface CateringPageClientProps {
   initialHero: any;
   initialDescription: any;
   initialFeatures: any[];
+  offer?: CateringOffer | null;
 }
 
 // Hardcoded fallback features (used if CMS is empty)
@@ -113,6 +116,7 @@ export default function CateringPageClient({
   initialHero,
   initialDescription,
   initialFeatures,
+  offer = null,
 }: CateringPageClientProps) {
   const t = useTranslations('catering');
   const tCommon = useTranslations('common');
@@ -172,8 +176,11 @@ export default function CateringPageClient({
         </div>
       </section>
 
-      {/* Main Content */}
-      <section className="page-section bg-gray-50">
+      {/* Table offer with order form (e.g. Christmas table), when switched on in the admin */}
+      {offer && <CateringTableOrder offer={offer} />}
+
+      {/* Main Content: general quote request ("just ask us") */}
+      <section id="quote" className="page-section bg-gray-50 scroll-mt-24">
         <div className="section-container">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
             {/* Left - Info */}

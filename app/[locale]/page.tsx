@@ -124,12 +124,10 @@ function buildOpeningHours(weeklyHours: any[]) {
 
 function StructuredData({
   settings,
-  faqs,
   locale,
   weeklyHours,
 }: {
   settings: Record<string, string>;
-  faqs: any[];
   locale: string;
   weeklyHours: any[];
 }) {
@@ -234,34 +232,7 @@ function StructuredData({
     ],
   };
 
-  // FAQPage schema — dynamically generated from CMS
-  const faqLocaleKey = `question_${locale}` as string;
-  const faqAnswerKey = `answer_${locale}` as string;
-
-  const faqItems = faqs
-    .map((faq: any) => {
-      const question = faq[faqLocaleKey] || faq.question_en;
-      const answer = faq[faqAnswerKey] || faq.answer_en;
-      if (!question || !answer) return null;
-      return {
-        '@type': 'Question',
-        name: question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: answer,
-        },
-      };
-    })
-    .filter(Boolean);
-
-  const faqSchema =
-    faqItems.length > 0
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: faqItems,
-        }
-      : null;
+  // The FAQ markup lives on the Contact page, where the questions are shown.
 
   return (
     <>
@@ -277,12 +248,6 @@ function StructuredData({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
-      )}
     </>
   );
 }
@@ -300,24 +265,15 @@ export default async function HomePage({
     getWeeklyHours('dine_in'),
   ]);
 
-  // Get the first hero slide's image for preloading
-  const heroImage =
-    data.heroSlides?.[0]?.backgroundImage || '/images/homepage/hero/banner-bg.webp';
-
   return (
     <>
-      {/* Preload hero image for faster LCP */}
-      <link
-        rel="preload"
-        href={heroImage}
-        as="image"
-        type="image/webp"
-      />
+      {/* The hero photo is announced to the browser by the carousel itself, in the
+          size that fits the screen. A second, full-size preload here made phones
+          download the large file as well. */}
 
       {/* Structured Data for SEO & AI */}
       <StructuredData
         settings={data.settings || {}}
-        faqs={data.faqs || []}
         locale={params.locale}
         weeklyHours={weeklyHours}
       />

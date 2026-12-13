@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { Instagram, Facebook, MapPin, Clock, ExternalLink } from 'lucide-react';
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
+import { localizeHref } from '@/lib/localize-href';
 import {
   type HoursData,
   groupHours,
@@ -14,6 +15,7 @@ import {
 } from '@/components/shared/hours';
 import { CookieSettingsButton } from '@/components/shared/CookieConsent';
 import { isLandingPath } from '@/lib/landing';
+import FestiveHat from '@/components/shared/FestiveHat';
 
 // ============================================
 // Footer-specific Types
@@ -157,6 +159,7 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
     { href: '/', label: tNav('home') },
     { href: '/concept', label: tNav('concept') },
     { href: '/contact', label: tNav('contact') },
+    { href: '/join-us', label: tNav('join') },
   ];
 
   const discoverLinks = [
@@ -205,13 +208,16 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
         <div className="section-container py-7 sm:py-9">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-10">
             <div className="flex items-center gap-2.5 sm:gap-4">
-              <Image
-                src="/images/brand/logos/trademark-light.png"
-                alt=""
-                width={40}
-                height={48}
-                className="w-auto h-10 sm:h-12 flex-shrink-0"
-              />
+              <span className="relative inline-flex flex-shrink-0">
+                <Image
+                  src="/images/brand/logos/trademark-light.png"
+                  alt=""
+                  width={40}
+                  height={48}
+                  className="w-auto h-10 sm:h-12 flex-shrink-0"
+                />
+                <FestiveHat variant="mark" />
+              </span>
               <div>
                 <p className="text-base sm:text-lg font-bold text-white leading-tight">The Happy Salad</p>
                 <p className="text-brand-secondary text-xs sm:text-sm italic leading-tight">{t('tagline')}</p>
@@ -242,13 +248,16 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
           <div className="flex items-center justify-between">
             {/* Logo + Name */}
             <div className="flex items-center gap-2.5 sm:gap-4">
-              <Image
-                src="/images/brand/logos/trademark-light.png"
-                alt="The Happy Salad"
-                width={40}
-                height={48}
-                className="w-auto h-9 sm:h-11 md:h-12 flex-shrink-0"
-              />
+              <span className="relative inline-flex flex-shrink-0">
+                <Image
+                  src="/images/brand/logos/trademark-light.png"
+                  alt="The Happy Salad"
+                  width={40}
+                  height={48}
+                  className="w-auto h-9 sm:h-11 md:h-12 flex-shrink-0"
+                />
+                <FestiveHat variant="mark" />
+              </span>
               <div>
                 <p className="text-sm sm:text-base md:text-lg font-bold text-white leading-tight">
                   The Happy Salad
@@ -305,7 +314,7 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
                   {navigateLinks.map((link) => (
                     <li key={link.href}>
                       <Link
-                        href={link.href}
+                        href={localizeHref(link.href, locale)}
                         className="text-white/55 hover:text-brand-accent transition-colors duration-200 text-xs sm:text-sm"
                       >
                         {link.label}
@@ -372,7 +381,7 @@ export default function Footer({ initialSettings, initialHours }: FooterProps) {
                   {discoverLinks.map((link) => (
                     <li key={link.href}>
                       <Link
-                        href={link.href}
+                        href={localizeHref(link.href, locale)}
                         className="text-white/55 hover:text-brand-accent transition-colors duration-200 text-xs sm:text-sm"
                       >
                         {link.label}

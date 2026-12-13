@@ -32,6 +32,14 @@ type Tab = 'contact' | 'catering';
 type ContactFilter = 'all' | 'unread' | 'archived';
 type CateringStatus = 'new' | 'contacted' | 'quoted' | 'confirmed' | 'declined';
 
+
+/** Phone as typed -> number for a WhatsApp link (Portuguese numbers get 351 in front). */
+function whatsappNumber(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (phone.trim().startsWith('+') || digits.startsWith('00')) return digits.replace(/^00/, '');
+  return digits.length === 9 ? `351${digits}` : digits;
+}
+
 interface ContactMessage {
   id: string;
   name: string;
@@ -850,7 +858,7 @@ export default function LeadsPage() {
             <div className="flex items-center justify-between p-6 border-b">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">{selectedCatering.name}</h2>
-                <p className="text-sm text-gray-500">{selectedCatering.email}</p>
+                <p className="text-sm text-gray-500">{selectedCatering.email || 'No email given: contact by phone'}</p>
               </div>
               <div className="flex items-center gap-3">
                 <span className={`px-3 py-1 text-sm rounded-full ${statusColors[selectedCatering.status] || 'bg-gray-100 text-gray-600'}`}>
@@ -869,8 +877,17 @@ export default function LeadsPage() {
             <div className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 {selectedCatering.phone && (
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Phone className="w-4 h-4 text-gray-400" /> {selectedCatering.phone}
+                  <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
+                    <Phone className="w-4 h-4 text-gray-400" />
+                    <a href={`tel:${selectedCatering.phone.replace(/[^\d+]/g, '')}`} className="underline">{selectedCatering.phone}</a>
+                    <a
+                      href={`https://wa.me/${whatsappNumber(selectedCatering.phone)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-xs font-semibold"
+                    >
+                      WhatsApp
+                    </a>
                   </div>
                 )}
                 {selectedCatering.company && (
@@ -931,15 +948,17 @@ export default function LeadsPage() {
               {/* Reply History */}
               <ReplyHistory />
 
-              {/* Reply Box */}
-              <LeadReplyBox
-                leadId={selectedCatering.id}
-                leadType="catering"
-                leadName={selectedCatering.name}
-                leadEmail={selectedCatering.email}
-                defaultSubject={`Re: Catering Inquiry | The Happy Salad`}
-                onReplySent={handleCateringReplySent}
-              />
+              {/* Reply Box (only when the customer gave an email) */}
+              {selectedCatering.email && (
+                <LeadReplyBox
+                  leadId={selectedCatering.id}
+                  leadType="catering"
+                  leadName={selectedCatering.name}
+                  leadEmail={selectedCatering.email}
+                  defaultSubject={`Re: Catering Inquiry | The Happy Salad`}
+                  onReplySent={handleCateringReplySent}
+                />
+              )}
             </div>
 
             {/* Footer */}
@@ -958,12 +977,14 @@ export default function LeadsPage() {
                   <Trash2 className="w-4 h-4" /> Delete
                 </button>
               </div>
-              <a
-                href={`mailto:${selectedCatering.email}?subject=Re: Catering Inquiry for The Happy Salad`}
-                className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 text-sm"
-              >
-                <ExternalLink className="w-4 h-4" /> Open in Mail App
-              </a>
+              {selectedCatering.email && (
+                <a
+                  href={`mailto:${selectedCatering.email}?subject=Re: Catering Inquiry for The Happy Salad`}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 text-sm"
+                >
+                  <ExternalLink className="w-4 h-4" /> Open in Mail App
+                </a>
+              )}
             </div>
           </div>
         </div>

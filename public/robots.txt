@@ -1,7 +1,7 @@
 # ============================================================
 # The Happy Salad - robots.txt
 # https://thehappysalad.com/robots.txt
-# Last Updated: March 1, 2026
+# Last Updated: December 8, 2026
 # ============================================================
 
 # Default: Allow all well-behaved crawlers
@@ -27,8 +27,8 @@ Disallow: /cost-tracker/
 Disallow: /employees_area/
 Disallow: /thehappylinks/
 
-# Block old PHP pages (redirects handle these, but belt-and-suspenders)
-Disallow: /*.php$
+# Old .php addresses are NOT blocked: crawlers must be able to follow their
+# redirects to the current pages, otherwise the old pages stay in search results.
 
 # Block sensitive files
 Disallow: /prisma/

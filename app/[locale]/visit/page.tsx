@@ -28,6 +28,11 @@ import TaglineBar from '@/components/home/TaglineBar';
 export const dynamic = 'force-dynamic';
 
 const BASE_URL = 'https://thehappysalad.com';
+
+// Photos stored on this site, saved either as "/images/..." or with the full
+// address, go through the image resizer: a phone gets a small, fast version and
+// the main photo is announced to the browser early.
+const isOwnImage = (src: string) => src.startsWith('/') || src.startsWith(`${BASE_URL}/images/`);
 const DEFAULT_MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=The%20Happy%20Salad&query_place_id=ChIJfet2fj4GfYURsj_EmRHAK6w';
 const DEFAULT_ADDRESS = 'R. São Sebastião da Pedreira 51 C, 1050-208 Lisboa';
 const DEFAULT_PICKUP_URL = 'https://order.thehappysalad.com';
@@ -179,7 +184,7 @@ export default async function VisitPage({
     <>
       {/* ── Hero ─────────────────────────────────── */}
       <section className="relative min-h-[440px] sm:min-h-[500px] lg:min-h-[540px] flex items-center justify-center overflow-hidden bg-brand-primary">
-        {heroImage.startsWith('/') ? (
+        {isOwnImage(heroImage) ? (
           <Image
             src={heroImage}
             alt=""
@@ -319,7 +324,7 @@ export default async function VisitPage({
             {/* Street entrance photo (shown once one is uploaded in the admin panel) */}
             {entranceImage && (
               <div className="relative h-[240px] sm:h-[320px] lg:h-auto lg:min-h-[340px] rounded-2xl overflow-hidden shadow-brand lg:order-1">
-                {entranceImage.startsWith('/') ? (
+                {isOwnImage(entranceImage) ? (
                   <Image
                     src={entranceImage}
                     alt={t('entranceAlt')}

@@ -38,15 +38,44 @@ export async function generateMetadata({ params }: { params: { locale: string } 
   };
 }
 
-export default async function ContactPage() {
-    const { hero, settings, hoursData, faqs } = await getContactPageData();
+export default async function ContactPage({ params }: { params: { locale: string } }) {
+  const locale = params.locale || 'en';
+  const { hero, settings, hoursData, faqs } = await getContactPageData();
+
+  // FAQ markup for search engines and AI assistants: the same questions and
+  // answers that are shown at the bottom of this page.
+  const faqItems = (faqs || [])
+    .map((faq: any) => {
+      const question = faq[`question_${locale}`] || faq.question_en;
+      const answer = faq[`answer_${locale}`] || faq.answer_en;
+      if (!question || !answer) return null;
+      return {
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      };
+    })
+    .filter(Boolean);
+
+  const faqSchema =
+    faqItems.length > 0
+      ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems }
+      : null;
 
   return (
-  <ContactPageClient
-      initialHero={hero}
-      initialSettings={settings}
-      initialHours={hoursData}
-      initialFaqs={faqs}
-    />
+    <>
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
+      <ContactPageClient
+        initialHero={hero}
+        initialSettings={settings}
+        initialHours={hoursData}
+        initialFaqs={faqs}
+      />
+    </>
   );
 }

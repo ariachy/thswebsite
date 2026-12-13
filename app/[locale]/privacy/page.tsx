@@ -17,7 +17,7 @@ interface Section {
 const CONTENT: Record<string, { title: string; lastUpdated: string; intro: string; sections: Section[] }> = {
   en: {
     title: 'Privacy Policy',
-    lastUpdated: 'Last updated: February 2026',
+    lastUpdated: 'Last updated: December 2026',
     intro: 'The Happy Salad ("we", "us", or "our") respects your privacy and is committed to protecting your personal data. This policy explains how we collect, use, and safeguard your information when you visit our website or use our services.',
     sections: [
       {
@@ -62,6 +62,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '6. Data Retention',
         content: [
           'We retain your personal data only for as long as necessary to fulfill the purposes for which it was collected. Contact form messages are retained for up to 12 months. Cookie consent preferences are stored for 1 year.',
+          'Job applications sent through our Join us page, including any CV, are used only to consider you for a job at The Happy Salad and are seen only by the people who hire. They are kept for 6 months and then deleted automatically. You can ask us to delete yours sooner at any time.',
         ],
       },
       {
@@ -89,7 +90,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
 
   pt: {
     title: 'Política de Privacidade',
-    lastUpdated: 'Última atualização: Fevereiro 2026',
+    lastUpdated: 'Última atualização: Dezembro 2026',
     intro: 'A The Happy Salad ("nós") respeita a sua privacidade e está empenhada em proteger os seus dados pessoais. Esta política explica como recolhemos, utilizamos e protegemos as suas informações quando visita o nosso site ou utiliza os nossos serviços.',
     sections: [
       {
@@ -134,6 +135,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '6. Retenção de Dados',
         content: [
           'Conservamos os seus dados pessoais apenas pelo tempo necessário para cumprir os fins para os quais foram recolhidos. As mensagens do formulário de contacto são conservadas até 12 meses. As preferências de consentimento de cookies são armazenadas durante 1 ano.',
+          'As candidaturas enviadas através da nossa página Trabalhe connosco, incluindo o CV, são usadas apenas para o considerar para uma vaga no The Happy Salad e só são vistas por quem recruta. São guardadas durante 6 meses e depois apagadas automaticamente. Pode pedir-nos que apaguemos a sua antes, a qualquer momento.',
         ],
       },
       {
@@ -161,7 +163,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
 
   fr: {
     title: 'Politique de Confidentialité',
-    lastUpdated: 'Dernière mise à jour : Février 2026',
+    lastUpdated: 'Dernière mise à jour : Décembre 2026',
     intro: 'The Happy Salad ("nous") respecte votre vie privée et s\'engage à protéger vos données personnelles. Cette politique explique comment nous collectons, utilisons et protégeons vos informations lorsque vous visitez notre site web ou utilisez nos services.',
     sections: [
       {
@@ -206,6 +208,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '6. Conservation des Données',
         content: [
           'Nous conservons vos données personnelles uniquement le temps nécessaire pour remplir les finalités pour lesquelles elles ont été collectées. Les messages du formulaire de contact sont conservés jusqu\'à 12 mois. Les préférences de consentement aux cookies sont stockées pendant 1 an.',
+          'Les candidatures envoyées via notre page Rejoignez-nous, CV compris, servent uniquement à étudier votre candidature chez The Happy Salad et ne sont consultées que par les personnes chargées du recrutement. Elles sont conservées 6 mois, puis supprimées automatiquement. Vous pouvez nous demander de supprimer la vôtre plus tôt, à tout moment.',
         ],
       },
       {
@@ -233,7 +236,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
 
   it: {
     title: 'Informativa sulla Privacy',
-    lastUpdated: 'Ultimo aggiornamento: Febbraio 2026',
+    lastUpdated: 'Ultimo aggiornamento: Dicembre 2026',
     intro: 'The Happy Salad ("noi") rispetta la vostra privacy e si impegna a proteggere i vostri dati personali. Questa informativa spiega come raccogliamo, utilizziamo e proteggiamo le vostre informazioni quando visitate il nostro sito web o utilizzate i nostri servizi.',
     sections: [
       {
@@ -278,6 +281,7 @@ const CONTENT: Record<string, { title: string; lastUpdated: string; intro: strin
         title: '6. Conservazione dei Dati',
         content: [
           'Conserviamo i vostri dati personali solo per il tempo necessario a soddisfare le finalità per cui sono stati raccolti. I messaggi del modulo di contatto vengono conservati fino a 12 mesi. Le preferenze di consenso ai cookie sono memorizzate per 1 anno.',
+          'Le candidature inviate tramite la nostra pagina Lavora con noi, CV compreso, servono solo a valutarvi per un lavoro da The Happy Salad e sono viste solo da chi si occupa delle assunzioni. Sono conservate per 6 mesi e poi cancellate automaticamente. Potete chiederci di cancellare la vostra prima, in qualsiasi momento.',
         ],
       },
       {

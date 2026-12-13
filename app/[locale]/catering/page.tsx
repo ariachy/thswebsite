@@ -1,9 +1,13 @@
 import { Metadata } from 'next';
 import { brandedTitle, socialMeta } from '@/lib/seo';
-import { getCateringPageData, getPageSEO } from '@/lib/data';
+import { getCateringPageData, getPageSEO, getPublicSettings } from '@/lib/data';
+import { offerFromSettings } from '@/lib/catering-offer';
 import CateringPageClient from '@/components/catering/CateringPageClient';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com';
+
+// Prices and the offer are edited in the admin: always read them fresh
+export const dynamic = 'force-dynamic';
 
 const seoDefaults: Record<string, Record<string, string>> = {
   en: { title: 'Catering | The Happy Salad', description: 'Fresh and healthy catering for your events in Lisbon. Salads, wraps, and more for any occasion.' },
@@ -39,13 +43,15 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 export default async function CateringPage() {
-  const { hero, description, features } = await getCateringPageData();
+  const [{ hero, description, features }, settings] = await Promise.all([getCateringPageData(), getPublicSettings()]);
+  const offer = offerFromSettings(settings);
 
   return (
     <CateringPageClient
       initialHero={hero}
       initialDescription={description}
       initialFeatures={features}
+      offer={offer.active ? offer : null}
     />
   );
 }

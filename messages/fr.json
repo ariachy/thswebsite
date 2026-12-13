@@ -16,7 +16,8 @@
     "concept": "Concept",
     "catering": "Traiteur",
     "blog": "Blog",
-    "contact": "Contact"
+    "contact": "Contact",
+    "join": "Rejoignez-nous"
   },
   "home": {
     "hero": {
@@ -132,7 +133,42 @@
       "successMessage": "Nous avons bien reçu votre demande et vous répondrons sous 24 à 48 heures.",
       "errorMessage": "Une erreur s'est produite. Veuillez réessayer."
     },
-    "bottomText": "Une petite faim tout de suite ? Venez manger chez nous."
+    "bottomText": "Une petite faim tout de suite ? Venez manger chez nous.",
+    "order": {
+      "includedTitle": "Ce qu'il y a sur votre table",
+      "howMany": "Combien de personnes ?",
+      "less": "Une personne de moins",
+      "more": "Une personne de plus",
+      "perPerson": "{price} par personne, tout compris",
+      "codeOffer": "{percent}% de réduction",
+      "withCode": "avec le code",
+      "orderFor": "Commander pour {people} personnes",
+      "pickupOrDelivery": "À retirer au restaurant, ou nous livrons et installons.",
+      "formTitle": "Votre commande",
+      "peopleCount": "{people} personnes",
+      "name": "Nom",
+      "phone": "Téléphone",
+      "day": "Jour",
+      "time": "Heure",
+      "howTitle": "Comment la souhaitez-vous ?",
+      "pickup": "Je viens la chercher",
+      "delivery": "Livrer et installer",
+      "address": "Adresse de livraison",
+      "deliveryNote": "Nous confirmons avec vous le prix de la livraison et de l'installation avant de commencer.",
+      "email": "E-mail (facultatif)",
+      "code": "Code de réduction (facultatif)",
+      "codeOk": "Code appliqué : {percent}% de réduction",
+      "codeNo": "Ce code n'est pas valide",
+      "note": "Quelque chose à nous dire ? (facultatif)",
+      "notePlaceholder": "Salades préférées, allergies, invités végétariens...",
+      "send": "Envoyer ma commande",
+      "nothingToPay": "Rien à payer maintenant. Nous vous appelons ou vous écrivons pour confirmer.",
+      "error": "Une erreur est survenue. Veuillez réessayer.",
+      "doneTitle": "Merci, votre commande est bien reçue !",
+      "doneText": "{name} pour {people} personnes. Nous vous appellerons ou vous écrirons bientôt pour confirmer.",
+      "otherOffers": "Seulement des salades, à partir de {salads} par personne. Un bar à salades chez vous, à partir de {bar} par personne.",
+      "justAsk": "Demandez-nous"
+    }
   },
   "blog": {
     "title": "Blog",
@@ -245,5 +281,47 @@
         "description": "Utilisés pour la publicité pertinente"
       }
     }
+  },
+  "join": {
+    "title": "Rejoignez l'équipe",
+    "subtitle": "Nous cherchons toujours des personnes chaleureuses et motivées pour rejoindre notre équipe à Lisbonne.",
+    "formTitle": "Envoyez une candidature spontanée",
+    "formIntro": "Parlez-nous un peu de vous. Un CV aide, mais n'est pas obligatoire. Nous lisons chaque candidature et vous contactons si un poste vous correspond.",
+    "name": "Nom complet",
+    "email": "E-mail (facultatif)",
+    "phone": "Téléphone",
+    "position": "Poste",
+    "positionHint": "Cochez tous ceux qui vous intéressent.",
+    "posKitchen": "Cuisine",
+    "posFront": "Salle",
+    "posBar": "Bar",
+    "posCleaning": "Nettoyage",
+    "posAdmin": "Administration",
+    "positionRequired": "Choisissez au moins un poste.",
+    "availability": "Disponibilité",
+    "availChoose": "Choisissez une option",
+    "availFull": "Temps plein",
+    "availPart": "Temps partiel",
+    "availWeekends": "Week-ends",
+    "availFlexible": "Flexible",
+    "message": "À propos de vous (facultatif)",
+    "messagePlaceholder": "Expérience, langues, date de disponibilité...",
+    "cv": "CV (facultatif)",
+    "cvHint": "PDF, Word ou photo, 5 Mo maximum",
+    "chooseFile": "Choisir un fichier",
+    "remove": "Retirer",
+    "consent": "J'accepte que The Happy Salad conserve ma candidature et mon CV pendant 6 mois pour étudier ma candidature, comme décrit dans la",
+    "privacyLink": "Politique de confidentialité",
+    "submit": "Envoyer ma candidature",
+    "sending": "Envoi...",
+    "successTitle": "Candidature envoyée !",
+    "successMessage": "Merci. Nous vous avons envoyé une confirmation par e-mail et vous contacterons si un poste vous correspond.",
+    "successMessageNoEmail": "Merci. Nous vous appellerons si un poste vous correspond.",
+    "another": "Envoyer une autre candidature",
+    "errorGeneric": "Votre candidature n'a pas pu être envoyée. Réessayez.",
+    "cvTooBig": "Le CV doit faire moins de 5 Mo.",
+    "cvWrongType": "Le CV doit être un PDF, un document Word ou une photo (JPG ou PNG).",
+    "whereTitle": "Où vous travaillerez",
+    "shopfrontAlt": "Entrée de The Happy Salad au 51 C Rua São Sebastião da Pedreira, Lisbonne"
   }
 }

@@ -85,6 +85,7 @@ const nextConfig = {
       { source: '/menu.php', destination: '/en/menu', permanent: true },
       { source: '/contactus.php', destination: '/en/contact', permanent: true },
       { source: '/contact.php', destination: '/en/contact', permanent: true },
+      { source: '/contact-us.php', destination: '/en/contact', permanent: true },
       { source: '/about.php', destination: '/en/concept', permanent: true },
       { source: '/catering.php', destination: '/en/catering', permanent: true },
       { source: '/blog.php', destination: '/en/blog', permanent: true },

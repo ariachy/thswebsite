@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
 import { ChevronRight, Leaf } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
+import { localizeHref } from '@/lib/localize-href';
 
 interface MenuItem {
   id: string;
@@ -244,7 +245,7 @@ export default function FeaturedItems({ initialItems }: FeaturedItemsProps) {
                   transition={{ delay: index * 0.1 }}
                   className="flex-shrink-0 w-[220px] sm:w-[260px] md:w-[300px] lg:w-[320px] snap-start"
                 >
-                  <Link href={item.href} className="group block">
+                  <Link href={localizeHref(item.href, locale)} className="group block">
                     {/* Image - FIX #6: slightly smaller aspect ratio on mobile */}
                     <div className="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden mb-3 sm:mb-4 shadow-brand">
                       <Image
@@ -295,7 +296,7 @@ export default function FeaturedItems({ initialItems }: FeaturedItemsProps) {
           className="mt-4 sm:mt-6 md:mt-8 text-center"
         >
           <Link
-            href="/menu"
+            href={localizeHref('/menu', locale)}
             className="btn-secondary text-xs sm:text-sm"
           >
             {t('viewMenu')}

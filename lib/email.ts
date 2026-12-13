@@ -155,6 +155,7 @@ async function sendEmail(
     html: string;
     replyTo?: string;
     bcc?: string;
+    attachments?: { filename: string; content: Buffer; contentType?: string }[];
   }
 ): Promise<boolean> {
   const transporter = getTransporter(account);
@@ -172,6 +173,7 @@ async function sendEmail(
     };
     if (options.replyTo) mailOptions.replyTo = options.replyTo;
     if (options.bcc && options.bcc !== options.to) mailOptions.bcc = options.bcc;
+    if (options.attachments && options.attachments.length > 0) mailOptions.attachments = options.attachments;
 
     await transporter.sendMail(mailOptions);
     console.log(`[Email] Sent via ${account} to ${options.to}${options.bcc && options.bcc !== options.to ? ` (bcc: ${options.bcc})` : ''}: ${options.subject}`);
@@ -358,6 +360,154 @@ export async function sendAdminReply(options: {
         Best regards,<br/>
         ${businessName} Team
       </p>
+    `),
+  });
+}
+
+// ============================================
+// PUBLIC: Job application ("Join us" page)
+// Notification → FROM no-reply@ → TO jobs@ (BCC anthony@), CV attached
+// Confirmation → FROM no-reply@ → TO applicant, in their language
+// The receiving address can be changed with JOBS_EMAIL in the server .env.
+// ============================================
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const JOB_REPLY: Record<string, { subject: string; hello: string; body: string; keep: string }> = {
+  en: {
+    subject: 'We received your application',
+    hello: 'Thank you, {name}!',
+    body: 'We have received your application to join The Happy Salad. We read every application and will contact you if there is a role that fits.',
+    keep: 'We keep your application for 6 months and then delete it. To have it deleted sooner, write to info@thehappysalad.com.',
+  },
+  pt: {
+    subject: 'Recebemos a sua candidatura',
+    hello: 'Obrigado, {name}!',
+    body: 'Recebemos a sua candidatura para fazer parte da equipa The Happy Salad. Lemos todas as candidaturas e entraremos em contacto se houver uma função adequada.',
+    keep: 'Guardamos a sua candidatura durante 6 meses e depois apagamo-la. Para a apagar antes, escreva para info@thehappysalad.com.',
+  },
+  fr: {
+    subject: 'Nous avons bien reçu votre candidature',
+    hello: 'Merci, {name} !',
+    body: 'Nous avons bien reçu votre candidature pour rejoindre The Happy Salad. Nous lisons chaque candidature et vous contacterons si un poste vous correspond.',
+    keep: 'Nous conservons votre candidature pendant 6 mois, puis nous la supprimons. Pour la faire supprimer plus tôt, écrivez à info@thehappysalad.com.',
+  },
+  it: {
+    subject: 'Abbiamo ricevuto la tua candidatura',
+    hello: 'Grazie, {name}!',
+    body: 'Abbiamo ricevuto la tua candidatura per unirti a The Happy Salad. Leggiamo ogni candidatura e ti contatteremo se c\'è un ruolo adatto a te.',
+    keep: 'Conserviamo la tua candidatura per 6 mesi, poi la cancelliamo. Per farla cancellare prima, scrivi a info@thehappysalad.com.',
+  },
+};
+
+export async function sendJobApplicationEmails(data: {
+  name: string;
+  email: string;
+  phone: string;
+  positions: string[];
+  availability: string;
+  message: string;
+  locale: string;
+  deleteAfter: string;
+  cv: { filename: string; content: Buffer; contentType: string } | null;
+}) {
+  const notifyTo = process.env.JOBS_EMAIL || 'jobs@thehappysalad.com';
+  const bcc = getBccRecipient();
+  const businessName = await getBusinessName();
+  const e = {
+    name: escapeHtml(data.name),
+    email: escapeHtml(data.email),
+    phone: escapeHtml(data.phone),
+    positions: escapeHtml(data.positions.join(', ')),
+    availability: escapeHtml(data.availability),
+    message: escapeHtml(data.message),
+  };
+  const deleteOn = new Date(data.deleteAfter).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const row = (label: string, value: string, shade: boolean) =>
+    `<tr${shade ? ' style="background:#f9f9f9;"' : ''}><td style="font-weight:bold;color:#013036;width:130px;border-bottom:1px solid #eee;vertical-align:top;">${label}</td><td style="border-bottom:1px solid #eee;white-space:pre-wrap;">${value}</td></tr>`;
+
+  // 1. Notification to the hiring inbox, CV attached
+  await sendEmail('noreply', {
+    to: notifyTo,
+    subject: `New job application: ${data.name}${data.positions.length ? ` (${data.positions.join(', ')})` : ''}`,
+    // Email is optional on the form; without it, replies go to the phone number
+    replyTo: data.email || undefined,
+    bcc,
+    attachments: data.cv ? [data.cv] : undefined,
+    html: wrapInTemplate(businessName, `
+      <h2 style="margin:0 0 16px;color:#013036;font-size:20px;">New job application</h2>
+      <table width="100%" cellpadding="8" cellspacing="0" style="border:1px solid #eee;border-radius:8px;border-collapse:collapse;">
+        ${row('Name', e.name, true)}
+        ${row('Phone', e.phone, false)}
+        ${row('Email', e.email ? `<a href="mailto:${e.email}" style="color:#F9AF17;">${e.email}</a>` : 'Not given', true)}
+        ${row('Position', e.positions || 'Not given', false)}
+        ${row('Availability', e.availability || 'Not given', true)}
+        ${e.message ? row('About them', e.message, false) : ''}
+        ${row('CV', data.cv ? 'Attached to this email' : 'No CV sent', true)}
+        ${row('Language', escapeHtml(data.locale.toUpperCase()), false)}
+      </table>
+      <p style="margin:20px 0 0;color:#666;font-size:13px;">
+        ${data.email ? 'Reply to this email to answer the applicant.' : 'The applicant gave no email: contact them by phone.'} The application is also in the admin panel under Job applications, and is deleted automatically on ${deleteOn}.
+      </p>
+    `),
+  });
+
+  // 2. Confirmation to the applicant, in their language (only when they gave an email)
+  if (data.email && (await isAutoReplyEnabled())) {
+    const r = JOB_REPLY[data.locale] || JOB_REPLY.en;
+    await sendEmail('noreply', {
+      to: data.email,
+      subject: `${r.subject} | ${businessName}`,
+      html: wrapInTemplate(businessName, `
+        <h2 style="margin:0 0 16px;color:#013036;font-size:20px;">${r.hello.replace('{name}', e.name)}</h2>
+        <p style="color:#333;line-height:1.6;margin:0 0 16px;">${r.body}</p>
+        <p style="color:#666;line-height:1.6;margin:0 0 16px;font-size:13px;">${r.keep}</p>
+      `),
+    });
+  }
+}
+
+// ============================================
+// CATERING TABLE ORDER (e.g. Christmas table)
+// ============================================
+
+/** Notification for a catering table order, to the catering inbox (bcc as other forms). */
+export async function sendCateringOrderEmail(data: {
+  name: string;
+  phone: string;
+  email?: string;
+  when: string;
+  people: number;
+  lines: string[];
+  offerName: string;
+}) {
+  const notifyTo = getAccountEmail('catering');
+  if (!notifyTo) return;
+  const businessName = await getBusinessName();
+  const rows = data.lines
+    .map((line) => `<li style="margin:0 0 6px;">${escapeHtml(line)}</li>`)
+    .join('');
+
+  await sendEmail('noreply', {
+    to: notifyTo,
+    subject: `New order: ${data.offerName} for ${data.people} | ${data.name} | ${data.when}`,
+    replyTo: data.email || undefined,
+    bcc: getBccRecipient(),
+    html: wrapInTemplate(businessName, `
+      <h2 style="margin:0 0 16px;color:#013036;font-size:20px;">New ${escapeHtml(data.offerName)} order</h2>
+      <p style="margin:0 0 6px;color:#333;"><strong>${escapeHtml(data.name)}</strong></p>
+      <p style="margin:0 0 6px;color:#333;">Phone: <a href="tel:${escapeHtml(data.phone.replace(/[^\d+]/g, ''))}" style="color:#F9AF17;">${escapeHtml(data.phone)}</a></p>
+      ${data.email ? `<p style="margin:0 0 6px;color:#333;">Email: <a href="mailto:${escapeHtml(data.email)}" style="color:#F9AF17;">${escapeHtml(data.email)}</a></p>` : '<p style="margin:0 0 6px;color:#666;">No email given: call or message by phone.</p>'}
+      <p style="margin:0 0 16px;color:#333;">For: <strong>${escapeHtml(data.when)}</strong></p>
+      <ul style="margin:0 0 16px;padding-left:18px;color:#333;line-height:1.5;">${rows}</ul>
+      <p style="margin:0;color:#666;font-size:13px;">Saved in the admin under Leads &gt; Catering. Confirm the order with the customer by phone or WhatsApp.</p>
     `),
   });
 }

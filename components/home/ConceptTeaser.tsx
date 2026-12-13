@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { localizeHref } from '@/lib/localize-href';
 
 interface PageSectionData {
   id: string;
@@ -245,7 +246,7 @@ export default function ConceptTeaser({ initialData }: ConceptTeaserProps) {
             
             {buttonText && buttonUrl && (
               <Link
-                href={buttonUrl}
+                href={localizeHref(buttonUrl, locale)}
                 className="inline-flex items-center gap-2 text-brand-accent font-bold hover:gap-3 transition-all duration-300 group"
               >
                 {buttonText}

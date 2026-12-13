@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
+import FestiveHat from '@/components/shared/FestiveHat';
 
 export default function MenuHero() {
   const t = useTranslations('menu');
@@ -40,13 +41,16 @@ export default function MenuHero() {
           className="flex items-center justify-center gap-4"
         >
           <span className="w-12 h-px bg-brand-accent"></span>
-          <Image
-            src="/images/brand/logos/trademark-dark.png"
-            alt="The Happy Salad"
-            width={32}
-            height={32}
-            className="w-8 h-8 object-contain"
-          />
+          <span className="relative inline-flex">
+            <Image
+              src="/images/brand/logos/trademark-dark.png"
+              alt="The Happy Salad"
+              width={32}
+              height={32}
+              className="w-8 h-8 object-contain"
+            />
+            <FestiveHat variant="markSquare" />
+          </span>
           <span className="w-12 h-px bg-brand-accent"></span>
         </motion.div>
       </div>

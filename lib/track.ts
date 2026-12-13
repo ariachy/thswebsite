@@ -10,7 +10,8 @@ export type TrackEventName =
   | 'click_directions'
   | 'click_pickup_app'
   | 'click_uber_eats'
-  | 'generate_lead';
+  | 'generate_lead'
+  | 'job_application';
 
 type EventParams = Record<string, string | number | boolean>;
 

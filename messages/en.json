@@ -16,7 +16,8 @@
     "concept": "Concept",
     "catering": "Catering",
     "blog": "Blog",
-    "contact": "Contact"
+    "contact": "Contact",
+    "join": "Join us"
   },
   "home": {
     "hero": {
@@ -132,7 +133,42 @@
       "successMessage": "We've received your request and will get back to you within 24 to 48 hours.",
       "errorMessage": "Something went wrong. Please try again."
     },
-    "bottomText": "Hungry right now? Come and eat with us."
+    "bottomText": "Hungry right now? Come and eat with us.",
+    "order": {
+      "includedTitle": "What's on your table",
+      "howMany": "How many people?",
+      "less": "One person less",
+      "more": "One person more",
+      "perPerson": "{price} per person, everything included",
+      "codeOffer": "{percent}% off",
+      "withCode": "with code",
+      "orderFor": "Order for {people} people",
+      "pickupOrDelivery": "Pick up at our place, or we deliver and set up.",
+      "formTitle": "Your order",
+      "peopleCount": "{people} people",
+      "name": "Name",
+      "phone": "Phone",
+      "day": "Day",
+      "time": "Time",
+      "howTitle": "How do you want it?",
+      "pickup": "I pick it up",
+      "delivery": "Deliver and set up",
+      "address": "Delivery address",
+      "deliveryNote": "We confirm the delivery and setup price with you before we start.",
+      "email": "Email (optional)",
+      "code": "Discount code (optional)",
+      "codeOk": "Code applied: {percent}% off",
+      "codeNo": "This code is not valid",
+      "note": "Anything we should know? (optional)",
+      "notePlaceholder": "Favourite salads, allergies, vegetarian guests...",
+      "send": "Send my order",
+      "nothingToPay": "Nothing to pay now. We call or message you to confirm.",
+      "error": "Something went wrong. Please try again.",
+      "doneTitle": "Thank you, your order is in!",
+      "doneText": "{name} for {people} people. We will call or message you soon to confirm the details.",
+      "otherOffers": "Only salads, from {salads} per person. A salad bar at your place, from {bar} per person.",
+      "justAsk": "Just ask us"
+    }
   },
   "blog": {
     "title": "Blog",
@@ -269,5 +305,47 @@
         "description": "Used to deliver relevant advertising"
       }
     }
+  },
+  "join": {
+    "title": "Join the team",
+    "subtitle": "We are always looking for warm, hard-working people to join our team in Lisbon.",
+    "formTitle": "Send an open application",
+    "formIntro": "Tell us a little about yourself. A CV helps but is not required. We read every application and contact you if there is a role that fits.",
+    "name": "Full name",
+    "email": "Email (optional)",
+    "phone": "Phone",
+    "position": "Position",
+    "positionHint": "Tick all that interest you.",
+    "posKitchen": "Kitchen",
+    "posFront": "Front of house",
+    "posBar": "Bar",
+    "posCleaning": "Cleaning",
+    "posAdmin": "Admin",
+    "positionRequired": "Please choose at least one position.",
+    "availability": "Availability",
+    "availChoose": "Choose an option",
+    "availFull": "Full-time",
+    "availPart": "Part-time",
+    "availWeekends": "Weekends",
+    "availFlexible": "Flexible",
+    "message": "About you (optional)",
+    "messagePlaceholder": "Experience, languages, when you could start...",
+    "cv": "CV (optional)",
+    "cvHint": "PDF, Word or photo, up to 5 MB",
+    "chooseFile": "Choose a file",
+    "remove": "Remove",
+    "consent": "I agree that The Happy Salad keeps my application and CV for 6 months to consider me for a job, as described in the",
+    "privacyLink": "Privacy Policy",
+    "submit": "Send application",
+    "sending": "Sending...",
+    "successTitle": "Application sent!",
+    "successMessage": "Thank you. We have sent you a confirmation by email and will contact you if there is a role that fits.",
+    "successMessageNoEmail": "Thank you. We will call you if there is a role that fits.",
+    "another": "Send another application",
+    "errorGeneric": "Your application could not be sent. Please try again.",
+    "cvTooBig": "The CV must be smaller than 5 MB.",
+    "cvWrongType": "The CV must be a PDF, Word document or photo (JPG or PNG).",
+    "whereTitle": "Where you would work",
+    "shopfrontAlt": "The Happy Salad entrance at Rua São Sebastião da Pedreira 51 C, Lisbon"
   }
 }

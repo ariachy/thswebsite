@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
+import { localizeHref } from '@/lib/localize-href';
 import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
@@ -197,7 +198,7 @@ export default function CTASection({ page }: CTASectionProps) {
             </a>
           ) : (
             <Link 
-              href={data.buttonUrl} 
+              href={localizeHref(data.buttonUrl, locale)} 
               className={`inline-block px-8 py-4 rounded-full font-bold transition-all ${colors.button}`}
             >
               {buttonText}

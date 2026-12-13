@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useLocale } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
+import { localizeHref } from '@/lib/localize-href';
 
 interface HeroSlideData {
   id: string;
@@ -256,7 +257,7 @@ export default function HeroCarousel({ initialSlides }: HeroCarouselProps) {
                         {button1Label}
                       </a>
                     ) : (
-                      <Link href={currentSlide.button1Link} className={`${buttonBase} bg-brand-accent text-brand-primary hover:bg-brand-accent-dark`}>
+                      <Link href={localizeHref(currentSlide.button1Link, locale)} className={`${buttonBase} bg-brand-accent text-brand-primary hover:bg-brand-accent-dark`}>
                         {button1Label}
                       </Link>
                     )}
@@ -275,7 +276,7 @@ export default function HeroCarousel({ initialSlides }: HeroCarouselProps) {
                         {button2Label}
                       </a>
                     ) : (
-                      <Link href={currentSlide.button2Link} className={`${buttonBase} bg-transparent border-2 border-white text-white hover:bg-white hover:text-brand-primary`}>
+                      <Link href={localizeHref(currentSlide.button2Link, locale)} className={`${buttonBase} bg-transparent border-2 border-white text-white hover:bg-white hover:text-brand-primary`}>
                         {button2Label}
                       </Link>
                     )}

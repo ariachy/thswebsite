@@ -10,6 +10,8 @@ import { Menu, X } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
 import { cn } from '@/lib/utils';
 import { isLandingPath, VISIT_PATHS } from '@/lib/landing';
+import { localizeHref } from '@/lib/localize-href';
+import FestiveHat from '@/components/shared/FestiveHat';
 
 // Main call to action: send visitors to the restaurant, not to a delivery app
 const FIND_US_URL = 'https://www.google.com/maps/search/?api=1&query=The%20Happy%20Salad&query_place_id=ChIJfet2fj4GfYURsj_EmRHAK6w';
@@ -76,14 +78,17 @@ export default function Header() {
       <header className="fixed top-0 left-0 right-0 z-50 bg-white shadow-md">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16 md:h-20">
-            <Image
-              src="/images/brand/logos/logo-dark.png"
-              alt="The Happy Salad"
-              width={130}
-              height={36}
-              className="h-5 min-[400px]:h-6 sm:h-8 md:h-9 w-auto min-w-0 flex-shrink object-contain object-left"
-              priority
-            />
+            <span className="relative inline-flex min-w-0 flex-shrink">
+              <Image
+                src="/images/brand/logos/logo-dark.png"
+                alt="The Happy Salad"
+                width={130}
+                height={36}
+                className="h-5 min-[400px]:h-6 sm:h-8 md:h-9 w-auto min-w-0 flex-shrink object-contain object-left"
+                priority
+              />
+              <FestiveHat variant="wordmark" />
+            </span>
             <div className="flex items-center gap-1.5 sm:gap-4 flex-shrink-0 pl-2">
               <div className="flex items-center gap-0.5">
                 <a
@@ -133,15 +138,18 @@ export default function Header() {
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <nav className="flex items-center justify-between h-14 sm:h-16 md:h-20">
             {/* Logo - FIX #1: smaller, flush left */}
-            <Link href="/" className="flex-shrink-0 flex items-center">
-              <Image
-                src="/images/brand/logos/logo-dark.png"
-                alt="The Happy Salad"
-                width={130}
-                height={36}
-                className="h-7 sm:h-8 md:h-9 w-auto"
-                priority
-              />
+            <Link href={localizeHref('/', locale)} className="flex-shrink-0 flex items-center">
+              <span className="relative inline-flex">
+                <Image
+                  src="/images/brand/logos/logo-dark.png"
+                  alt="The Happy Salad"
+                  width={130}
+                  height={36}
+                  className="h-7 sm:h-8 md:h-9 w-auto"
+                  priority
+                />
+                <FestiveHat variant="wordmark" />
+              </span>
             </Link>
 
             {/* Desktop Navigation */}
@@ -149,7 +157,7 @@ export default function Header() {
               {navLinks.map((link) => (
                 <Link
                   key={link.key}
-                  href={link.href}
+                  href={localizeHref(link.href, locale)}
                   className={cn(
                     'text-base font-semibold tracking-wide transition-colors relative py-2',
                     isActive(link.href)
@@ -227,7 +235,7 @@ export default function Header() {
             {navLinks.map((link) => (
               <Link
                 key={link.key}
-                href={link.href}
+                href={localizeHref(link.href, locale)}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={cn(
                   'text-base font-semibold block py-3.5 border-b border-gray-100 transition-colors',
