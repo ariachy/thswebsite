@@ -182,7 +182,7 @@
       "codeNo": "This code is not valid",
       "note": "Anything we should know? (optional)",
       "notePlaceholder": "Favourite salads, allergies, vegetarian guests...",
-      "estimate": "Estimated total:",
+      "estimate": "Indicative total:",
       "plusDelivery": "+ delivery and setup",
       "send": "Send my order",
       "sendQuote": "Ask for my quote",
@@ -217,7 +217,8 @@
       "weSend": "we send it",
       "lineCode": "Code {code} (-{percent}%)",
       "applyCode": "Apply code {code} (-{percent}%)",
-      "extrasTotal": "Extras"
+      "extrasTotal": "Extras",
+      "priceNote": "Indicative price: we confirm the final price with you once the details are agreed."
     }
   },
   "blog": {

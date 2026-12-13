@@ -182,7 +182,7 @@
       "codeNo": "Este código não é válido",
       "note": "Algo que devamos saber? (opcional)",
       "notePlaceholder": "Saladas preferidas, alergias, convidados vegetarianos...",
-      "estimate": "Total estimado:",
+      "estimate": "Total indicativo:",
       "plusDelivery": "+ entrega e montagem",
       "send": "Enviar encomenda",
       "sendQuote": "Pedir orçamento",
@@ -217,7 +217,8 @@
       "weSend": "enviamos",
       "lineCode": "Código {code} (-{percent}%)",
       "applyCode": "Aplicar o código {code} (-{percent}%)",
-      "extrasTotal": "Extras"
+      "extrasTotal": "Extras",
+      "priceNote": "Preço indicativo: o preço final é confirmado consigo depois de acertarmos os detalhes."
     }
   },
   "blog": {

@@ -182,7 +182,7 @@
       "codeNo": "Ce code n'est pas valide",
       "note": "Quelque chose à nous dire ? (facultatif)",
       "notePlaceholder": "Salades préférées, allergies, invités végétariens...",
-      "estimate": "Total estimé :",
+      "estimate": "Total indicatif :",
       "plusDelivery": "+ livraison et installation",
       "send": "Envoyer ma commande",
       "sendQuote": "Demander mon devis",
@@ -217,7 +217,8 @@
       "weSend": "nous l'envoyons",
       "lineCode": "Code {code} (-{percent}%)",
       "applyCode": "Appliquer le code {code} (-{percent}%)",
-      "extrasTotal": "Extras"
+      "extrasTotal": "Extras",
+      "priceNote": "Prix indicatif : nous vous confirmons le prix final une fois les détails convenus."
     }
   },
   "blog": {

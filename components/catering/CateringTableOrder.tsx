@@ -573,6 +573,7 @@ export default function CateringTableOrder({ offer, salads = [] }: { offer: Cate
                       </div>
                     )}
                     {fulfilment === 'delivery' && <p className="text-sm text-brand-secondary -mt-2">{t('plusDelivery')}</p>}
+                    <p className="text-sm text-brand-secondary">{t('priceNote')}</p>
 
                     {error && (
                       <p className="flex items-center gap-2 text-red-800 bg-red-50 rounded-xl px-4 py-3">
