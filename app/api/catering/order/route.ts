@@ -17,18 +17,17 @@ import { checkRateLimit } from '@/lib/rate-limit';
 import { getCateringSaladItems, getPublicSettings } from '@/lib/data';
 import {
   codeMatches,
-  euro,
   offerFromSettings,
   estimateFor,
   extraPrice,
   lisbonToday,
   maxSaladsFor,
-  niceEventDate,
   toCateringSalads,
   EXTRA_KEYS,
   type CateringExtra,
 } from '@/lib/catering-offer';
 import { sendCateringOrderEmail } from '@/lib/email';
+import { buildOrderLines, type OrderInfo } from '@/lib/catering-order-format';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +43,8 @@ const schema = z.object({
   time: z.union([z.literal(''), z.string().regex(/^\d{2}:\d{2}$/)]).optional().default(''),
   fulfilment: z.enum(['pickup', 'delivery']),
   address: z.string().trim().max(300).optional().default(''),
+  company: z.string().trim().max(120).optional().default(''),
+  nif: z.union([z.literal(''), z.string().trim().max(20).regex(/^[A-Za-z0-9 .\-]+$/)]).optional().default(''),
   code: z.string().trim().max(40).optional().default(''),
   note: z.string().trim().max(2000).optional().default(''),
   locale: z.string().max(5).optional().default('en'),
@@ -122,55 +123,52 @@ export async function POST(request: NextRequest) {
     const codeOk = codeMatches(offer, d.code);
     const extras = EXTRA_KEYS.filter((e) => d.extras.includes(e)) as CateringExtra[];
     const est = estimateFor(offer, d.option, d.people, extras, codeOk, chosen.map((s) => s.price));
-    const optionName =
-      d.option === 'party'
-        ? offer.name_en
-        : d.option === 'bowls'
-          ? 'Salad bowls'
-          : 'Salad bar';
-    const offerName = d.option === 'party' ? (d.locale === 'pt' ? offer.name_pt : offer.name_en) : optionName;
+    const optionName_en = d.option === 'party' ? offer.name_en : d.option === 'bowls' ? 'Salad bowls' : 'Salad bar';
+    const optionName_pt = d.option === 'party' ? offer.name_pt : d.option === 'bowls' ? 'Taças de salada' : 'Salad bar';
     const when = d.time ? `${d.date} ${d.time}` : d.date;
-    const extraNames: Record<CateringExtra, string> = {
-      falafel: 'Falafel Bites tray',
-      hummus: 'Super Hummus to share',
-      sweets: '12 sweet bites',
+    const extraNames: Record<CateringExtra, [string, string]> = {
+      falafel: ['Tabuleiro de Falafel Bites', 'Falafel Bites tray'],
+      hummus: ['Super Hummus para partilhar', 'Super Hummus to share'],
+      sweets: ['12 docinhos', '12 sweet bites'],
     };
 
-    // Everything the team needs, saved with the prices that applied today
-    const lines = [
-      `${d.option === 'bar' ? 'QUOTE REQUEST' : 'ORDER'}: ${optionName} for ${d.people} people`,
-      chosen.length
-        ? `Salads: ${chosen.map((s) => `${s.name_en} (${euro(s.price)} pp)`).join(', ')}`
-        : null,
-      est.quoted
-        ? `Salad bar: price to quote (from ${euro(offer.saladBarFrom)} per person)`
-        : d.option === 'party'
-          ? `Price: ${euro(offer.price)} per person = ${euro(Math.round(offer.price * d.people * 100) / 100)}`
-          : `Price: ${euro(est.perPerson)} per person (average of the salads) = ${euro(est.base)}`,
-      d.option === 'party' && est.saladUp > 0 ? `Dearer salads, on their share: +${euro(est.saladUp)}` : null,
-      ...extras.map((e) => `Extra: ${extraNames[e]} ${euro(extraPrice(offer, e))}`),
-      codeOk
-        ? `Code ${offer.code}: valid, -${offer.codePercent}%${est.quoted ? ' (apply to the quote)' : ` (-${euro(est.discount)})`}`
-        : d.code
-          ? `Code typed "${d.code}": NOT valid, no discount`
-          : null,
-      est.quoted
-        ? extras.length
-          ? `Extras total: ${euro(est.extrasTotal)}${codeOk ? ` (${euro(est.total)} after the code)` : ''}`
-          : null
-        : `ESTIMATED TOTAL: ${euro(est.total)}${d.fulfilment === 'delivery' ? ' + delivery and setup (to confirm)' : ''}`,
-      d.fulfilment === 'delivery' ? `Delivery and setup to: ${d.address}` : 'Pickup at the restaurant',
-      d.note ? `Note: ${d.note}` : null,
-      `Language: ${d.locale.toUpperCase()}`,
-    ].filter(Boolean) as string[];
+    // The order, described once, with the prices that applied today
+    const info: OrderInfo = {
+      option: d.option,
+      optionName_pt,
+      optionName_en,
+      people: d.people,
+      date: d.date,
+      time: d.time,
+      fulfilment: d.fulfilment,
+      address: d.address,
+      name: d.name,
+      phone: d.phone,
+      email: d.email,
+      company: d.company,
+      nif: d.nif.toUpperCase(),
+      note: d.note,
+      locale: d.locale,
+      salads: chosen.map((s) => ({ name: s.name_pt, price: s.price })),
+      extras: extras.map((e) => ({ name_pt: extraNames[e][0], name_en: extraNames[e][1], price: extraPrice(offer, e) })),
+      partyPrice: offer.price,
+      perPerson: est.perPerson,
+      base: est.base,
+      saladUp: est.saladUp,
+      saladBarFrom: offer.saladBarFrom,
+      code: { typed: d.code, ok: codeOk, code: offer.code, percent: offer.codePercent, discount: est.discount },
+      total: est.total,
+      quoted: est.quoted,
+    };
+    const lines = buildOrderLines(info);
 
     const lead = await prisma.cateringLead.create({
       data: {
         name: d.name,
         email: d.email || '',
         phone: d.phone,
-        company: null,
-        eventType: `${offerName} (${d.fulfilment === 'delivery' ? 'delivery' : 'pickup'})`,
+        company: d.company || null,
+        eventType: `${d.locale === 'pt' ? optionName_pt : optionName_en} (${d.fulfilment === 'delivery' ? 'delivery' : 'pickup'})`,
         eventDate: when,
         guestCount: String(d.people),
         message: lines.join('\n'),
@@ -182,20 +180,8 @@ export async function POST(request: NextRequest) {
 
     // Email to the team (high priority). Waited for, up to 8 seconds, so it is not dropped;
     // the order is already saved, so a failed email never fails the order.
-    const emailName = d.option === 'party' ? offer.name_pt : d.option === 'bowls' ? 'Taças de salada' : 'Salad bar';
     await Promise.race([
-      sendCateringOrderEmail({
-        id: lead.id,
-        name: d.name,
-        phone: d.phone,
-        email: d.email,
-        when: niceEventDate(when),
-        people: d.people,
-        lines,
-        offerName: emailName,
-        isQuote: d.option === 'bar',
-        total: est.quoted ? (extras.length ? euro(est.total) : undefined) : euro(est.total),
-      }).catch((err) => console.error('[CateringOrder] Email failed:', err)),
+      sendCateringOrderEmail({ id: lead.id, info }).catch((err) => console.error('[CateringOrder] Email failed:', err)),
       new Promise((resolve) => setTimeout(resolve, 8000)),
     ]);
 

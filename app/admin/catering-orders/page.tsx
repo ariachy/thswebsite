@@ -12,7 +12,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
+  Building2,
   CalendarDays,
+  MapPin,
+  Store,
+  Truck,
   ChevronDown,
   ChevronUp,
   Mail,
@@ -23,6 +27,7 @@ import {
   Users,
 } from 'lucide-react';
 import { niceEventDate } from '@/lib/catering-offer';
+import { parseOrderMessage } from '@/lib/catering-order-format';
 
 interface Lead {
   id: string;
@@ -78,19 +83,32 @@ function joinNotes(final: string, rest: string): string {
 }
 
 function details(lead: Lead) {
-  const lines = (lead.message || '').split('\n').map((l) => l.trim()).filter(Boolean);
-  const first = lines[0] || '';
-  const kind = first.startsWith('ORDER:') ? 'Order' : first.startsWith('QUOTE REQUEST:') ? 'Quote request' : 'Quote form';
-  const total = lines.find((l) => l.startsWith('ESTIMATED TOTAL:') || l.startsWith('Extras total:'));
-  const salads = lines.find((l) => l.startsWith('Salads:'));
-  const place = lines.find((l) => l.startsWith('Pickup') || l.startsWith('Delivery'));
-  return {
-    lines,
-    kind,
-    total: total ? total.split(':').slice(1).join(':').trim() : '',
-    salads: salads ? salads.replace(/^Salads:\s*/, '').replace(/\s*\([^)]*\)/g, '') : '',
-    place: place || '',
-  };
+  const p = parseOrderMessage(lead.message);
+  if (!p.fulfilment && /\((pickup|delivery)\)$/.test(lead.eventType || '')) {
+    p.delivery = /delivery\)$/.test(lead.eventType || '');
+    p.fulfilment = p.delivery ? 'Delivery and setup' : 'Pickup at the restaurant';
+  }
+  const optionName = (lead.eventType || '').replace(/\s*\((pickup|delivery)\)$/, '');
+  const saladNames = p.salads.map((x) => x.replace(/\s*\([^)]*\)$/, ''));
+  return { ...p, optionName, saladNames, company: p.company || lead.company || '' };
+}
+
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-gray-200 p-4">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2.5">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-3 py-1 text-sm">
+      <span className="w-28 flex-shrink-0 text-gray-500">{label}</span>
+      <span className="text-gray-900 min-w-0 break-words">{children}</span>
+    </div>
+  );
 }
 
 function eventKey(lead: Lead): number {
@@ -297,18 +315,24 @@ export default function CateringOrdersPage() {
                     {!lead.read && <span className="w-2 h-2 rounded-full bg-blue-600" aria-label="Unread" />}
                     {lead.name}
                   </p>
-                  <p className="text-sm text-gray-500">
-                    {d.kind}
-                    {lead.eventType ? ` · ${lead.eventType}` : ''}
-                    {d.salads ? ` · ${d.salads}` : ''}
+                  <p className="text-sm text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span>{d.optionName || d.kind}</span>
+                    {d.fulfilment && (
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs ${d.delivery ? 'bg-orange-100 text-orange-800' : 'bg-teal-50 text-teal-800'}`}>
+                        {d.delivery ? <Truck className="w-3 h-3" /> : <Store className="w-3 h-3" />}
+                        {d.delivery ? 'Delivery' : 'Pickup'}
+                      </span>
+                    )}
+                    {d.saladNames.length > 0 && <span>· {d.saladNames.join(', ')}</span>}
+                    {d.kind === 'Quote form' && <span>· old quote form</span>}
                   </p>
                 </div>
                 <div className="text-right">
                   {notes.final ? (
                     <p className="font-bold text-[#013036]">{notes.final} €</p>
-                  ) : d.total ? (
+                  ) : d.total && /€/.test(d.total) ? (
                     <p className="font-semibold text-gray-700">
-                      {d.total} <span className="text-xs font-normal text-gray-400">indicative</span>
+                      {d.total.replace(/\s*\+.*$/, '')} <span className="text-xs font-normal text-gray-400">indicative</span>
                     </p>
                   ) : null}
                   <span className={`inline-block mt-1 px-2 py-0.5 text-xs rounded-full ${st.color}`}>{st.label}</span>
@@ -317,41 +341,138 @@ export default function CateringOrdersPage() {
               </button>
 
               {isOpen && (
-                <div className="border-t border-gray-100 px-5 py-5 grid md:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap gap-2">
-                      {phone && (
-                        <a href={`tel:${phone}`} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#013036] text-white text-sm">
-                          <Phone className="w-4 h-4" />
-                          {phone}
-                        </a>
+                <div className="border-t border-gray-100 px-5 py-5 grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-6">
+                  <div className="space-y-3">
+                    <Block title="When and where">
+                      <Row label="Day">
+                        <strong>{niceEventDate(lead.eventDate) || 'Not given'}</strong>
+                      </Row>
+                      <Row label="People">{lead.guestCount || '?'}</Row>
+                      {d.fulfilment && (
+                        <Row label="How">
+                          <span className="inline-flex items-center gap-1.5 font-medium">
+                            {d.delivery ? <Truck className="w-4 h-4" /> : <Store className="w-4 h-4" />}
+                            {d.delivery ? 'Delivery and setup' : 'Pickup at the restaurant'}
+                          </span>
+                        </Row>
                       )}
-                      {phone && (
-                        <a
-                          href={`https://wa.me/${whatsappNumber(phone)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-green-600 text-white text-sm"
-                        >
-                          <MessageCircle className="w-4 h-4" />
-                          WhatsApp
-                        </a>
+                      {d.address && (
+                        <Row label={d.delivery ? 'Deliver to' : 'Address'}>
+                          <span className="inline-flex items-start gap-1.5">
+                            <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                            {d.address}
+                          </span>
+                        </Row>
                       )}
-                      {lead.email ? (
-                        <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 text-sm">
-                          <Mail className="w-4 h-4" />
-                          {lead.email}
-                        </a>
-                      ) : (
-                        <span className="text-sm text-gray-500 self-center">No email given</span>
+                    </Block>
+
+                    {(d.kind !== 'Quote form' || d.saladNames.length > 0) && (
+                      <Block title="The order">
+                        <Row label="Choice">
+                          <strong>{d.optionName || d.title}</strong>
+                        </Row>
+                        {d.salads.length > 0 && (
+                          <Row label="Salads">
+                            <span className="flex flex-col gap-0.5">
+                              {d.salads.map((x) => (
+                                <span key={x}>{x}</span>
+                              ))}
+                            </span>
+                          </Row>
+                        )}
+                        {d.included && <Row label="Included">{d.included}</Row>}
+                        {d.extras.length > 0 && (
+                          <Row label="Extras">
+                            <span className="flex flex-col gap-0.5">
+                              {d.extras.map((x) => (
+                                <span key={x}>{x}</span>
+                              ))}
+                            </span>
+                          </Row>
+                        )}
+                      </Block>
+                    )}
+
+                    {(d.priceLines.length > 0 || d.total) && (
+                      <Block title="Price (indicative)">
+                        <div className="text-sm space-y-1">
+                          {d.priceLines.map((l, i) => (
+                            <div key={i} className="flex justify-between gap-4">
+                              <span className="text-gray-600">{l.label}</span>
+                              <span className={`whitespace-nowrap ${l.amount.startsWith('-') ? 'text-green-700' : 'text-gray-900'}`}>{l.amount}</span>
+                            </div>
+                          ))}
+                          {d.code && <p className={`text-xs pt-1 ${d.codeOk ? 'text-green-700' : 'text-red-700'}`}>Code: {d.code}</p>}
+                          {d.total && (
+                            <div className="flex justify-between gap-4 border-t border-gray-100 pt-2 mt-1 font-bold text-[#013036]">
+                              <span>Total</span>
+                              <span className="text-right">{d.total}</span>
+                            </div>
+                          )}
+                        </div>
+                      </Block>
+                    )}
+
+                    <Block title="Customer">
+                      <Row label="Name">
+                        <strong>{lead.name}</strong>
+                      </Row>
+                      {d.company && (
+                        <Row label="Company">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Building2 className="w-4 h-4" />
+                            {d.company}
+                          </span>
+                        </Row>
                       )}
-                    </div>
-                    <ul className="text-sm text-gray-800 space-y-1.5 bg-gray-50 rounded-lg p-4">
-                      {d.lines.length ? d.lines.map((l, i) => <li key={i}>{l}</li>) : <li>No details.</li>}
-                      {lead.company && <li>Company: {lead.company}</li>}
-                    </ul>
+                      {d.nif && <Row label="NIF">{d.nif}</Row>}
+                      <Row label="Email">{lead.email ? <a href={`mailto:${lead.email}`} className="underline">{lead.email}</a> : <span className="text-gray-400">Not given</span>}</Row>
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        {phone && (
+                          <a href={`tel:${phone}`} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#013036] text-white text-sm">
+                            <Phone className="w-4 h-4" />
+                            {phone}
+                          </a>
+                        )}
+                        {phone && (
+                          <a
+                            href={`https://wa.me/${whatsappNumber(phone)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-green-600 text-white text-sm"
+                          >
+                            <MessageCircle className="w-4 h-4" />
+                            WhatsApp
+                          </a>
+                        )}
+                        {lead.email && (
+                          <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 text-sm">
+                            <Mail className="w-4 h-4" />
+                            Email
+                          </a>
+                        )}
+                      </div>
+                    </Block>
+
+                    {d.note && (
+                      <Block title="Customer note">
+                        <p className="text-sm text-gray-900 whitespace-pre-line">{d.note}</p>
+                      </Block>
+                    )}
+
+                    {d.other.length > 0 && (
+                      <Block title={d.kind === 'Quote form' ? 'Message' : 'Other details'}>
+                        <ul className="text-sm text-gray-800 space-y-1">
+                          {d.other.map((l, i) => (
+                            <li key={i}>{l}</li>
+                          ))}
+                        </ul>
+                      </Block>
+                    )}
+
                     <p className="text-xs text-gray-400">
                       Received {new Date(lead.createdAt).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon' })}
+                      {d.language ? ` · customer language ${d.language}` : ''}
                     </p>
                   </div>
 
@@ -379,7 +500,7 @@ export default function CateringOrdersPage() {
                         inputMode="decimal"
                         value={draft.final}
                         onChange={(e) => setDraft((x) => ({ ...x, final: e.target.value.replace(/[^0-9.,]/g, '') }))}
-                        placeholder={d.total ? `Indicative: ${d.total}` : 'e.g. 185,00'}
+                        placeholder={/€/.test(d.total) ? `Indicative: ${d.total.replace(/\s*\+.*$/, '')}` : 'e.g. 185,00'}
                         className="mt-1 block w-full max-w-[220px] px-3 py-2 border border-gray-300 rounded-lg text-sm font-normal"
                       />
                     </label>

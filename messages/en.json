@@ -218,7 +218,10 @@
       "lineCode": "Code {code} (-{percent}%)",
       "applyCode": "Apply code {code} (-{percent}%)",
       "extrasTotal": "Extras",
-      "priceNote": "Indicative price: we confirm the final price with you once the details are agreed."
+      "priceNote": "Indicative price: we confirm the final price with you once the details are agreed.",
+      "company": "Company (optional)",
+      "nif": "VAT number / NIF (optional)",
+      "addressOptional": "Address (optional, for the invoice)"
     }
   },
   "blog": {

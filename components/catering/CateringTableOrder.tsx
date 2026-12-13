@@ -60,7 +60,7 @@ export default function CateringTableOrder({ offer, salads = [] }: { offer: Cate
   const [extras, setExtras] = useState<CateringExtra[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
   const [fulfilment, setFulfilment] = useState<'pickup' | 'delivery'>('pickup');
-  const [form, setForm] = useState({ name: '', phone: '', email: '', date: '', time: '', address: '', code: '', note: '' });
+  const [form, setForm] = useState({ name: '', phone: '', email: '', company: '', nif: '', date: '', time: '', address: '', code: '', note: '' });
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
   const [honeypot, setHoneypot] = useState('');
@@ -449,6 +449,22 @@ export default function CateringTableOrder({ offer, salads = [] }: { offer: Cate
                         {t('email')}
                         <input name="email" type="email" maxLength={255} autoComplete="email" value={form.email} onChange={change} className={inputClass} />
                       </label>
+                      <label className="form-label flex flex-col gap-1.5">
+                        {t('company')}
+                        <input name="company" maxLength={120} autoComplete="organization" value={form.company} onChange={change} className={inputClass} />
+                      </label>
+                      <label className="form-label flex flex-col gap-1.5">
+                        {t('nif')}
+                        <input
+                          name="nif"
+                          maxLength={20}
+                          inputMode="text"
+                          pattern="[A-Za-z0-9 .\-]*"
+                          value={form.nif}
+                          onChange={change}
+                          className={`${inputClass} uppercase`}
+                        />
+                      </label>
                     </div>
 
                     <fieldset className="flex flex-col gap-2">
@@ -468,13 +484,20 @@ export default function CateringTableOrder({ offer, salads = [] }: { offer: Cate
                         ))}
                       </div>
                     </fieldset>
-                    {fulfilment === 'delivery' && (
-                      <label className="form-label flex flex-col gap-1.5">
-                        {t('address')} *
-                        <input required minLength={5} maxLength={300} name="address" autoComplete="street-address" value={form.address} onChange={change} className={inputClass} />
-                        <span className="text-sm font-normal text-gray-500">{t('deliveryNote')}</span>
-                      </label>
-                    )}
+                    <label className="form-label flex flex-col gap-1.5">
+                      {fulfilment === 'delivery' ? `${t('address')} *` : t('addressOptional')}
+                      <input
+                        required={fulfilment === 'delivery'}
+                        minLength={fulfilment === 'delivery' ? 5 : undefined}
+                        maxLength={300}
+                        name="address"
+                        autoComplete="street-address"
+                        value={form.address}
+                        onChange={change}
+                        className={inputClass}
+                      />
+                      {fulfilment === 'delivery' && <span className="text-sm font-normal text-gray-500">{t('deliveryNote')}</span>}
+                    </label>
 
                     <label className="form-label flex flex-col gap-1.5 max-w-sm">
                       {t('code')}

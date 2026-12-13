@@ -218,7 +218,10 @@
       "lineCode": "Code {code} (-{percent}%)",
       "applyCode": "Appliquer le code {code} (-{percent}%)",
       "extrasTotal": "Extras",
-      "priceNote": "Prix indicatif : nous vous confirmons le prix final une fois les détails convenus."
+      "priceNote": "Prix indicatif : nous vous confirmons le prix final une fois les détails convenus.",
+      "company": "Entreprise (facultatif)",
+      "nif": "N° de TVA / NIF (facultatif)",
+      "addressOptional": "Adresse (facultatif, pour la facture)"
     }
   },
   "blog": {

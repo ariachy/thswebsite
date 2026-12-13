@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
-import { CATERING_NOTIFY_DEFAULT, CATERING_NOTIFY_KEY, parseEmailList } from '@/lib/catering-offer';
+import { CATERING_NOTIFY_DEFAULT, CATERING_NOTIFY_KEY, euro, niceEventDate, parseEmailList } from '@/lib/catering-offer';
+import { INCLUDED_PT, priceLines, totalText, type OrderInfo } from '@/lib/catering-order-format';
 
 // ============================================
 // Multi-Account SMTP — 3 Namecheap Email Accounts
@@ -483,18 +484,7 @@ export async function sendJobApplicationEmails(data: {
 // ============================================
 
 /** Notification for a catering table order, to the catering inbox (bcc as other forms). */
-export async function sendCateringOrderEmail(data: {
-  id?: string;
-  name: string;
-  phone: string;
-  email?: string;
-  when: string; // already readable, e.g. "Qua 16 Dez, 13:00"
-  people: number;
-  lines: string[];
-  offerName: string;
-  isQuote?: boolean;
-  total?: string; // e.g. "203,91 €"
-}) {
+export async function sendCateringOrderEmail({ id, info }: { id?: string; info: OrderInfo }) {
   // Recipients: Admin > Pages > Catering offer, else anthony@ and catering@ (plus the catering inbox from the server settings)
   let recipients: string[] = [];
   try {
@@ -518,30 +508,78 @@ export async function sendCateringOrderEmail(data: {
 
   const businessName = await getBusinessName();
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com').replace(/\/$/, '');
-  const adminUrl = `${siteUrl}/admin/catering-orders${data.id ? `?id=${encodeURIComponent(data.id)}` : ''}`;
-  const digits = data.phone.replace(/[^0-9]/g, '');
+  const adminUrl = `${siteUrl}/admin/catering-orders${id ? `?id=${encodeURIComponent(id)}` : ''}`;
+  const digits = info.phone.replace(/[^0-9]/g, '');
   const waNumber = digits.length === 9 ? `351${digits}` : digits;
-  const rows = data.lines.map((line) => `<li style="margin:0 0 6px;">${escapeHtml(line)}</li>`).join('');
-  const kind = data.isQuote ? 'PEDIDO DE ORÇAMENTO' : 'NOVO PEDIDO';
+  const e = escapeHtml;
+  const when = niceEventDate(info.time ? `${info.date} ${info.time}` : info.date);
+  const kind = info.quoted ? 'PEDIDO DE ORÇAMENTO' : 'NOVO PEDIDO';
+  const how = info.fulfilment === 'delivery' ? 'Entrega e montagem' : 'Levantamento no restaurante';
+  const total = totalText(info);
+
+  const heading = (text: string) =>
+    `<p style="margin:26px 0 8px;font-size:12px;font-weight:bold;letter-spacing:1px;color:#8a9a9c;text-transform:uppercase;">${text}</p>`;
+  const row = (label: string, value: string) =>
+    `<tr><td style="padding:7px 12px 7px 0;color:#6b7c7e;font-size:14px;vertical-align:top;white-space:nowrap;width:120px;">${label}</td><td style="padding:7px 0;color:#013036;font-size:15px;vertical-align:top;">${value}</td></tr>`;
+  const table = (rows: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">${rows}</table>`;
+
+  const customerRows = [
+    row('Nome', `<strong>${e(info.name)}</strong>`),
+    row(
+      'Telefone',
+      `<a href="tel:${e(info.phone)}" style="color:#013036;">${e(info.phone)}</a>${waNumber ? ` &nbsp;·&nbsp; <a href="https://wa.me/${waNumber}" style="color:#1a7f37;font-weight:bold;">WhatsApp</a>` : ''}`,
+    ),
+    row('Email', info.email ? `<a href="mailto:${e(info.email)}" style="color:#013036;">${e(info.email)}</a>` : '<span style="color:#8a9a9c;">Não indicado</span>'),
+    info.company ? row('Empresa', e(info.company)) : '',
+    info.nif ? row('NIF', e(info.nif)) : '',
+    info.address ? row(info.fulfilment === 'delivery' ? 'Morada de entrega' : 'Morada', e(info.address)) : '',
+  ].join('');
+
+  const orderRows = [
+    row('Escolha', `<strong>${e(info.optionName_pt)}</strong> para ${info.people} pessoas`),
+    info.salads.length ? row('Saladas', info.salads.map((s) => `${e(s.name)} <span style="color:#8a9a9c;">(${euro(s.price)}/pessoa)</span>`).join('<br>')) : '',
+    info.option === 'party' ? row('Incluído', e(INCLUDED_PT)) : '',
+    info.option === 'bar' ? row('Salad bar', 'Os convidados montam a sua salada: 2 bases, molho, crocante, 3 toppings e 1 premium') : '',
+    info.extras.length ? row('Extras', info.extras.map((x) => e(x.name_pt)).join('<br>')) : '',
+  ].join('');
+
+  const priceRows =
+    priceLines(info, 'pt')
+      .map(
+        ([label, amount]) =>
+          `<tr><td style="padding:6px 12px 6px 0;color:#013036;font-size:14px;">${e(label)}</td><td style="padding:6px 0;color:#013036;font-size:14px;text-align:right;white-space:nowrap;${amount.startsWith('-') ? 'color:#1a7f37;' : ''}">${e(amount)}</td></tr>`,
+      )
+      .join('') +
+    (info.code.typed && !info.code.ok
+      ? `<tr><td colspan="2" style="padding:6px 0;color:#C8102E;font-size:13px;">Código escrito "${e(info.code.typed)}": não é válido, sem desconto</td></tr>`
+      : '') +
+    (total
+      ? `<tr><td style="padding:10px 12px 4px 0;border-top:1px solid #e3e8e8;color:#013036;font-size:15px;font-weight:bold;">${info.quoted ? 'Total dos extras' : 'Total indicativo'}</td><td style="padding:10px 0 4px;border-top:1px solid #e3e8e8;color:#013036;font-size:18px;font-weight:bold;text-align:right;white-space:nowrap;">${e(total)}</td></tr>`
+      : '') +
+    (info.fulfilment === 'delivery' ? `<tr><td colspan="2" style="padding:2px 0;color:#8a9a9c;font-size:12px;">+ entrega e montagem, a confirmar</td></tr>` : '');
 
   await sendEmail('noreply', {
     to: recipients.join(', '),
-    subject: `${kind} CATERING | ${data.people} pessoas | ${data.when} | ${data.name}`,
-    replyTo: data.email || undefined,
+    subject: `${kind} CATERING | ${info.people} pessoas | ${when} | ${info.name}`,
+    replyTo: info.email || undefined,
     bcc: getBccRecipient(),
     priority: 'high',
     html: wrapInTemplate(businessName, `
-      <p style="margin:0 0 6px;color:#C8102E;font-weight:bold;font-size:13px;letter-spacing:1px;">${kind} CATERING</p>
-      <h2 style="margin:0 0 4px;color:#013036;font-size:22px;">${escapeHtml(data.offerName)} para ${data.people} pessoas</h2>
-      <p style="margin:0 0 16px;color:#013036;font-size:18px;font-weight:bold;">${escapeHtml(data.when)}</p>
-      ${data.total ? `<p style="margin:0 0 16px;font-size:16px;color:#333;">Total indicativo: <strong style="font-size:20px;color:#013036;">${escapeHtml(data.total)}</strong></p>` : ''}
-      <p style="margin:0 0 6px;color:#333;"><strong>${escapeHtml(data.name)}</strong></p>
-      <p style="margin:0 0 6px;color:#333;">Telefone: <a href="tel:${escapeHtml(data.phone)}" style="color:#013036;">${escapeHtml(data.phone)}</a>
-        ${waNumber ? ` · <a href="https://wa.me/${waNumber}" style="color:#1a7f37;">WhatsApp</a>` : ''}</p>
-      ${data.email ? `<p style="margin:0 0 6px;color:#333;">Email: <a href="mailto:${escapeHtml(data.email)}" style="color:#013036;">${escapeHtml(data.email)}</a></p>` : '<p style="margin:0 0 6px;color:#666;">Sem email: contactar por telefone ou WhatsApp.</p>'}
-      <ul style="margin:16px 0;padding-left:18px;color:#333;">${rows}</ul>
-      <p style="margin:20px 0 0;"><a href="${adminUrl}" style="display:inline-block;background:#F9AF17;color:#013036;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px;">Abrir no admin</a></p>
-      <p style="margin:14px 0 0;color:#888;font-size:12px;">O preço é indicativo: confirme com o cliente as saladas, a hora, a entrega e o preço final.</p>
+      <p style="margin:0 0 6px;color:#C8102E;font-weight:bold;font-size:12px;letter-spacing:1px;">${kind} CATERING</p>
+      <h2 style="margin:0 0 6px;color:#013036;font-size:22px;">${e(info.optionName_pt)} · ${info.people} pessoas</h2>
+      <p style="margin:0 0 16px;color:#013036;font-size:16px;"><strong>${e(when)}</strong> &nbsp;·&nbsp; ${how}</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;background:#F4F8F1;border-radius:12px;">
+        <tr>
+          <td style="padding:14px 16px;color:#013036;font-size:14px;">${info.quoted && !total ? 'Preço' : 'Total indicativo'}${info.code.ok ? `<br><span style="color:#1a7f37;font-size:13px;">com o código ${e(info.code.code)} (-${info.code.percent}%)</span>` : ''}</td>
+          <td style="padding:14px 16px;color:#013036;font-size:24px;font-weight:bold;text-align:right;white-space:nowrap;">${total ? e(total) : 'a orçamentar'}</td>
+        </tr>
+      </table>
+      ${heading('Cliente')}${table(customerRows)}
+      ${heading('Pedido')}${table(orderRows)}
+      ${heading('Preço')}${table(priceRows)}
+      ${info.note ? `${heading('Nota do cliente')}<p style="margin:0;padding:12px 14px;background:#FFF8E6;border-radius:10px;color:#013036;font-size:15px;white-space:pre-line;">${e(info.note)}</p>` : ''}
+      <p style="margin:26px 0 0;"><a href="${adminUrl}" style="display:inline-block;background:#F9AF17;color:#013036;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px;">Abrir no admin</a></p>
+      <p style="margin:14px 0 0;color:#8a9a9c;font-size:12px;">Preço indicativo: confirme com o cliente as saladas, a hora, a entrega e o preço final.</p>
     `),
   });
 }
