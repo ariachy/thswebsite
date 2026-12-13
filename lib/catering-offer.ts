@@ -252,3 +252,33 @@ export function estimateFor(
 export function euro(n: number): string {
   return `${n.toFixed(2).replace('.', ',')} €`;
 }
+
+// ============================================
+// Who is emailed about catering orders (kept out of the offer, which goes to the browser)
+// ============================================
+export const CATERING_NOTIFY_KEY = 'catering_notify_emails';
+export const CATERING_NOTIFY_DEFAULT = ['anthony@thehappysalad.com', 'catering@thehappysalad.com'];
+
+/** "a@x.com, b@y.com" (or a JSON list) -> valid, unique, lower-case addresses. */
+export function parseEmailList(raw: unknown): string[] {
+  let parts: string[] = [];
+  if (Array.isArray(raw)) parts = raw.map(String);
+  else if (typeof raw === 'string') parts = raw.split(/[,;\s]+/);
+  const ok = parts
+    .map((e) => e.trim().toLowerCase())
+    .filter((e) => /^[^\s@<>",]+@[^\s@<>",]+\.[a-z]{2,}$/.test(e));
+  return Array.from(new Set(ok));
+}
+
+const MONTHS_PT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const DAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+/** "2026-12-16 13:00" -> "Qua 16 Dez, 13:00" (anything else is returned as it is). */
+export function niceEventDate(value: string | null | undefined): string {
+  if (!value) return '';
+  const m = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}:\d{2}))?/);
+  if (!m) return value;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  const day = `${DAYS_PT[d.getUTCDay()]} ${+m[3]} ${MONTHS_PT[+m[2] - 1]}`;
+  return m[4] ? `${day}, ${m[4]}` : day;
+}

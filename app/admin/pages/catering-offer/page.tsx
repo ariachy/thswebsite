@@ -11,7 +11,7 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Toggle, SaveButton, SectionCard } from '@/components/admin/shared';
-import { OFFER_DEFAULTS, OFFER_KEYS, offerFromSettings, estimateFor, euro, codeIsLive, type CateringOffer } from '@/lib/catering-offer';
+import { OFFER_DEFAULTS, OFFER_KEYS, offerFromSettings, estimateFor, euro, codeIsLive, type CateringOffer, CATERING_NOTIFY_DEFAULT, CATERING_NOTIFY_KEY, parseEmailList } from '@/lib/catering-offer';
 
 const inputClass =
   'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#F9AF17] focus:border-transparent';
@@ -23,12 +23,16 @@ export default function CateringOfferAdmin() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  const [notify, setNotify] = useState(CATERING_NOTIFY_DEFAULT.join(', '));
 
   useEffect(() => {
     (async () => {
       try {
         const res = await fetch('/api/admin/settings');
-        setOffer(offerFromSettings(res.ok ? await res.json() : {}));
+        const settings = res.ok ? await res.json() : {};
+        setOffer(offerFromSettings(settings));
+        const saved = parseEmailList(settings?.[CATERING_NOTIFY_KEY]);
+        if (saved.length) setNotify(saved.join(', '));
       } catch {
         setError('Could not load the current settings. Reload the page and try again.');
       }
@@ -52,6 +56,7 @@ export default function CateringOfferAdmin() {
   if (offer.price <= 0) problems.push('The price per person must be more than 0.');
   if (offer.min < 1 || offer.max < offer.min) problems.push('The maximum number of people must be at least the minimum.');
   if (offer.codeActive && !offer.code.trim()) problems.push('The discount is on but the code is empty.');
+  if (parseEmailList(notify).length === 0) problems.push('Add at least one valid email address for new orders.');
 
   const handleSave = async () => {
     if (problems.length) {
@@ -66,6 +71,7 @@ export default function CateringOfferAdmin() {
         const v = offer[k];
         body[OFFER_KEYS[k]] = k === 'code' ? String(v).trim().toUpperCase() : v;
       });
+      body[CATERING_NOTIFY_KEY] = parseEmailList(notify).join(', ');
       const res = await fetch('/api/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -90,7 +96,7 @@ export default function CateringOfferAdmin() {
       <div>
         <h1 className="text-2xl font-bold text-[#013036] mb-1">Catering offer</h1>
         <p className="text-sm text-gray-500">
-          The catering page with its three choices and order form. Orders arrive in Leads &gt; Catering and by email.
+          The catering page with its three choices and order form. Orders arrive in Catering orders and by email.
           Changes show on the site as soon as you save.
         </p>
         <div className="flex flex-wrap gap-4 mt-3 text-sm">
@@ -165,6 +171,26 @@ export default function CateringOfferAdmin() {
             <label className={labelClass}>Card text (English)</label>
             <textarea rows={3} value={offer.text_en} onChange={(e) => set('text_en', e.target.value)} className={inputClass} />
           </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title="New order emails"
+        description="Every catering request is emailed here at once, marked high priority, with a button to open it in Catering orders."
+      >
+        <div className="space-y-1">
+          <label className={labelClass}>Send new orders to (separate with commas)</label>
+          <input
+            value={notify}
+            onChange={(e) => {
+              setNotify(e.target.value);
+              setSaved(false);
+            }}
+            className={inputClass}
+          />
+          <p className="text-xs text-gray-500">
+            Will be sent to: {parseEmailList(notify).join(', ') || 'no valid address yet'}
+          </p>
         </div>
       </SectionCard>
 

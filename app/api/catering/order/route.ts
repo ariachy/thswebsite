@@ -23,6 +23,7 @@ import {
   extraPrice,
   lisbonToday,
   maxSaladsFor,
+  niceEventDate,
   toCateringSalads,
   EXTRA_KEYS,
   type CateringExtra,
@@ -179,15 +180,24 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    sendCateringOrderEmail({
-      name: d.name,
-      phone: d.phone,
-      email: d.email,
-      when,
-      people: d.people,
-      lines,
-      offerName: optionName,
-    }).catch((err) => console.error('[CateringOrder] Email failed:', err));
+    // Email to the team (high priority). Waited for, up to 8 seconds, so it is not dropped;
+    // the order is already saved, so a failed email never fails the order.
+    const emailName = d.option === 'party' ? offer.name_pt : d.option === 'bowls' ? 'Taças de salada' : 'Salad bar';
+    await Promise.race([
+      sendCateringOrderEmail({
+        id: lead.id,
+        name: d.name,
+        phone: d.phone,
+        email: d.email,
+        when: niceEventDate(when),
+        people: d.people,
+        lines,
+        offerName: emailName,
+        isQuote: d.option === 'bar',
+        total: est.quoted ? (extras.length ? euro(est.total) : undefined) : euro(est.total),
+      }).catch((err) => console.error('[CateringOrder] Email failed:', err)),
+      new Promise((resolve) => setTimeout(resolve, 8000)),
+    ]);
 
     return NextResponse.json({ success: true, id: lead.id, total: est.total, discount: est.discount, codeOk }, { status: 201 });
   } catch (error: any) {

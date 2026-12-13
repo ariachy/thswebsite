@@ -90,6 +90,8 @@ const statusColors: Record<string, string> = {
   quoted: 'bg-purple-100 text-purple-800',
   confirmed: 'bg-green-100 text-green-800',
   declined: 'bg-red-100 text-red-800',
+  paid: 'bg-emerald-200 text-emerald-900',
+  done: 'bg-gray-200 text-gray-700',
 };
 
 const statusLabels: Record<string, string> = {
@@ -98,6 +100,8 @@ const statusLabels: Record<string, string> = {
   quoted: 'Quoted',
   confirmed: 'Confirmed',
   declined: 'Declined',
+  paid: 'Paid',
+  done: 'Done',
 };
 
 // ============================================

@@ -3,7 +3,7 @@
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
   UtensilsCrossed,
@@ -22,6 +22,7 @@ import {
   Clock,
   Link2,
   Star,
+  ShoppingBag,
 } from 'lucide-react';
 
 interface NavItem {
@@ -63,6 +64,7 @@ const navItems: NavItem[] = [
       { label: 'Tags', href: '/admin/blog/tags' },
     ],
   },
+  { label: 'Catering orders', href: '/admin/catering-orders', icon: ShoppingBag },
   {
     label: 'Leads',
     href: '/admin/leads/',
@@ -81,6 +83,29 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<string[]>(['Menu', 'Pages']);
+  const [newOrders, setNewOrders] = useState(0);
+
+  // Count of new catering orders, shown on the menu (checked on every page change and each minute)
+  useEffect(() => {
+    if (!session || pathname === '/admin/login') return;
+    let stop = false;
+    const check = async () => {
+      try {
+        const res = await fetch('/api/admin/leads/catering?status=new', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!stop) setNewOrders(Number(data?.counts?.new) || 0);
+      } catch {
+        /* keep the last count */
+      }
+    };
+    check();
+    const t = setInterval(check, 60000);
+    return () => {
+      stop = true;
+      clearInterval(t);
+    };
+  }, [session, pathname]);
 
   // Don't show sidebar on login page
   if (pathname === '/admin/login') {
@@ -164,7 +189,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   }`}
                 >
                   <item.icon className="w-4 h-4" />
-                  {item.label}
+                  <span className="flex-1">{item.label}</span>
+                  {item.href === '/admin/catering-orders' && newOrders > 0 && (
+                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#F9AF17] text-[#013036] text-xs font-bold flex items-center justify-center">
+                      {newOrders}
+                    </span>
+                  )}
                 </Link>
               );
             }

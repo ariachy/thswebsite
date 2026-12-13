@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { CATERING_NOTIFY_DEFAULT, CATERING_NOTIFY_KEY, parseEmailList } from '@/lib/catering-offer';
 
 // ============================================
 // Multi-Account SMTP — 3 Namecheap Email Accounts
@@ -156,6 +157,7 @@ async function sendEmail(
     replyTo?: string;
     bcc?: string;
     attachments?: { filename: string; content: Buffer; contentType?: string }[];
+    priority?: 'high' | 'normal' | 'low';
   }
 ): Promise<boolean> {
   const transporter = getTransporter(account);
@@ -172,7 +174,9 @@ async function sendEmail(
       html: options.html,
     };
     if (options.replyTo) mailOptions.replyTo = options.replyTo;
-    if (options.bcc && options.bcc !== options.to) mailOptions.bcc = options.bcc;
+    if (options.bcc && !options.to.toLowerCase().split(/\s*,\s*/).includes(options.bcc.toLowerCase())) mailOptions.bcc = options.bcc;
+    // 'high' sets X-Priority 1, X-MSMail-Priority High and Importance High (the red "!" in Outlook, Apple Mail and most phone apps)
+    if (options.priority) mailOptions.priority = options.priority;
     if (options.attachments && options.attachments.length > 0) mailOptions.attachments = options.attachments;
 
     await transporter.sendMail(mailOptions);
@@ -480,34 +484,64 @@ export async function sendJobApplicationEmails(data: {
 
 /** Notification for a catering table order, to the catering inbox (bcc as other forms). */
 export async function sendCateringOrderEmail(data: {
+  id?: string;
   name: string;
   phone: string;
   email?: string;
-  when: string;
+  when: string; // already readable, e.g. "Qua 16 Dez, 13:00"
   people: number;
   lines: string[];
   offerName: string;
+  isQuote?: boolean;
+  total?: string; // e.g. "203,91 €"
 }) {
-  const notifyTo = getAccountEmail('catering');
-  if (!notifyTo) return;
+  // Recipients: Admin > Pages > Catering offer, else anthony@ and catering@ (plus the catering inbox from the server settings)
+  let recipients: string[] = [];
+  try {
+    const { default: prisma } = await import('@/lib/db');
+    const row = await prisma.setting.findUnique({ where: { key: CATERING_NOTIFY_KEY } });
+    if (row) {
+      let value: unknown = row.value;
+      try {
+        value = JSON.parse(row.value);
+      } catch {
+        /* plain text */
+      }
+      recipients = parseEmailList(value);
+    }
+  } catch {
+    /* fall back below */
+  }
+  if (recipients.length === 0) recipients = [...CATERING_NOTIFY_DEFAULT];
+  const cateringInbox = getAccountEmail('catering');
+  if (cateringInbox && !recipients.includes(cateringInbox.toLowerCase())) recipients.push(cateringInbox.toLowerCase());
+
   const businessName = await getBusinessName();
-  const rows = data.lines
-    .map((line) => `<li style="margin:0 0 6px;">${escapeHtml(line)}</li>`)
-    .join('');
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com').replace(/\/$/, '');
+  const adminUrl = `${siteUrl}/admin/catering-orders${data.id ? `?id=${encodeURIComponent(data.id)}` : ''}`;
+  const digits = data.phone.replace(/[^0-9]/g, '');
+  const waNumber = digits.length === 9 ? `351${digits}` : digits;
+  const rows = data.lines.map((line) => `<li style="margin:0 0 6px;">${escapeHtml(line)}</li>`).join('');
+  const kind = data.isQuote ? 'PEDIDO DE ORÇAMENTO' : 'NOVO PEDIDO';
 
   await sendEmail('noreply', {
-    to: notifyTo,
-    subject: `New order: ${data.offerName} for ${data.people} | ${data.name} | ${data.when}`,
+    to: recipients.join(', '),
+    subject: `${kind} CATERING | ${data.people} pessoas | ${data.when} | ${data.name}`,
     replyTo: data.email || undefined,
     bcc: getBccRecipient(),
+    priority: 'high',
     html: wrapInTemplate(businessName, `
-      <h2 style="margin:0 0 16px;color:#013036;font-size:20px;">New ${escapeHtml(data.offerName)} order</h2>
+      <p style="margin:0 0 6px;color:#C8102E;font-weight:bold;font-size:13px;letter-spacing:1px;">${kind} CATERING</p>
+      <h2 style="margin:0 0 4px;color:#013036;font-size:22px;">${escapeHtml(data.offerName)} para ${data.people} pessoas</h2>
+      <p style="margin:0 0 16px;color:#013036;font-size:18px;font-weight:bold;">${escapeHtml(data.when)}</p>
+      ${data.total ? `<p style="margin:0 0 16px;font-size:16px;color:#333;">Total indicativo: <strong style="font-size:20px;color:#013036;">${escapeHtml(data.total)}</strong></p>` : ''}
       <p style="margin:0 0 6px;color:#333;"><strong>${escapeHtml(data.name)}</strong></p>
-      <p style="margin:0 0 6px;color:#333;">Phone: <a href="tel:${escapeHtml(data.phone.replace(/[^\d+]/g, ''))}" style="color:#F9AF17;">${escapeHtml(data.phone)}</a></p>
-      ${data.email ? `<p style="margin:0 0 6px;color:#333;">Email: <a href="mailto:${escapeHtml(data.email)}" style="color:#F9AF17;">${escapeHtml(data.email)}</a></p>` : '<p style="margin:0 0 6px;color:#666;">No email given: call or message by phone.</p>'}
-      <p style="margin:0 0 16px;color:#333;">For: <strong>${escapeHtml(data.when)}</strong></p>
-      <ul style="margin:0 0 16px;padding-left:18px;color:#333;line-height:1.5;">${rows}</ul>
-      <p style="margin:0;color:#666;font-size:13px;">Saved in the admin under Leads &gt; Catering. Confirm the order with the customer by phone or WhatsApp.</p>
+      <p style="margin:0 0 6px;color:#333;">Telefone: <a href="tel:${escapeHtml(data.phone)}" style="color:#013036;">${escapeHtml(data.phone)}</a>
+        ${waNumber ? ` · <a href="https://wa.me/${waNumber}" style="color:#1a7f37;">WhatsApp</a>` : ''}</p>
+      ${data.email ? `<p style="margin:0 0 6px;color:#333;">Email: <a href="mailto:${escapeHtml(data.email)}" style="color:#013036;">${escapeHtml(data.email)}</a></p>` : '<p style="margin:0 0 6px;color:#666;">Sem email: contactar por telefone ou WhatsApp.</p>'}
+      <ul style="margin:16px 0;padding-left:18px;color:#333;">${rows}</ul>
+      <p style="margin:20px 0 0;"><a href="${adminUrl}" style="display:inline-block;background:#F9AF17;color:#013036;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px;">Abrir no admin</a></p>
+      <p style="margin:14px 0 0;color:#888;font-size:12px;">O preço é indicativo: confirme com o cliente as saladas, a hora, a entrega e o preço final.</p>
     `),
   });
 }
