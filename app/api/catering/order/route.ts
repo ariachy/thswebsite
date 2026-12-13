@@ -1,5 +1,5 @@
 /**
- * Catering table order (e.g. the Christmas table)
+ * Catering table order (the full table)
  * Location: app/api/catering/order/route.ts
  *
  * Saves the order as a catering lead (Admin > Leads > Catering) and emails
@@ -14,13 +14,27 @@ import prisma from '@/lib/db';
 import { verifyRecaptcha } from '@/lib/recaptcha';
 import { checkForSpam } from '@/lib/anti-spam';
 import { checkRateLimit } from '@/lib/rate-limit';
-import { getPublicSettings } from '@/lib/data';
-import { codeMatches, euro, offerFromSettings, priceFor, lisbonToday } from '@/lib/catering-offer';
+import { getCateringSaladItems, getPublicSettings } from '@/lib/data';
+import {
+  codeMatches,
+  euro,
+  offerFromSettings,
+  estimateFor,
+  extraPrice,
+  lisbonToday,
+  maxSaladsFor,
+  toCateringSalads,
+  EXTRA_KEYS,
+  type CateringExtra,
+} from '@/lib/catering-offer';
 import { sendCateringOrderEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
 const schema = z.object({
+  option: z.enum(['party', 'bowls', 'bar']).optional().default('party'),
+  extras: z.array(z.enum(['falafel', 'hummus', 'sweets'])).max(3).optional().default([]),
+  salads: z.array(z.string().max(100)).max(10).optional().default([]),
   people: z.number().int(),
   name: z.string().trim().min(2).max(100),
   phone: z.string().trim().min(6).max(30),
@@ -44,6 +58,7 @@ const MESSAGES = {
     people: (min: number, max: number) => `Please choose between ${min} and ${max} people.`,
     date: 'Please choose a day from today onwards.',
     address: 'Please add the delivery address.',
+    salads: 'Please choose at least one salad.',
     failed: 'Something went wrong. Please try again.',
   },
   pt: {
@@ -52,6 +67,7 @@ const MESSAGES = {
     people: (min: number, max: number) => `Escolha entre ${min} e ${max} pessoas.`,
     date: 'Escolha um dia a partir de hoje.',
     address: 'Indique a morada de entrega.',
+    salads: 'Escolha pelo menos uma salada.',
     failed: 'Ocorreu um erro. Tente novamente.',
   },
 };
@@ -89,21 +105,59 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: msg.address }, { status: 400 });
     }
 
-    const codeOk = codeMatches(offer, d.code);
-    const price = priceFor(offer, d.people, codeOk);
-    const offerName = d.locale === 'pt' ? offer.name_pt : offer.name_en;
-    const when = d.time ? `${d.date} ${d.time}` : d.date;
+    // Salads: only ones on the menu today, no repeats, up to the limit for the group
+    const menuSalads = toCateringSalads(offer, await getCateringSaladItems());
+    const chosen =
+      d.option === 'bar'
+        ? []
+        : Array.from(new Set(d.salads))
+            .map((slug) => menuSalads.find((s) => s.slug === slug))
+            .filter((s): s is NonNullable<typeof s> => !!s)
+            .slice(0, maxSaladsFor(d.people));
+    if (d.option !== 'bar' && menuSalads.length > 0 && chosen.length === 0) {
+      return NextResponse.json({ error: msg.salads }, { status: 400 });
+    }
 
-    // Everything the team needs, saved with the price that applied today
+    const codeOk = codeMatches(offer, d.code);
+    const extras = EXTRA_KEYS.filter((e) => d.extras.includes(e)) as CateringExtra[];
+    const est = estimateFor(offer, d.option, d.people, extras, codeOk, chosen.map((s) => s.price));
+    const optionName =
+      d.option === 'party'
+        ? offer.name_en
+        : d.option === 'bowls'
+          ? 'Salad bowls'
+          : 'Salad bar';
+    const offerName = d.option === 'party' ? (d.locale === 'pt' ? offer.name_pt : offer.name_en) : optionName;
+    const when = d.time ? `${d.date} ${d.time}` : d.date;
+    const extraNames: Record<CateringExtra, string> = {
+      falafel: 'Falafel Bites tray',
+      hummus: 'Super Hummus to share',
+      sweets: '12 sweet bites',
+    };
+
+    // Everything the team needs, saved with the prices that applied today
     const lines = [
-      `ORDER: ${offer.name_en} for ${d.people} people`,
-      `Price: ${euro(offer.price)} per person = ${euro(price.subtotal)}`,
+      `${d.option === 'bar' ? 'QUOTE REQUEST' : 'ORDER'}: ${optionName} for ${d.people} people`,
+      chosen.length
+        ? `Salads: ${chosen.map((s) => `${s.name_en} (${euro(s.price)} pp)`).join(', ')}`
+        : null,
+      est.quoted
+        ? `Salad bar: price to quote (from ${euro(offer.saladBarFrom)} per person)`
+        : d.option === 'party'
+          ? `Price: ${euro(offer.price)} per person = ${euro(Math.round(offer.price * d.people * 100) / 100)}`
+          : `Price: ${euro(est.perPerson)} per person (average of the salads) = ${euro(est.base)}`,
+      d.option === 'party' && est.saladUp > 0 ? `Dearer salads, on their share: +${euro(est.saladUp)}` : null,
+      ...extras.map((e) => `Extra: ${extraNames[e]} ${euro(extraPrice(offer, e))}`),
       codeOk
-        ? `Code ${offer.code}: -${offer.codePercent}% (-${euro(price.discount)})`
+        ? `Code ${offer.code}: valid, -${offer.codePercent}%${est.quoted ? ' (apply to the quote)' : ` (-${euro(est.discount)})`}`
         : d.code
-          ? `Code typed "${d.code}": not valid, no discount applied`
+          ? `Code typed "${d.code}": NOT valid, no discount`
           : null,
-      `TOTAL: ${euro(price.total)}${d.fulfilment === 'delivery' ? ' + delivery and setup (to confirm)' : ''}`,
+      est.quoted
+        ? extras.length
+          ? `Extras total: ${euro(est.extrasTotal)}${codeOk ? ` (${euro(est.total)} after the code)` : ''}`
+          : null
+        : `ESTIMATED TOTAL: ${euro(est.total)}${d.fulfilment === 'delivery' ? ' + delivery and setup (to confirm)' : ''}`,
       d.fulfilment === 'delivery' ? `Delivery and setup to: ${d.address}` : 'Pickup at the restaurant',
       d.note ? `Note: ${d.note}` : null,
       `Language: ${d.locale.toUpperCase()}`,
@@ -132,10 +186,10 @@ export async function POST(request: NextRequest) {
       when,
       people: d.people,
       lines,
-      offerName: offer.name_en,
+      offerName: optionName,
     }).catch((err) => console.error('[CateringOrder] Email failed:', err));
 
-    return NextResponse.json({ success: true, id: lead.id, total: price.total, discount: price.discount }, { status: 201 });
+    return NextResponse.json({ success: true, id: lead.id, total: est.total, discount: est.discount, codeOk }, { status: 201 });
   } catch (error: any) {
     console.error('[API] POST /api/catering/order error:', error?.message || error);
     return NextResponse.json({ error: msg.failed }, { status: 500 });

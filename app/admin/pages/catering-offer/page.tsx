@@ -2,7 +2,7 @@
 
 // ============================================
 // FILE: app/admin/pages/catering-offer/page.tsx
-// Admin screen for the catering table offer (e.g. the Christmas table):
+// Admin screen for the catering table offer (the full table):
 // price per person, group size, texts, discount code and the "from" prices
 // of the other offers. Stored as settings with the prefix "catering_offer_".
 // Orders arrive in Leads > Catering.
@@ -11,7 +11,7 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Toggle, SaveButton, SectionCard } from '@/components/admin/shared';
-import { OFFER_DEFAULTS, OFFER_KEYS, offerFromSettings, priceFor, euro, codeIsLive, type CateringOffer } from '@/lib/catering-offer';
+import { OFFER_DEFAULTS, OFFER_KEYS, offerFromSettings, estimateFor, euro, codeIsLive, type CateringOffer } from '@/lib/catering-offer';
 
 const inputClass =
   'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#F9AF17] focus:border-transparent';
@@ -40,7 +40,10 @@ export default function CateringOfferAdmin() {
     setOffer((o) => ({ ...o, [key]: value }));
     setSaved(false);
   };
-  const setNum = (key: 'price' | 'min' | 'max' | 'codePercent' | 'saladsFrom' | 'saladBarFrom', raw: string) => {
+  const setNum = (
+    key: 'price' | 'min' | 'max' | 'codePercent' | 'saladsFrom' | 'saladDiscount' | 'saladBarFrom' | 'extraFalafel' | 'extraHummus' | 'extraSweets',
+    raw: string
+  ) => {
     const n = parseFloat(raw.replace(',', '.'));
     set(key, Number.isFinite(n) ? n : 0);
   };
@@ -79,15 +82,15 @@ export default function CateringOfferAdmin() {
 
   if (loading) return <p className="text-gray-500">Loading...</p>;
 
-  const example = priceFor(offer, 10, false);
-  const exampleCode = priceFor(offer, 10, true);
+  const example = estimateFor(offer, 'party', 10, [], false);
+  const exampleCode = estimateFor(offer, 'party', 10, [], true);
 
   return (
     <div className="max-w-4xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#013036] mb-1">Catering offer</h1>
         <p className="text-sm text-gray-500">
-          The table offer with its order form on the catering page. Orders arrive in Leads &gt; Catering and by email.
+          The catering page with its three choices and order form. Orders arrive in Leads &gt; Catering and by email.
           Changes show on the site as soon as you save.
         </p>
         <div className="flex flex-wrap gap-4 mt-3 text-sm">
@@ -103,8 +106,30 @@ export default function CateringOfferAdmin() {
         </div>
       </div>
 
-      <SectionCard title="The offer" description="Switch it off to hide the offer and the order form. The normal quote form stays.">
-        <Toggle label="Show the offer and order form" checked={offer.active} onChange={(v) => set('active', v)} />
+      <SectionCard title="Top of the page" description="The white card on the cover photo. The discount code box appears next to its button when the code is on.">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {(['pt', 'en'] as const).map((l) => (
+            <div key={l} className="space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{l === 'pt' ? 'Portuguese' : 'English'}</p>
+              <div className="space-y-1">
+                <label className={labelClass}>Small line above the title</label>
+                <input value={offer[`heroBadge_${l}`]} onChange={(e) => set(`heroBadge_${l}`, e.target.value)} className={inputClass} />
+              </div>
+              <div className="space-y-1">
+                <label className={labelClass}>Title</label>
+                <input value={offer[`heroTitle_${l}`]} onChange={(e) => set(`heroTitle_${l}`, e.target.value)} className={inputClass} />
+              </div>
+              <div className="space-y-1">
+                <label className={labelClass}>Text</label>
+                <textarea rows={2} value={offer[`heroText_${l}`]} onChange={(e) => set(`heroText_${l}`, e.target.value)} className={inputClass} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+
+      <SectionCard title="The party table" description="The highlighted middle card. Switch the offer off to go back to the normal catering page.">
+        <Toggle label="Show the offer page (all three choices and the order form)" checked={offer.active} onChange={(v) => set('active', v)} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1">
             <label className={labelClass}>Price per person (€, VAT included)</label>
@@ -133,28 +158,17 @@ export default function CateringOfferAdmin() {
             <input value={offer.name_en} onChange={(e) => set('name_en', e.target.value)} className={inputClass} />
           </div>
           <div className="space-y-1">
-            <label className={labelClass}>Short text (Portuguese)</label>
+            <label className={labelClass}>Card text (Portuguese)</label>
             <textarea rows={3} value={offer.text_pt} onChange={(e) => set('text_pt', e.target.value)} className={inputClass} />
           </div>
           <div className="space-y-1">
-            <label className={labelClass}>Short text (English)</label>
+            <label className={labelClass}>Card text (English)</label>
             <textarea rows={3} value={offer.text_en} onChange={(e) => set('text_en', e.target.value)} className={inputClass} />
           </div>
-          <div className="space-y-1">
-            <label className={labelClass}>What is included (Portuguese, one per line)</label>
-            <textarea rows={4} value={offer.includes_pt} onChange={(e) => set('includes_pt', e.target.value)} className={inputClass} />
-          </div>
-          <div className="space-y-1">
-            <label className={labelClass}>What is included (English, one per line)</label>
-            <textarea rows={4} value={offer.includes_en} onChange={(e) => set('includes_en', e.target.value)} className={inputClass} />
-          </div>
         </div>
-        <p className="text-xs text-gray-500">
-          The first four lines get a photo: salad, Falafel Bites, Super Hummus, dessert. Further lines get a tick.
-        </p>
       </SectionCard>
 
-      <SectionCard title="Discount code" description="Shown in a box above the order button, and checked when the order is sent.">
+      <SectionCard title="Discount code" description="Shown in the top card with a copy button, and checked in the order form. Valid codes are marked in the order you receive.">
         <Toggle label="Discount code on" checked={offer.codeActive} onChange={(v) => set('codeActive', v)} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1">
@@ -173,15 +187,38 @@ export default function CateringOfferAdmin() {
         <p className="text-xs text-gray-500">After the last day the code stops working and its box disappears by itself.</p>
       </SectionCard>
 
-      <SectionCard title="Other offers" description="Shown in one line under the offer, with a link to the quote form.">
+      <SectionCard title="Other choices and extras" description="The salad bowls and salad bar cards, and the extras customers can add.">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1">
-            <label className={labelClass}>Salads only, from (€ per person)</label>
+            <label className={labelClass}>Lowest salad price (€ per person)</label>
             <input type="number" step="0.10" min="0" value={offer.saladsFrom} onChange={(e) => setNum('saladsFrom', e.target.value)} className={inputClass} />
+            <p className="text-xs text-gray-500">Also what the party table includes; dearer salads add the difference.</p>
+          </div>
+          <div className="space-y-1">
+            <label className={labelClass}>Salads for groups: % off the menu price</label>
+            <input type="number" step="1" min="0" max="90" value={offer.saladDiscount} onChange={(e) => setNum('saladDiscount', e.target.value)} className={inputClass} />
+            <p className="text-xs text-gray-500">
+              Rounded to the nearest 0,50 €. Today: 13,50 € on the menu = {euro(Math.max(offer.saladsFrom, Math.round(13.5 * (1 - offer.saladDiscount / 100) * 2) / 2))} pp;
+              16,80 € = {euro(Math.max(offer.saladsFrom, Math.round(16.8 * (1 - offer.saladDiscount / 100) * 2) / 2))} pp. Menu prices come from Menu &gt; Items.
+            </p>
           </div>
           <div className="space-y-1">
             <label className={labelClass}>Salad bar, from (€ per person)</label>
             <input type="number" step="0.10" min="0" value={offer.saladBarFrom} onChange={(e) => setNum('saladBarFrom', e.target.value)} className={inputClass} />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="space-y-1">
+            <label className={labelClass}>Falafel Bites tray (€)</label>
+            <input type="number" step="0.10" min="0" value={offer.extraFalafel} onChange={(e) => setNum('extraFalafel', e.target.value)} className={inputClass} />
+          </div>
+          <div className="space-y-1">
+            <label className={labelClass}>Super Hummus to share (€)</label>
+            <input type="number" step="0.10" min="0" value={offer.extraHummus} onChange={(e) => setNum('extraHummus', e.target.value)} className={inputClass} />
+          </div>
+          <div className="space-y-1">
+            <label className={labelClass}>12 sweet bites (€)</label>
+            <input type="number" step="0.10" min="0" value={offer.extraSweets} onChange={(e) => setNum('extraSweets', e.target.value)} className={inputClass} />
           </div>
         </div>
       </SectionCard>

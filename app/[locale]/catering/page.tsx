@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { brandedTitle, socialMeta } from '@/lib/seo';
-import { getCateringPageData, getPageSEO, getPublicSettings } from '@/lib/data';
-import { offerFromSettings } from '@/lib/catering-offer';
+import { getCateringPageData, getCateringSaladItems, getPageSEO, getPublicSettings } from '@/lib/data';
+import { offerFromSettings, toCateringSalads } from '@/lib/catering-offer';
 import CateringPageClient from '@/components/catering/CateringPageClient';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com';
@@ -43,8 +43,13 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 export default async function CateringPage() {
-  const [{ hero, description, features }, settings] = await Promise.all([getCateringPageData(), getPublicSettings()]);
+  const [{ hero, description, features }, settings, saladItems] = await Promise.all([
+    getCateringPageData(),
+    getPublicSettings(),
+    getCateringSaladItems(),
+  ]);
   const offer = offerFromSettings(settings);
+  const salads = toCateringSalads(offer, saladItems);
 
   return (
     <CateringPageClient
@@ -52,6 +57,7 @@ export default async function CateringPage() {
       initialDescription={description}
       initialFeatures={features}
       offer={offer.active ? offer : null}
+      salads={salads}
     />
   );
 }

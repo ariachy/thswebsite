@@ -223,6 +223,19 @@ export async function getCateringPageData() {
   }
 }
 
+/** Salads a group can order: the menu's available salads, without Make Your Own, in menu order. */
+export async function getCateringSaladItems() {
+  try {
+    return await prisma.menuItem.findMany({
+      where: { available: true, category: { slug: 'salads' }, slug: { notIn: ['make-your-own-salad'] } },
+      orderBy: { order: 'asc' },
+      select: { slug: true, name_en: true, name_pt: true, image: true, price: true },
+    });
+  } catch {
+    return [];
+  }
+}
+
 // ============================================
 // CONTACT PAGE — ALL DATA
 // ============================================

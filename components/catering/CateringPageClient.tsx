@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import { Utensils, Users, Truck, Clock, LucideIcon, Leaf, Calendar, Star, Heart, MapPin, Package, CheckCircle } from 'lucide-react';
 import CateringForm from '@/components/catering/CateringForm';
 import CateringTableOrder from '@/components/catering/CateringTableOrder';
-import type { CateringOffer } from '@/lib/catering-offer';
+import type { CateringOffer, CateringSalad } from '@/lib/catering-offer';
 
 // Icon mapping for feature cards
 const iconMap: Record<string, LucideIcon> = {
@@ -67,6 +67,7 @@ interface CateringPageClientProps {
   initialDescription: any;
   initialFeatures: any[];
   offer?: CateringOffer | null;
+  salads?: CateringSalad[];
 }
 
 // Hardcoded fallback features (used if CMS is empty)
@@ -117,6 +118,7 @@ export default function CateringPageClient({
   initialDescription,
   initialFeatures,
   offer = null,
+  salads = [],
 }: CateringPageClientProps) {
   const t = useTranslations('catering');
   const tCommon = useTranslations('common');
@@ -143,6 +145,9 @@ export default function CateringPageClient({
     const fallbackKey = `${field}_en` as keyof T;
     return (obj[key] as string) || (obj[fallbackKey] as string) || '';
   };
+
+  // While the catering offer is on (Admin > Pages > Catering offer), the page is the offer page
+  if (offer) return <CateringTableOrder offer={offer} salads={salads} />;
 
   return (
     <>
@@ -175,9 +180,6 @@ export default function CateringPageClient({
           </motion.div>
         </div>
       </section>
-
-      {/* Table offer with order form (e.g. Christmas table), when switched on in the admin */}
-      {offer && <CateringTableOrder offer={offer} />}
 
       {/* Main Content: general quote request ("just ask us") */}
       <section id="quote" className="page-section bg-gray-50 scroll-mt-24">
