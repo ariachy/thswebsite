@@ -171,26 +171,22 @@ export default function MenuItemRow({
         {/* Content */}
         <div className="flex-1 p-5 flex flex-col">
           {/* Title Row - Name + Allergen Icons */}
-          <div className="flex items-center gap-3 mb-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
             <h3 className="text-2xl md:text-3xl font-bold text-brand-primary uppercase tracking-wide">
               {name}
             </h3>
 
-            {/* Allergen Icons - inline with title */}
+            {/* Allergen Icons - inline with title (full strength, slightly bigger so they are easy to see) */}
             {item.allergens.length > 0 && (
-              <div className="flex items-center gap-1.5">
-                {item.allergens.map((allergen) => (
-                  <div 
-                    key={allergen.id}
-                    className="opacity-70 hover:opacity-100 transition-opacity"
-                  >
-                    <IconDisplay
-                      icon={allergen.icon}
-                      alt={getLocalizedValue(allergen as unknown as Record<string, unknown>, 'name', locale)}
-                      size={20}
-                    />
-                  </div>
-                ))}
+              <div className="flex items-center gap-2">
+                {item.allergens.map((allergen) => {
+                  const allergenName = getLocalizedValue(allergen as unknown as Record<string, unknown>, 'name', locale);
+                  return (
+                    <div key={allergen.id} title={allergenName}>
+                      <IconDisplay icon={allergen.icon} alt={allergenName} size={26} />
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

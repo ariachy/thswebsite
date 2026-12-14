@@ -197,3 +197,58 @@ export function parseOrderMessage(message: string | null | undefined): ParsedOrd
   });
   return p;
 }
+
+// ============================================
+// Notes on a request: a few fixed lines at the top, then the team's own notes
+//   Final price: 185,00 €
+//   Payment link: https://buy.stripe.com/... | 185,00 € | plink_123
+//   Paid online: 16/12/2026, 14:02 | 185,00 €
+// ============================================
+export interface LeadNotes {
+  final: string;
+  payment: { url: string; amount: string; id: string } | null;
+  paid: string;
+  rest: string;
+}
+
+export function splitLeadNotes(notes: string | null | undefined): LeadNotes {
+  const out: LeadNotes = { final: '', payment: null, paid: '', rest: '' };
+  const lines = (notes || '').split(/\r?\n/);
+  let i = 0;
+  for (; i < lines.length; i++) {
+    const line = lines[i];
+    let m = line.match(/^Final price: ([0-9]+(?:[.,][0-9]{1,2})?) €\s*$/);
+    if (m) {
+      out.final = m[1];
+      continue;
+    }
+    m = line.match(/^Payment link: (https:\/\/\S+) \| ([^|]+?) \| (\S+)\s*$/);
+    if (m) {
+      out.payment = { url: m[1], amount: m[2].trim(), id: m[3] };
+      continue;
+    }
+    m = line.match(/^Paid online: (.+)$/);
+    if (m) {
+      out.paid = m[1].trim();
+      continue;
+    }
+    break;
+  }
+  out.rest = lines.slice(i).join('\n').trim();
+  return out;
+}
+
+export function joinLeadNotes(n: LeadNotes): string {
+  const head: string[] = [];
+  const final = n.final.trim().replace('.', ',');
+  if (final) head.push(`Final price: ${final} €`);
+  if (n.payment) head.push(`Payment link: ${n.payment.url} | ${n.payment.amount} | ${n.payment.id}`);
+  if (n.paid) head.push(`Paid online: ${n.paid}`);
+  return [...head, n.rest.trim()].filter((l, i, all) => l || i < all.length - 1).join('\n').trim();
+}
+
+/** "262,62 € + delivery..." or "185,00" -> 262.62 / 185 (0 if none). */
+export function firstAmount(text: string | null | undefined): number {
+  const m = (text || '').match(/([0-9]+(?:[.,][0-9]{1,2})?)/);
+  return m ? parseFloat(m[1].replace(',', '.')) : 0;
+}

@@ -484,8 +484,8 @@ export async function sendJobApplicationEmails(data: {
 // ============================================
 
 /** Notification for a catering table order, to the catering inbox (bcc as other forms). */
-export async function sendCateringOrderEmail({ id, info }: { id?: string; info: OrderInfo }) {
-  // Recipients: Admin > Pages > Catering offer, else anthony@ and catering@ (plus the catering inbox from the server settings)
+/** Who is told about catering orders: Admin > Pages > Catering offer, else anthony@ and catering@ (plus the catering inbox). */
+async function getCateringRecipients(): Promise<string[]> {
   let recipients: string[] = [];
   try {
     const { default: prisma } = await import('@/lib/db');
@@ -505,7 +505,11 @@ export async function sendCateringOrderEmail({ id, info }: { id?: string; info: 
   if (recipients.length === 0) recipients = [...CATERING_NOTIFY_DEFAULT];
   const cateringInbox = getAccountEmail('catering');
   if (cateringInbox && !recipients.includes(cateringInbox.toLowerCase())) recipients.push(cateringInbox.toLowerCase());
+  return recipients;
+}
 
+export async function sendCateringOrderEmail({ id, info }: { id?: string; info: OrderInfo }) {
+  const recipients = await getCateringRecipients();
   const businessName = await getBusinessName();
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com').replace(/\/$/, '');
   const adminUrl = `${siteUrl}/admin/catering-orders${id ? `?id=${encodeURIComponent(id)}` : ''}`;
@@ -580,6 +584,29 @@ export async function sendCateringOrderEmail({ id, info }: { id?: string; info: 
       ${info.note ? `${heading('Nota do cliente')}<p style="margin:0;padding:12px 14px;background:#FFF8E6;border-radius:10px;color:#013036;font-size:15px;white-space:pre-line;">${e(info.note)}</p>` : ''}
       <p style="margin:26px 0 0;"><a href="${adminUrl}" style="display:inline-block;background:#F9AF17;color:#013036;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px;">Abrir no admin</a></p>
       <p style="margin:14px 0 0;color:#8a9a9c;font-size:12px;">Preço indicativo: confirme com o cliente as saladas, a hora, a entrega e o preço final.</p>
+    `),
+  });
+}
+
+// ============================================
+// Catering: payment received through a Stripe payment link
+// ============================================
+export async function sendCateringPaidEmail(data: { id: string; name: string; amount: string; option: string; people: string; when: string; test: boolean }) {
+  const recipients = await getCateringRecipients();
+  const businessName = await getBusinessName();
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://thehappysalad.com').replace(/\/$/, '');
+  const adminUrl = `${siteUrl}/admin/catering-orders?id=${encodeURIComponent(data.id)}`;
+  const e = escapeHtml;
+  await sendEmail('noreply', {
+    to: recipients.join(', '),
+    subject: `${data.test ? '[TESTE] ' : ''}PAGAMENTO RECEBIDO | ${data.amount} | ${data.name} | ${data.when}`,
+    priority: 'high',
+    html: wrapInTemplate(businessName, `
+      <p style="margin:0 0 6px;color:#1a7f37;font-weight:bold;font-size:12px;letter-spacing:1px;">PAGAMENTO RECEBIDO${data.test ? ' (MODO DE TESTE)' : ''}</p>
+      <h2 style="margin:0 0 6px;color:#013036;font-size:22px;">${e(data.amount)} · ${e(data.name)}</h2>
+      <p style="margin:0 0 16px;color:#013036;font-size:16px;">${e(data.option)}${data.people ? ` · ${e(data.people)} pessoas` : ''}${data.when ? ` · <strong>${e(data.when)}</strong>` : ''}</p>
+      <p style="margin:0 0 16px;color:#333;font-size:15px;">O pedido foi marcado como <strong>Pago</strong> em Catering orders.</p>
+      <p style="margin:20px 0 0;"><a href="${adminUrl}" style="display:inline-block;background:#F9AF17;color:#013036;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px;">Abrir no admin</a></p>
     `),
   });
 }

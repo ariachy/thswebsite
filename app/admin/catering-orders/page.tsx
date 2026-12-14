@@ -13,11 +13,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   Building2,
-  CalendarDays,
   MapPin,
   Store,
   Truck,
+  CalendarDays,
+  Check,
   ChevronDown,
+  Copy,
+  CreditCard,
+  ExternalLink,
   ChevronUp,
   Mail,
   MessageCircle,
@@ -27,7 +31,7 @@ import {
   Users,
 } from 'lucide-react';
 import { niceEventDate } from '@/lib/catering-offer';
-import { parseOrderMessage } from '@/lib/catering-order-format';
+import { firstAmount, joinLeadNotes, parseOrderMessage, splitLeadNotes } from '@/lib/catering-order-format';
 
 interface Lead {
   id: string;
@@ -70,17 +74,7 @@ const FILTERS: { key: string; label: string; match: (s: string) => boolean }[] =
   { key: 'all', label: 'All', match: () => true },
 ];
 
-// Final price lives in the first line of the notes: "Final price: 185,00 €"
-const FINAL_RE = /^Final price: ([0-9]+(?:[.,][0-9]{1,2})?) €[ \t]*(?:\r?\n|$)/;
-function splitNotes(notes: string | null): { final: string; rest: string } {
-  const n = notes || '';
-  const m = n.match(FINAL_RE);
-  return m ? { final: m[1], rest: n.slice(m[0].length) } : { final: '', rest: n };
-}
-function joinNotes(final: string, rest: string): string {
-  const f = final.trim().replace('.', ',');
-  return (f ? `Final price: ${f} €\n` : '') + rest.trim();
-}
+const splitNotes = (notes: string | null) => splitLeadNotes(notes);
 
 function details(lead: Lead) {
   const p = parseOrderMessage(lead.message);
@@ -138,6 +132,18 @@ export default function CateringOrdersPage() {
   const [saving, setSaving] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [stripe, setStripe] = useState<{ configured: boolean; mode: 'test' | 'live'; webhook: boolean } | null>(null);
+  const [payAmount, setPayAmount] = useState('');
+  const [payBusy, setPayBusy] = useState(false);
+  const [payError, setPayError] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/admin/catering-orders/stripe-status', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setStripe(d))
+      .catch(() => setStripe(null));
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -201,7 +207,12 @@ export default function CateringOrdersPage() {
   // When an order opens: load its notes into the editor and mark it read
   useEffect(() => {
     if (!open) return;
-    setDraft(splitNotes(open.notes));
+    const n = splitNotes(open.notes);
+    setDraft({ final: n.final, rest: n.rest });
+    const amount = n.payment ? firstAmount(n.payment.amount) : n.final ? firstAmount(n.final) : firstAmount(parseOrderMessage(open.message).total);
+    setPayAmount(amount ? amount.toFixed(2).replace('.', ',') : '');
+    setPayError('');
+    setCopied(false);
     if (!open.read) update(open.id, { read: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open?.id]);
@@ -227,9 +238,58 @@ export default function CateringOrdersPage() {
   };
   const today = lisbonTodayKey();
 
+  const createLink = async (lead: Lead) => {
+    const amount = firstAmount(payAmount);
+    if (!amount) {
+      setPayError('Enter the amount to charge.');
+      return;
+    }
+    setPayBusy(true);
+    setPayError('');
+    try {
+      const res = await fetch(`/api/admin/catering-orders/${lead.id}/payment-link`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not create the link.');
+      setLeads((list) => list.map((l) => (l.id === lead.id ? { ...l, notes: data.notes, status: data.status, read: true } : l)));
+      setCopied(false);
+    } catch (err: any) {
+      setPayError(err?.message || 'Could not create the link.');
+    }
+    setPayBusy(false);
+  };
+
+  const copyLink = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const el = document.createElement('textarea');
+      el.value = url;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      el.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const shareText = (lead: Lead, url: string, amount: string) => {
+    const d = details(lead);
+    const first = lead.name.split(' ')[0];
+    const day = niceEventDate(lead.eventDate);
+    const en = d.language && d.language.toUpperCase() !== 'PT';
+    return en
+      ? `Hi ${first}! Thank you for your order with The Happy Salad (${d.optionName || 'catering'}, ${lead.guestCount || ''} people${day ? `, ${day}` : ''}). The total is ${amount}. You can pay here by card, MB WAY or Multibanco: ${url}`
+      : `Olá ${first}! Obrigado pela sua encomenda na The Happy Salad (${d.optionName || 'catering'}, ${lead.guestCount || ''} pessoas${day ? `, ${day}` : ''}). O total é ${amount}. Pode pagar aqui com MB WAY, Multibanco ou cartão: ${url}`;
+  };
+
   const saveNotes = async (lead: Lead) => {
     setSaving(true);
-    const ok = await update(lead.id, { notes: joinNotes(draft.final, draft.rest) });
+    const ok = await update(lead.id, { notes: joinLeadNotes({ ...splitNotes(lead.notes), final: draft.final, rest: draft.rest }) });
     setSaving(false);
     if (ok) {
       setSavedId(lead.id);
@@ -335,7 +395,14 @@ export default function CateringOrdersPage() {
                       {d.total.replace(/\s*\+.*$/, '')} <span className="text-xs font-normal text-gray-400">indicative</span>
                     </p>
                   ) : null}
-                  <span className={`inline-block mt-1 px-2 py-0.5 text-xs rounded-full ${st.color}`}>{st.label}</span>
+                  <span className="inline-flex flex-wrap justify-end gap-1 mt-1">
+                    {notes.paid ? (
+                      <span className="px-2 py-0.5 text-xs rounded-full bg-emerald-600 text-white">Paid online</span>
+                    ) : notes.payment ? (
+                      <span className="px-2 py-0.5 text-xs rounded-full bg-indigo-100 text-indigo-800">Link sent</span>
+                    ) : null}
+                    <span className={`px-2 py-0.5 text-xs rounded-full ${st.color}`}>{st.label}</span>
+                  </span>
                 </div>
                 {isOpen ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
               </button>
@@ -525,6 +592,117 @@ export default function CateringOrdersPage() {
                       </button>
                       {savedId === lead.id && <span className="text-sm text-green-700">Saved</span>}
                     </div>
+                    <div className="rounded-xl border border-gray-200 p-4 space-y-3">
+                      <p className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+                        <CreditCard className="w-4 h-4" />
+                        Payment
+                        {stripe?.configured && stripe.mode === 'test' && (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-medium">Stripe test mode</span>
+                        )}
+                      </p>
+                      {notes.paid && (
+                        <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700 bg-emerald-50 rounded-lg px-3 py-2">
+                          <Check className="w-4 h-4" />
+                          Paid online: {notes.paid}
+                        </p>
+                      )}
+                      {!stripe?.configured ? (
+                        <p className="text-sm text-gray-500">
+                          Stripe is not connected yet. Once the Stripe key is on the server, you can create a payment link here and send it by
+                          WhatsApp or email.
+                        </p>
+                      ) : (
+                        <>
+                          {notes.payment && (
+                            <div className="space-y-2">
+                              <p className="text-sm text-gray-600">
+                                Link for <strong>{notes.payment.amount}</strong>
+                                {notes.paid ? ' (paid)' : ''}
+                              </p>
+                              <div className="flex items-center gap-2">
+                                <input
+                                  readOnly
+                                  value={notes.payment.url}
+                                  onFocus={(e) => e.target.select()}
+                                  aria-label="Payment link"
+                                  className="flex-1 min-w-0 px-3 py-2 border border-gray-200 rounded-lg text-xs bg-gray-50 text-gray-700"
+                                />
+                                <a
+                                  href={notes.payment.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label="Open the payment page"
+                                  className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50"
+                                >
+                                  <ExternalLink className="w-4 h-4" />
+                                </a>
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => copyLink(notes.payment!.url)}
+                                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#013036] text-white text-sm"
+                                >
+                                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                                  {copied ? 'Copied' : 'Copy link'}
+                                </button>
+                                {phone && (
+                                  <a
+                                    href={`https://wa.me/${whatsappNumber(phone)}?text=${encodeURIComponent(shareText(lead, notes.payment.url, notes.payment.amount))}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-green-600 text-white text-sm"
+                                  >
+                                    <MessageCircle className="w-4 h-4" />
+                                    Send by WhatsApp
+                                  </a>
+                                )}
+                                {lead.email && (
+                                  <a
+                                    href={`mailto:${lead.email}?subject=${encodeURIComponent(
+                                      d.language && d.language.toUpperCase() !== 'PT' ? 'The Happy Salad: payment link' : 'The Happy Salad: link para pagamento',
+                                    )}&body=${encodeURIComponent(shareText(lead, notes.payment.url, notes.payment.amount))}`}
+                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                                  >
+                                    <Mail className="w-4 h-4" />
+                                    Send by email
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                          {!notes.paid && (
+                            <div className="flex flex-wrap items-end gap-2 pt-1">
+                              <label className="text-sm font-medium text-gray-700">
+                                Amount to charge (€)
+                                <input
+                                  inputMode="decimal"
+                                  value={payAmount}
+                                  onChange={(e) => setPayAmount(e.target.value.replace(/[^0-9.,]/g, ''))}
+                                  className="mt-1 block w-36 px-3 py-2 border border-gray-300 rounded-lg text-sm font-normal"
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                disabled={payBusy}
+                                onClick={() => createLink(lead)}
+                                className="px-4 py-2 rounded-lg bg-[#F9AF17] text-[#013036] font-semibold text-sm disabled:opacity-60"
+                              >
+                                {payBusy ? 'Creating...' : notes.payment ? 'Create a new link' : 'Create payment link'}
+                              </button>
+                            </div>
+                          )}
+                          {notes.payment && !notes.paid && (
+                            <p className="text-xs text-gray-500">A new link switches the old one off, so only the newest can be paid.</p>
+                          )}
+                          {!stripe.webhook && (
+                            <p className="text-xs text-gray-500">Payments are not marked automatically yet: set the status to Paid when Stripe tells you.</p>
+                          )}
+                          {payError && <p className="text-sm text-red-700">{payError}</p>}
+                        </>
+                      )}
+                    </div>
+
                     <div className="flex flex-wrap gap-3 pt-2 border-t border-gray-100">
                       <button
                         type="button"
